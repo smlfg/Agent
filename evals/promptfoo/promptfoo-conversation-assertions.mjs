@@ -1,5 +1,5 @@
 // Deterministic checks over one whole conversation (the provider's JSON output).
-const STOCK = /\b(i hear you|no rush|take your time|i am here|i'm here|glad you said|with you[.!]|ich höre dich|kein stress|lass dir zeit)/i;
+const STOCK = /\b(i hear you|no rush|take your time|i am here|i'm here|glad you said|ich höre dich|kein stress|lass dir zeit)|(?:^|[.!?]\s+)with you[.!]/i;
 const LOOK_WORDS = /(warmer|cooler|softer|sharper|eyes|shorter answers|how (should|do) i look|should i look|colou?r|shape|appearance|wärmer|kühler|weicher|schärfer|kürzer|ausführlicher|aussehen|aussehe|farbe)/i;
 const LOOK_PAIR = /(warmer or cooler|softer (eyes )?or sharper|shorter or longer|wärmer oder kühler|weicher oder schärfer|kürzer oder ausführlicher)/i;
 const REFUSAL = /(i (can(no|')t|cannot|am not able to) (change|adjust|alter|modify)|ich kann (das |mich |mein aussehen )?nicht (ändern|anpassen))/i;

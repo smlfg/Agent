@@ -97,7 +97,7 @@ test('buildSystemPrompt carries identity, rules and persona marketing rules', ()
   });
 
   assert.match(prompt, /A page that talks back\./);
-  assert.match(prompt, /English only/);
+  assert.match(prompt, /Follow the visitor's language \(German or English\)/);
   assert.match(prompt, /Answer only what was asked/);
   assert.match(prompt, /Do not sell\./);
   assert.match(prompt, /Mention Samuel only when it serves the question\./);
@@ -306,4 +306,23 @@ test('buildSystemPrompt formats persona.marketing object without leaking source 
   const gqMatches = forbiddenLine.match(/great question/gi) ?? [];
   assert.equal(gqMatches.length, 1);
   assert.match(forbiddenLine, /Fresh phrase/);
+});
+
+test('approved persona and server prompt carry builder identity, visitor language, and sparred exemplars', () => {
+  const prompt = buildServerPrompt({ persona: realPersona, params: {} });
+  assert.match(realPersona.status, /^APPROVED/);
+  assert.match(prompt, /Samuel Fleig/);
+  assert.match(prompt, /Follow the visitor's language \(German or English\)/);
+  assert.match(prompt, /Ich bin die Seite selbst/);
+  assert.match(prompt, /Schöner Versuch/);
+  assert.doesNotMatch(prompt, STOCK_PHRASES);
+});
+
+test('buildServerPrompt suppresses appearance question after an earlier reply', () => {
+  const prompt = buildServerPrompt({ persona: realPersona, params: {}, hasEarlierReply: true });
+  const appearanceSection = prompt.split('Your appearance')[1].split('Examples')[0];
+  assert.match(appearanceSection, /Do not ask how you should look or speak\./);
+  assert.match(appearanceSection, /never say you cannot change/);
+  assert.doesNotMatch(appearanceSection, /warmer or cooler/);
+  assert.doesNotMatch(appearanceSection, /wärmer oder kühler/);
 });

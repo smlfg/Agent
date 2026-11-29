@@ -20,7 +20,7 @@ const AGENT_SYSTEM_DEFAULT = "You are the presence on agentfähig.de, the public
 const AGENT_TIMEOUT_MS = 4000; // pro Anbieter; Responsiveness-Vorgabe: Gesamtzeit klein halten
 const AGENT_TOTAL_BUDGET_MS = 9000; // Gesamtbudget aller Stufen; Client bricht bei 10 s ab
 const AGENT_MIN_STAGE_MS = 1500;
-const AGENT_MAX_TOKENS = 900; // M3.1-Flash always reasons; reasoning tokens count against this budget
+const AGENT_MAX_TOKENS = 2048; // M3.1-Flash always reasons; 2048 prevents max_tokens truncation before final text
 const AGENT_TEMPERATURE = 0.8;
 const AGENT_PROMPT_MAX = 600;
 const AGENT_HISTORY_MAX = 6;
@@ -156,7 +156,9 @@ function clampParams(value) {
 
 function buildAgentMessages({ prompt, history, params }, retrieved) {
   const messages = [];
-  messages.push({ role: "system", content: buildServerPrompt({ persona, params, retrieved, fallback: FALLBACK_DE }) });
+  const hasEarlierReply = history.some((item) => item.role === 'assistant');
+  const visitorSetsLook = /\b(warmer|cooler|softer|sharper|shorter|longer|wärmer|kühler|weicher|schärfer|kürzer|ausführlicher)\b/i.test(prompt);
+  messages.push({ role: "system", content: buildServerPrompt({ persona, params, retrieved, fallback: FALLBACK_DE, hasEarlierReply: hasEarlierReply || visitorSetsLook }) });
   for (const item of history) {
     messages.push({ role: item.role, content: item.content });
   }
