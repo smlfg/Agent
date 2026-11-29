@@ -9,6 +9,9 @@ import {
   validateSurfacePatch,
 } from './surface-state.js';
 import { matchWorldFromUtterance } from './surface-worlds.js';
+import { parseColorIntent } from './color-lexicon.js';
+
+const COLORFUL_RE = /(?<![\p{L}\p{N}_])(farbenfroh(?:er|e|es|en)?|bunter|bunte[rsn]?|bunt|farbiger|leuchtender|kräftigere\s+farben|mehr\s+farbe|colorful|colourful|vibrant)(?![\p{L}\p{N}_])/iu;
 
 const RESET_RE = /\b(alles\s+rückgängig|alles\s+zurück(?:setzen)?|zurück\s+(?:auf|zum)\s+(?:anfang|start|ursprung)|komplett\s+zurück|wieder\s+(?:wie\s+am\s+anfang|normal|standard)|reset(?:\s+all|\s+everything)?|undo\s+(?:all|everything)|start\s+over)\b/i;
 const UNDO_RE = /\b(rückgängig|undo|zurücknehmen|schritt\s+zurück)\b/i;
@@ -124,8 +127,25 @@ export function parseAdaptationIntent(utterance, currentState = DEFAULT_SURFACE_
     summaries.push('lebendigere Bewegung und wacher Ausdruck');
   }
 
-  // ── Colorful / vibrant ────────────────────────────────────────────────────
-  if (/\b(farbenfroh(?:er)?|bunter|farbiger|leuchtender|kräftigere\s+farben|mehr\s+farbe|colorful|colourful|vibrant)\b/i.test(text)) {
+  // ── Specific color(s) or Colorful / vibrant ───────────────────────────────
+  const colorIntent = parseColorIntent(text);
+  const isColorful = COLORFUL_RE.test(text);
+  if (colorIntent) {
+    mergePatch(patch, {
+      atmosphere: {
+        background: 'custom',
+        primaryColor: colorIntent.primaryHex,
+        secondaryColor: colorIntent.secondaryHex,
+        visualIntensity: isColorful
+          ? Math.max(colorIntent.visualIntensity, 0.92)
+          : colorIntent.visualIntensity,
+        contrast: atLeast(s.atmosphere.contrast, 0.14, 0.64),
+      },
+    });
+    addControl('atmosphere.visualIntensity');
+    addControl('atmosphere.contrast');
+    summaries.push(colorIntent.summary);
+  } else if (isColorful) {
     mergePatch(patch, {
       atmosphere: {
         background: 'vivid',
@@ -545,6 +565,11 @@ export function createAdaptiveAgent({
   return {
     async respond(prompt, opts = {}) {
       const worldMatch = matchWorldFromUtterance(prompt);
+      const colorIntent = parseColorIntent(prompt);
+      const preferCustomDarkColor = worldMatch?.kind === 'world'
+        && worldMatch.world.id === 'nocturne-turrell-observatorium'
+        && Boolean(colorIntent)
+        && !/\b(observatorium|turrell|nacht(?:modus|raum|himmel)?|dark\s*mode|bernstein|mitternacht)\b/i.test(prompt);
       const intent = parseAdaptationIntent(prompt, surfaceStore.getState());
       let adaptation = { action: 'none', changed: false, summary: '' };
 
@@ -552,7 +577,7 @@ export function createAdaptiveAgent({
         const res = surfaceStore.reset({ source: 'conversation' });
         projector?.clearBones?.();
         adaptation = { action: 'reset', changed: res.changed, summary: intent.summary };
-      } else if (worldMatch && projector) {
+      } else if (worldMatch && projector && !preferCustomDarkColor) {
         if (worldMatch.kind === 'world') {
           const applied = projector.applyWorld(worldMatch.world.id, { source: 'world' });
           adaptation = { action: 'world', changed: Boolean(applied), summary: applied?.name || '' };
@@ -566,7 +591,7 @@ export function createAdaptiveAgent({
         const res = surfaceStore.undo({ source: 'conversation' });
         adaptation = { action: 'undo', changed: res.changed, summary: intent.summary };
       } else if (intent.action === 'patch') {
-        if (intent.patch?.atmosphere?.background) {
+        if (intent.patch?.atmosphere?.background || intent.patch?.atmosphere?.primaryColor) {
           projector?.clearBones?.();
         }
         const res = surfaceStore.applyPatch(intent.patch, {

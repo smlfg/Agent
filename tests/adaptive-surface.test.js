@@ -349,3 +349,20 @@ test('enforceResponseLength keeps URLs and domains intact in brief mode', () => 
   const trimmed = enforceResponseLength(longWithUrl14, 'brief');
   assert.ok(trimmed.includes('https://www.human-agent-interface.com'));
 });
+
+test('createAdaptiveAgent switches cleanly from "mach bunt" to "mach blau"', async () => {
+  const store = createSurfaceStore();
+  const agent = createAdaptiveAgent({
+    innerAgent: { async respond() { return { text: 'Blau ist aktiv.', dev: false }; } },
+    surfaceStore: store,
+  });
+
+  const vivid = await agent.respond('mach bunt');
+  assert.equal(vivid.adaptation.action, 'patch');
+  assert.equal(store.getState().atmosphere.background, 'vivid');
+
+  const blue = await agent.respond('mach blau');
+  assert.equal(blue.adaptation.action, 'patch');
+  assert.equal(store.getState().atmosphere.background, 'custom');
+  assert.equal(store.getState().atmosphere.primaryColor, '#2563EB');
+});

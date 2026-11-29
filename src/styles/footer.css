@@ -13,7 +13,7 @@
   font-size: 0.75rem;
   line-height: 1.6;
   letter-spacing: 0.03em;
-  color: #6B5C4E; /* >= 4.5:1 on the warm background */
+  color: var(--muted, #6B5C4E); /* >= 4.5:1 on light and adaptive dark backgrounds */
 }
 
 .site-footer-line {
