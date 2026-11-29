@@ -186,6 +186,7 @@ export function createRemoteAgent(options = {}) {
         model: data.model ?? null,
         sources: Array.isArray(data.sources) ? data.sources : [],
         contact_card: Boolean(data.contact_card),
+        ...(data.contact && typeof data.contact === 'object' ? { contact: data.contact } : {}),
         coverage: data.coverage ?? null,
       };
     })();

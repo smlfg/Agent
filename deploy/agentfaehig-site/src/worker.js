@@ -6,6 +6,17 @@ import { search } from './search.js';
 import siteConfig from './site-config.json' with { type: 'json' };
 import persona from '../../../src/agent/persona.json' with { type: 'json' };
 import { buildServerPrompt } from '../../../src/agent/prompt.js';
+import {
+  assertBookingAdapter,
+  isValidEmail,
+  safeHttpUrl,
+  validateBookingRequest,
+  validateListSlotsInput,
+} from './booking/booking-contract.js';
+import {
+  BookingProviderNotConfiguredError,
+  createBookingAdapter,
+} from './booking/booking-registry.js';
 
 const MINIMAX_BASE_URL = "https://api.minimax.io/v1";
 const MINIMAX_ANTHROPIC_BASE_URL = "https://api.minimax.io/anthropic";
@@ -35,16 +46,165 @@ const ALLOWED_ORIGIN_HOSTS = new Set([
 
 const agentRateBuckets = new Map();
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === "/api/agent") return handleAgent(request, env);
-    if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
-    return env.ASSETS.fetch(request);
-  },
-};
+export function buildContactPayload(contactConfig) {
+  if (!contactConfig || contactConfig.approved !== true) return null;
+  const bookingUrl = safeHttpUrl(contactConfig.booking_url);
+  const email = isValidEmail(contactConfig.email) ? contactConfig.email.trim() : null;
+  if (!bookingUrl && !email) return null;
+  return {
+    ...(bookingUrl ? { booking_url: bookingUrl } : {}),
+    ...(email ? { email } : {}),
+  };
+}
 
-async function handleAgent(request, env) {
+export function createWorkerHandler(config = siteConfig, { bookingAdapter = null, now = null } = {}) {
+  const effectiveConfig = config && typeof config === "object" ? config : siteConfig;
+  let cachedBookingAdapter = bookingAdapter ? assertBookingAdapter(bookingAdapter) : null;
+  const adapterResolver = (env) => {
+    if (!cachedBookingAdapter) {
+      cachedBookingAdapter = createBookingAdapter(effectiveConfig.booking_slots, env, { now });
+    }
+    return cachedBookingAdapter;
+  };
+  return {
+    async fetch(request, env) {
+      const url = new URL(request.url);
+      if (url.pathname === "/api/agent") return handleAgent(request, env, effectiveConfig);
+      if (effectiveConfig.booking_slots?.enabled === true) {
+        if (url.pathname === "/api/booking/slots") {
+          return handleBookingSlots(request, env, effectiveConfig, { resolveAdapter: adapterResolver, now });
+        }
+        if (url.pathname === "/api/booking/reserve") {
+          return handleBookingReserve(request, env, effectiveConfig, { resolveAdapter: adapterResolver, now });
+        }
+      }
+      if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
+      return env.ASSETS.fetch(request);
+    },
+  };
+}
+
+export default createWorkerHandler();
+
+function resolveBookingAdapter(config, env, options) {
+  if (typeof options.resolveAdapter === "function") return options.resolveAdapter(env);
+  if (options.bookingAdapter) return assertBookingAdapter(options.bookingAdapter);
+  return createBookingAdapter(config.booking_slots, env, { now: options.now });
+}
+
+async function handleBookingSlots(request, env, config, options) {
+  if (request.method !== "GET") {
+    return json({ error: "Only GET requests are accepted." }, 405, { Allow: "GET" });
+  }
+
+  const url = new URL(request.url);
+  if (!isAllowedOrigin(request, url)) {
+    return json({ error: "Origin not allowed." }, 403);
+  }
+
+  if (isRateLimited(clientIp(request))) {
+    return json({ error: "Too many requests." }, 429);
+  }
+
+  const queryInput = {
+    from: url.searchParams.get("from"),
+    to: url.searchParams.get("to"),
+    timezone: url.searchParams.get("timezone"),
+    duration_minutes: url.searchParams.get("duration_minutes"),
+  };
+  const validated = validateListSlotsInput(queryInput, config.booking_slots, { now: options.now });
+  if (!validated.ok) {
+    return json({ error: validated.error }, 400);
+  }
+
+  let adapter;
+  try {
+    adapter = resolveBookingAdapter(config, env, options);
+  } catch (error) {
+    if (error instanceof BookingProviderNotConfiguredError) {
+      return json({ error: "booking_provider_unavailable" }, 503);
+    }
+    throw error;
+  }
+
+  const result = await adapter.listSlots(validated.value);
+  if (!result?.ok) {
+    return json({ error: result?.error || "booking_slots_failed" }, result?.code === "invalid_request" ? 400 : 502);
+  }
+
+  return json({
+    enabled: true,
+    provider: result.provider,
+    mode: result.mode ?? "preview",
+    timezone: result.timezone,
+    slots: Array.isArray(result.slots) ? result.slots : [],
+  });
+}
+
+async function handleBookingReserve(request, env, config, options) {
+  if (request.method !== "POST") {
+    return json({ error: "Only POST requests are accepted." }, 405, { Allow: "POST" });
+  }
+
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return json({ error: "Requests must be JSON." }, 415);
+  }
+
+  const url = new URL(request.url);
+  if (!isAllowedOrigin(request, url)) {
+    return json({ error: "Origin not allowed." }, 403);
+  }
+
+  if (isRateLimited(clientIp(request))) {
+    return json({ error: "Too many requests." }, 429);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "JSON could not be read." }, 400);
+  }
+
+  const validated = validateBookingRequest(payload);
+  if (!validated.ok) {
+    return json({ error: validated.error }, 400);
+  }
+
+  let adapter;
+  try {
+    adapter = resolveBookingAdapter(config, env, options);
+  } catch (error) {
+    if (error instanceof BookingProviderNotConfiguredError) {
+      return json({ error: "booking_provider_unavailable" }, 503);
+    }
+    throw error;
+  }
+
+  const result = await adapter.createBooking(validated.value);
+  if (!result?.ok) {
+    const status = result?.code === "slot_unavailable"
+      ? 409
+      : result?.code === "slot_not_found"
+        ? 404
+        : result?.code === "invalid_request"
+          ? 400
+          : 502;
+    return json({ error: result?.code || "booking_failed", message: result?.error || "Booking failed." }, status);
+  }
+
+  return json({
+    ok: true,
+    provider: result.provider,
+    mode: result.mode ?? "preview",
+    status: result.status,
+    bookingId: result.bookingId,
+    slot: result.slot,
+  }, 201);
+}
+
+async function handleAgent(request, env, config = siteConfig) {
   if (request.method !== "POST") {
     return json({ error: "Only POST requests are accepted." }, 405, { Allow: "POST" });
   }
@@ -70,7 +230,7 @@ async function handleAgent(request, env) {
     return json({ error: "JSON could not be read." }, 400);
   }
 
-  const input = normalizeAgentInput(payload);
+  const input = normalizeAgentInput(payload, config);
   if (!input.ok) {
     return json({ error: input.error }, 400);
   }
@@ -95,7 +255,7 @@ async function handleAgent(request, env) {
     attempted.push("minimax");
     const result = await callMiniMax(messages, env, stageMs());
     if (result.ok) {
-      return finalizeResponse(result, 'minimax', retrieved);
+      return finalizeResponse(result, 'minimax', retrieved, config.contact);
     }
   }
 
@@ -103,7 +263,7 @@ async function handleAgent(request, env) {
     attempted.push("openai");
     const result = await callOpenAI(messages, env, stageMs());
     if (result.ok) {
-      return finalizeResponse(result, result.provider, retrieved);
+      return finalizeResponse(result, result.provider, retrieved, config.contact);
     }
   }
 
@@ -111,7 +271,7 @@ async function handleAgent(request, env) {
     attempted.push("workers-ai");
     const result = await callWorkersAI(messages, env, stageMs());
     if (result.ok) {
-      return finalizeResponse(result, 'workers-ai', retrieved);
+      return finalizeResponse(result, 'workers-ai', retrieved, config.contact);
     }
   }
 
@@ -119,7 +279,7 @@ async function handleAgent(request, env) {
   return json({ error: "providers_unavailable", attempts: attempted }, 503);
 }
 
-function normalizeAgentInput(payload) {
+function normalizeAgentInput(payload, config = siteConfig) {
   const prompt = trimMax(payload?.prompt, AGENT_PROMPT_MAX);
   if (!prompt) {
     return { ok: false, error: "A prompt is required." };
@@ -136,17 +296,17 @@ function normalizeAgentInput(payload) {
       .filter((item) => item.content);
   }
 
-  const params = clampParams(payload?.params);
+  const params = clampParams(payload?.params, config);
   const lastSourceIds = Array.isArray(payload?.last_source_ids)
     ? payload.last_source_ids.filter((id) => typeof id === 'string').slice(0, 5)
     : [];
   return { ok: true, value: { prompt, history, params, lastSourceIds } };
 }
 
-function clampParams(value) {
+function clampParams(value, config = siteConfig) {
   const out = {};
   if (!value || typeof value !== 'object') return out;
-  for (const [key, spec] of Object.entries(siteConfig.persona_params || {})) {
+  for (const [key, spec] of Object.entries(config?.persona_params || {})) {
     if (!Number.isFinite(Number(value[key]))) continue;
     const number = Number(value[key]);
     out[key] = Math.min(Number(spec.max), Math.max(Number(spec.min), number));
@@ -168,7 +328,7 @@ function buildAgentMessages({ prompt, history, params }, retrieved) {
 
 const FALLBACK_DE = 'Dazu habe ich nichts Belegtes. Ich kann dir erklären, was HAI ist, woran Samuel arbeitet oder wie diese Seite funktioniert.';
 
-function finalizeResponse(result, provider, retrieved) {
+function finalizeResponse(result, provider, retrieved, contactConfig = siteConfig.contact) {
   const raw = String(result.text || '');
   const markers = [...raw.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => match[1]);
   const allowed = new Map(retrieved.hits.map((hit) => [hit.id, hit]));
@@ -177,10 +337,12 @@ function finalizeResponse(result, provider, retrieved) {
   const sources = validIds.map((id) => ({ id, title: allowed.get(id).title, link: allowed.get(id).link ?? null }));
   const coverage = retrieved.coverage;
   if (coverage === 'GIVEN' && !validIds.length) console.warn('agent_uncited', JSON.stringify({ coverage, hit_count: retrieved.hits.length }));
+  const contact = retrieved.business ? buildContactPayload(contactConfig) : null;
   return json({
     text,
     sources,
-    contact_card: Boolean(retrieved.business && siteConfig.contact?.approved),
+    contact_card: Boolean(contact),
+    ...(contact ? { contact } : {}),
     coverage,
     ...(coverage === 'GIVEN' && !validIds.length ? { uncited: true } : {}),
     provider,

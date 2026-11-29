@@ -65,6 +65,7 @@ const getSystem = () => {
 
 // Last resort everywhere: styled development answers (marked dev:true).
 const styledDev = { id: 'dev-styled', ...createStyledDevAgent({ getParams: currentParams }) };
+const CONTACT_PREVIEW_RE = /\b(termin|buchen|buchung|slot|kontakt|zusammenarbeit|book|booking|appointment|schedule|contact|call)\b/i;
 const adapters = [...parseFailureKinds(search).map((kind) => createFailingAgent(kind))];
 let localRecorder = null;
 if (isProductionHost(location.hostname)) {
@@ -103,6 +104,22 @@ let currentAgent = baseAgent;
 const dispatchRespond = async (prompt, opts) => {
   const result = await currentAgent.respond(prompt, opts);
   devBadge.hidden = !result?.dev;
+  if (
+    !isProductionHost(location.hostname)
+    && search.has('preview-contact')
+    && !result?.contact_card
+    && CONTACT_PREVIEW_RE.test(String(prompt ?? ''))
+  ) {
+    return {
+      ...result,
+      contact_card: true,
+      contact: {
+        booking_url: 'https://example.invalid/samuel-termin-vorschau',
+        email: 'preview@example.invalid',
+        preview: true,
+      },
+    };
+  }
   return result;
 };
 const agent = {

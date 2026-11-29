@@ -22,11 +22,15 @@ test('chunks.json has the published schema and 125 approved chunks', () => {
   }
 });
 
-test('published chunks include about-samuel and do not publish contact details', () => {
+test('published chunks include about-samuel and site-config carries approved Stage 1 contact only', () => {
   const chunk = chunks.chunks.find((entry) => entry.id === 'about-samuel');
   assert.ok(chunk);
   assert.match(chunk.text, /Samuel Fleig/);
-  assert.equal(JSON.parse(readFileSync(new URL('../deploy/agentfaehig-site/src/site-config.json', import.meta.url), 'utf8')).contact.approved, false);
+  const siteConfig = JSON.parse(readFileSync(new URL('../deploy/agentfaehig-site/src/site-config.json', import.meta.url), 'utf8'));
+  assert.equal(siteConfig.contact.approved, true);
+  assert.equal(siteConfig.contact.booking_url, 'https://cal.com/human-agent-interface/agent-check');
+  assert.equal(siteConfig.contact.email, 'hallo@samuelfleig.com');
+  assert.equal(siteConfig.booking_slots.enabled, false);
 });
 
 test('persona uses server context and no longer delegates answers to Samuel', () => {
