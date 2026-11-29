@@ -5,7 +5,15 @@ Spatial-/Error-State-Stand**. Die Produktvision bleibt gültig; diese Datei
 unterscheidet ab hier nachweisbaren Ist-Stand, Dokumentationswissen und offene
 Nachweise.
 
-## Nachtrag 26.11.2026 (aktuellster Stand)
+## Nachtrag 29.11.2026 — Link-Reparatur
+
+Der Quellen-Chip **„Über Samuel“** verweist im Branch
+`integration/spatial-depth-error-state` seit Commit `1ea92e5` auf
+`https://www.samuelfleig.com/`. Die Tests liefen mit 318/318 grün. Die
+öffentliche Seite enthält diesen Stand erst nach einem separat freigegebenen
+Deploy.
+
+## Nachtrag 26.11.2026 (bisheriger Stand)
 
 Die Abschnitte darunter bleiben der Stand vom 25.11.; wo sie abweichen, gilt
 dieser Nachtrag.
