@@ -5,13 +5,14 @@ Spatial-/Error-State-Stand**. Die Produktvision bleibt gültig; diese Datei
 unterscheidet ab hier nachweisbaren Ist-Stand, Dokumentationswissen und offene
 Nachweise.
 
-## Nachtrag 29.11.2026 — Link-Reparatur
+## Nachtrag 29.11.2026 — Link-Reparatur (deployed)
 
 Der Quellen-Chip **„Über Samuel“** verweist im Branch
 `integration/spatial-depth-error-state` seit Commit `1ea92e5` auf
-`https://www.samuelfleig.com/`. Die Tests liefen mit 318/318 grün. Die
-öffentliche Seite enthält diesen Stand erst nach einem separat freigegebenen
-Deploy.
+`https://www.samuelfleig.com/`. Version
+`f0e6d9f4-d91d-4750-9096-d30bc4893a4f` ist produktiv. `verify-live.sh` und
+der Abruf von `/knowledge/chunks.json` waren grün; der ausgelieferte Link ist
+`https://www.samuelfleig.com/`. Die Tests liefen mit 318/318 grün.
 
 ## Nachtrag 26.11.2026 (bisheriger Stand)
 
