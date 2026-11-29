@@ -1,6 +1,6 @@
 # PLAN — Audio-Ausgabe des Agenten
 
-Stand: 20.11.2026 · Status: **VORSCHLAG zur Owner-Abnahme — kein Build.**
+Stand: 29.11.2026 · Status: **S1 + S2 im Wireframe-Artefakt umgesetzt (v0.3) · S3–S5 geparkt bis Design-Freigabe / D8.**
 Verfasser: UX/Interaction-Architektur (OpenCode) · Bezug:
 [`agentfaehig-wireframe.html`](agentfaehig-wireframe.html),
 [`wireframe-prototype-interactive.md`](wireframe-prototype-interactive.md)
@@ -9,7 +9,7 @@ Verfasser: UX/Interaction-Architektur (OpenCode) · Bezug:
 > `hai_health` ist `ok`, aber `hai_open_mission` antwortet
 > `active_mission_exists` (`M-20261119T194948-3db0ab44`, T1-Messlauf), Lane-Limit
 > 2 (`prezero-clean`, `brueggen`). Dieser Plan entsteht ohne Mission und ohne
-> Lease. Es wurde nichts implementiert, committet, gepusht oder deployt.
+> Lease. Es wurde kein Produktivcode (`src/`, `deploy/`) implementiert und nichts committet, gepusht oder deployt.
 
 ---
 
@@ -35,7 +35,7 @@ DD-Zeile und Owner-Sache.
 | A0 | **Kein Ton ohne ausdrückliche Handlung.** Default `speech=OFF`. | DD:14, autoplay-Policy |
 | A1 | Audio ist eine **zweite Darstellung derselben Antwort**, nie neuer Inhalt. | ADR-0002 |
 | A2 | Text bleibt vollständig und primär; **keine Information nur im Audio**. | DD:14, Q1 |
-| A3 | Stimme ist **Englisch** (DD:25); der Textkanal ist offen (D5). | DD:25 |
+| A3 | Stimme **folgt der Sprache der Antwort** (Deutsch oder Englisch je nach Besucher). | Owner-Entscheidung Samuel (26.11.2026); ersetzt DD:25-Einschränkung für die Ausgabe |
 | A4 | Ein sichtbares Stop; Unterbrechung ≤ 150 ms; kein Auto-Resume. | VISION „nicht bevormundend" |
 | A5 | Kein simulierter Pegel, keine erfundene Sprechbewegung; nur echte Ereignisse. | Q1, VISION:108–110 |
 | A6 | `first_audio_ms` wird gemessen, nicht geschätzt. | T5, Messlauf |
@@ -46,7 +46,7 @@ DD-Zeile und Owner-Sache.
 1. **Ein Control**: Lautsprecher-Zeichen im Composer, neben Senden und Stimme
    (44 px). Klick schaltet die Ausgabe für die Sitzung ein; erneuter Klick aus.
 2. **Erste Aktivierung** zeigt genau einen Satz im Text (kein Modal):
-   „Die Stimme ist Englisch. Der Text bleibt deutsch." Danach startet die
+   „Die Stimme folgt deiner Sprache (Deutsch oder Englisch).“ Danach startet die
    Ausgabe — der Klick ist die Einwilligung, der Satz nur die Information.
 3. **Sprechen beginnt mit dem ersten vollständigen Satz**, nicht mit dem ersten
    Token. Verhindert TTS-Neustarts mitten im Stream.
@@ -102,7 +102,7 @@ sondern eine ruhige Erweiterung.
 | Fall | Text | Verhalten |
 |---|---|---|
 | Autoplay blockiert | „Ton braucht einen Klick." | `BLOCKED`; Klick startet erneut |
-| Keine englische Stimme | „Für diese Stimme fehlt die Ausgabe." | `UNAVAILABLE`; Text bleibt |
+| Keine passende Stimme für Sprache (DE/EN) | „Für diese Sprache fehlt die lokale Ausgabe — der Text bleibt vollständig.“ | `UNAVAILABLE`; Text bleibt |
 | Provider/TTS-Fehler | „Die Stimme ist ausgefallen — die Antwort steht als Text." | `UNAVAILABLE`; kein Retry-Sturm |
 | iOS-Stummschalter | „Ton ist am Gerät aus." **nur wenn belegt** | `BLOCKED` |
 | Netz weg mitten im Satz | Ribbon stoppt, Satz bleibt Text | `INTERRUPTED` |
@@ -138,9 +138,9 @@ Zielwerte. Ein lokaler `wrangler dev`-Wert ist keine Produktionslatenz.
 
 | # | Schnitt | Dateien | DoD | Gate |
 |---|---|---|---|---|
-| S1 | Konzept ergänzen: Dimension, Frame `AGENT_SPEAKING`, §7 Ausgang, Motion-Zeilen, L10, offene Punkte | `docs/wireframes/agentfaehig-wireframe.html`, `…-interactive.md` | Screenshots, `validate.sh` 0, keine Konsolenfehler | Owner sieht es |
-| S2 | Prototyp-Demo **Browser-TTS** (Web Speech API), klar beschriftet, kein Autoplay | dieselbe HTML-Datei | Sprechen/Stop/Wort-Hervorhebung, `speech=OFF` beim Laden | Design-Freigabe |
-| S3 | Live-Fähigkeit: Provider-Entscheidung, englische Stimme, Instrumentierung | `src/`, `deploy/` | echter Ton, `first_audio_ms` geloggt | Mission/Lease + D8 |
+| S1 | Konzept ergänzen: Dimension `speech`, Frame `AGENT_SPEAKING`, §7 Ausgabe, Motion-Zeilen, L10, offene Punkte | `docs/wireframes/agentfaehig-wireframe.html` (v0.3), `…-interactive.md` | **umgesetzt (29.11.2026)** · Screenshots, `validate.sh` 0, keine Konsolenfehler | Owner-Abnahme |
+| S2 | Prototyp-Demo **Browser-TTS** (Web Speech API), DE/EN folgend, klar beschriftet, kein Autoplay | dieselbe HTML-Datei (v0.3) | **umgesetzt (29.11.2026)** · Sprechen/Pause/Stop/Unterbrechung/Fehlerzustände, `speech=OFF` beim Laden | Design-Freigabe |
+| S3 | Live-Fähigkeit: Provider-Entscheidung, Sprache folgt der Antwort (DE/EN, A-01), Instrumentierung | `src/`, `deploy/` | echter Ton, `first_audio_ms` geloggt | Mission/Lease + D8 |
 | S4 | Messlauf-Integration | `tech/MESSLAUF-PLAN.md`, Protokoll | 20 Wechsel, Median dokumentiert | T5 |
 | S5 | Owner-Abnahme: 2 Personen hören zu | Protokoll | „hilft / nervt / neutral" | Owner |
 
@@ -151,7 +151,7 @@ autorisierten Lauf; dieser Plan startet sie nicht.
 
 | ID | Frage | Vorschlag |
 |---|---|---|
-| A-01 | Deutsche Stimme | geparkt (DD:25), nicht Teil von S1/S2 |
+| A-01 | Deutsche Stimme | **entschieden (Samuel, 26.11.2026):** Stimme folgt der Sprache der Antwort (DE/EN) |
 | A-02 | Automatisch sprechen, wenn per Mikro gefragt wurde? | **nein** in V1; erst nach S5 |
 | A-03 | Satzweise oder ganze Antwort sprechen? | satzweise (früherer Ton, kein Neustart) |
 | A-04 | Screenreader-Doppelvertonung | `aria-live` während `SPEAKING` stumm, Text bleibt |
@@ -160,7 +160,7 @@ autorisierten Lauf; dieser Plan startet sie nicht.
 ## 10 · Nicht-Ziele
 
 Kein Autoplay, kein Wake-Word, kein Always-Listening, keine Audio-only-Aussage,
-kein Voice-Cloning, keine deutsche Stimme in diesem Schnitt, keine
+kein Voice-Cloning, keine Cloud-TTS-Produktivintegration in S1/S2, keine
 Einstellungsseite, kein Deploy, keine Änderung an DD:14.
 
 ## 11 · Risiken
@@ -168,7 +168,7 @@ Einstellungsseite, kein Deploy, keine Änderung an DD:14.
 | Risiko | Wirkung | Gegenmittel |
 |---|---|---|
 | Ton nervt im Büro/allgemein | sofort aus, Urteil „Spielerei" | Default aus, ein Control, `mute_rate` messen |
-| Englische Stimme + deutscher Text | Bruch | einmaliger Infosatz, `lang` korrekt setzen, A-01 |
+| Stimme + Antworttext weichen sprachlich ab | Bruch | Sprache der Stimme folgt Antwortsprache (DE/EN, A-01 entschieden), `lang` je Äußerung setzen |
 | TTS-Latenz | „kaputte Illusion" | satzweise, `speech_start_delay_ms` messen |
 | Doppelvertonung | Screenreader-Chaos | A-04 |
 | Autoplay-Policy | Ton startet nicht | Klick ist der Start, `BLOCKED` sichtbar |
@@ -176,10 +176,8 @@ Einstellungsseite, kein Deploy, keine Änderung an DD:14.
 
 ## 12 · Definition of Done für diesen Plan
 
-- [ ] Samuel hat A-01…A-05 gesehen (keine muss jetzt entschieden werden).
-- [ ] S1 ist als nächster Design-Schnitt freigegeben oder abgelehnt.
-- [ ] Kein Code, kein Commit, kein Deploy durch diesen Plan.
+- [x] Samuel hat A-01 entschieden (Sprache folgt Antwortsprache, DE/EN); A-02…A-05 bleiben als offene Optionen dokumentiert.
+- [x] S1 + S2 im Wireframe-Artefakt (`agentfaehig-wireframe.html` v0.3) als Design-/Prototyp-Schnitt umgesetzt (inkl. Audit-Nachbesserungen B1–B6 vom 29.11.2026 + Browser-QA) — kein Produktivcode (`src/`, `deploy/`), kein Commit, kein Deploy.
+- [ ] Design-Abnahme S1/S2 durch Samuel (erst danach ggf. Freigabe für S3 + D8).
 
-**Nächster Schritt:** S1 — die Dimension `speech` und den Frame
-`AGENT_SPEAKING` in das bestehende Wireframe-Artefakt einfügen, ohne den
-20-Sekunden-Ablauf hörbar zu machen.
+**Nächster Schritt:** Design-Abnahme von S1 + S2 durch Samuel in `docs/wireframes/agentfaehig-wireframe.html` (v0.3); S3–S5 bleiben geparkt bis zur Freigabe und Kostenentscheidung (D8).
