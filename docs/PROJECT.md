@@ -1,6 +1,22 @@
 # Projektstand — Agentfähig
 
-Stand: 26.11.2026 (Konsolidierung von `spatial_depth_embodiment` + `integration/spatial-depth-error-state` auf Branch `spatial_depth_embodiment`, Basis-Merge mit `62685ad`, uncommitted zur Abnahme).
+Stand: 29.11.2026 (Rebaseline-Ratifizierung `R2a → R2b`, Audio-Ausgabe S1/S2 im Wireframe-Prototyp inkl. Nachbesserung B1–B6, Basis `a2d4a3b`).
+
+## Nachtrag 29.11.2026
+
+- **Plan-Ratifizierung & nächster Slice (`EXECUTION_PLAN-M0-M5.md`):**
+  - Der Rebaseline-Plan in [`EXECUTION_PLAN-M0-M5.md`](EXECUTION_PLAN-M0-M5.md) ist durch Samuel als **einziger Gesamtplan** ratifiziert (`PROJECT_CONTRACT.md` und `tech/EXECUTION_PLAN-M1-MESSLAUF.md` bleiben historische Dokumente).
+  - **R2-Sequenz festgelegt (`R2a → R2b`):** Zuerst **`R2a`** (K1-Stabilität + Identitätskern: leere Eval-Antworten, 4-s-Timeout, „wer hat dich gemacht“-Fallback, Text-Sprache folgt Besucher DE/EN, `persona.json`-Freigabe, 3×-Eval-Baseline, fehlender `ADR-0007`-Prüfbericht); direkt danach **`R2b`** (Geführte Pfade V1: `Reinlesen` & `Kontakt` inkl. Kontakt-Karte).
+  - **Fremdtest-Gate (`R3`):** Verbindlich vor **Stable / öffentlicher Expansion**, kein pauschaler Blocker für `R2a`/`R2b` (die 2 Fremdtests vom 26.11. werden kurz nachprotokolliert).
+  - **Voice S3–S5 & DPPM (`R4`):** Getrennt geparkt bis nach `R2` + `R3` (mit eigenen Gates D7/D8, 20-Turn-Messlauf und Architektur-Entscheidung zu Hintergrund-Agenten).
+- **Notlage-Bereinigung erledigt (`a2d4a3b`):** Alles zu Notlage/Distress aus Code, Prompt, Persona, Eval-Sets und Doku entfernt (verbleibend nur 4 Lexikon-Einträge in `src/metrics/lexicons/afinn.js`).
+- **Owner-Prioritäten (Samuel, 26.11.2026):** Thema 1 (Identität/Stimme) = **wichtig**; Thema 4 (Geführte Pfade / Embodiment / DPPM) = **sehr wichtig**.
+- **Thema 5 (Voice · Audio-Ausgabe S1 + S2 im Wireframe-Prototyp):**
+  - Owner-Entscheidung festgehalten in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md) und [`PLAN-AUDIO-AUSGABE.md`](wireframes/PLAN-AUDIO-AUSGABE.md): Opt-in (Default `speech=OFF` nach DD:14); **Sprache der Stimme folgt der Sprache der Antwort (Deutsch oder Englisch je nach Besucher)** — ersetzt die frühere Englisch-Einschränkung (A-01).
+  - Konzept & interaktive Browser-TTS-Demo umgesetzt in [`agentfaehig-wireframe.html`](wireframes/agentfaehig-wireframe.html) (v0.3) und [`wireframe-prototype-interactive.md`](wireframes/wireframe-prototype-interactive.md): 9. Dimension `speech`, 14. Frame `AGENT_SPEAKING`, 4 Motion-Zeilen, Abnahmekriterium L10, satzweise Browser-TTS (`speechSynthesis`) mit DE/EN-Umschaltung, Pause/Stop, Unterbrechung (`Esc`/Tippen/Stop/Mikro), `BLOCKED`/`UNAVAILABLE`-Zuständen und `Pause motion`-Unabhängigkeit; Audit-Nachbesserungen **B1–B6** am 29.11.2026 eingearbeitet und per Browser-QA (Desktop, Mobile, Reduced Motion) geprüft. **Kein Produktivcode (`src/`, `deploy/`).**
+  - **Weiterhin offen (S3–S5):** Finale Design-Abnahme von S1/S2 durch Samuel (inkl. Commit-Freigabe), Provider-/Kostenentscheidung (D8) sowie der 20-Turn-Messlauf für Cloud-Voice (`first_audio_ms`).
+
+Stand (vorheriger Konsolidierungs-Basisstand 26.11.2026): Konsolidierung von `spatial_depth_embodiment` + `integration/spatial-depth-error-state` auf Branch `spatial_depth_embodiment`, Basis-Merge mit `62685ad`, uncommitted zur Abnahme.
 - **Konsolidiertes Fundament:** Vereint die 5-Ebenen-Raumtiefe und 3D-Augenkinematik (`cf2a608`), den ruhigen `error`-Zustand (`a6a8a00`), das Pre-Retrieval-Wissenssystem mit `[[id]]`-Quellen-Chips (`ADR-0007`, `d539fe1` / `513e70d`), sichere klickbare Prosa-Links (`linkify.js`), bereinigte Prompt-/History-/Tag-Hygiene sowie die Bereinigung von `deploy/agentfaehig-site/build.sh` (keine Server-Dateien mehr im öffentlichen `public/`-Bundle).
 - **Vorheriger Spatial-Depth-Stand (25.11.2026):** 5-Ebenen-Raumtiefe (`Z = -3` bis `+2`), 3D-Blickorientierung (`eye-motion-engine.js`), `data-spatial-mood` (`neutral`, `quiet`, `alive`, `focused`) über `surface-adapter.js` und `surface-projector.js`.
 - **Vorheriger Integrationsstand (25.11.2026):** Reality Sync auf dem integrierten Spatial-/Error-State-Stand. Die Produktvision bleibt gültig; diese Datei unterscheidet ab hier nachweisbaren Ist-Stand, Dokumentationswissen und offene Nachweise.
@@ -48,16 +64,16 @@ gemergt):
 4. ~~Verhalten bei not needed festlegen~~ — not needed (Samuel, 26.11.2026).
 5. „wer hat dich gemacht“ über den Rückfall-Anbieter beantwortet den Erbauer nicht.
 
-**Offene Owner-Entscheidungen:**
+**Owner-Entscheidungen (Stand 29.11.2026):**
 
-- Sprache des Text-Agenten.
-- Fester Identitätskern im Systemprompt.
-- Persona-Status (steht auf `DRAFT`, läuft aber in jedem Prompt mit).
-- Wissensstück zum Embodiment: Entwurf, nicht freigegeben und nicht im Repo; vor
-  der Prüfung an die Aussehensfrage anpassen und in Aussehen und Funktion teilen.
-- ADR für geführte Pfade (Vorschlag: zuerst Reinlesen und Kontakt).
-- Reihenfolge von Sprachausgabe und Hintergrund-Agenten (Vorschlag: nach den
-  Pfaden).
+- ~~Sprache des Text-Agenten~~ — **entschieden (29.11.2026):** folgt der Sprache des Besuchers (DE/EN, wie Audio-Ausgabe).
+- ~~Fester Identitätskern im Systemprompt & Persona-Status~~ — **Auftrag erteilt (29.11.2026):** Identitätskern schärfen und `persona.json` von `DRAFT` freigeben (Umsetzung in `R2a`).
+- ~~Reihenfolge von Sprachausgabe und Pfaden~~ — **entschieden (29.11.2026):** `R2a` → `R2b` (`Reinlesen` & `Kontakt`), danach `R3` (Fremdtest vor Stable), danach `R4` (Voice S3–S5 & DPPM).
+- **Noch offen:**
+  - Finale S1/S2-Abnahme im Wireframe & Commit-Freigabe.
+  - Konkrete Kontakt-Adresse/URL für `site-config.json` + ADR für geführte Pfade (vor `R2b`).
+  - Wissensstück zum Embodiment: Entwurf, nicht freigegeben und nicht im Repo; vor der Prüfung an die Aussehensfrage anpassen und in Aussehen und Funktion teilen.
+  - D7 (Datenschutz), D8 (Kosten/TTS-Provider) und Entscheidung zu Hintergrund-Agenten vs. Single-Call (vor `R4`).
 
 **Ungeprüft:** der unabhängige Prüfbericht nach ADR-0007 wurde nicht gefunden.
 
@@ -113,11 +129,10 @@ Belege: [`tech/REALITY-SYNC-2026-11-25.md`](../tech/REALITY-SYNC-2026-11-25.md),
 - Kleinbefund: lokal erscheint ein `favicon.ico`-404; kein Pageerror und kein
   nachgewiesener Zusammenhang mit Slice A oder Spatial Depth.
 
-## Execution Rebaseline
+## Execution Rebaseline (ratifiziert am 29.11.2026)
 
-- [`EXECUTION_PLAN-M0-M5.md`](EXECUTION_PLAN-M0-M5.md) ist der **eine vorgeschlagene
-  Gesamtplan** für den aktuellen Stand. Seine Rebaseline ist eine
-  **OPEN OWNER DECISION**, bis Samuel sie ratifiziert.
+- [`EXECUTION_PLAN-M0-M5.md`](EXECUTION_PLAN-M0-M5.md) ist der **einzige ratifizierte
+  Gesamtplan** für den aktuellen Stand (ratifiziert durch Samuel am 29.11.2026).
 - [`../tech/EXECUTION_PLAN-M1-MESSLAUF.md`](../tech/EXECUTION_PLAN-M1-MESSLAUF.md)
   ist ausschließlich das historische Task-Protokoll für den Voice-Messlauf und
   kein konkurrierender Gesamtplan mehr.
@@ -125,16 +140,13 @@ Belege: [`tech/REALITY-SYNC-2026-11-25.md`](../tech/REALITY-SYNC-2026-11-25.md),
   für Commits, Deploys und Secrets, Upstream-First, unabhängige Plan-Annahme vor
   neuen Build-Lanes und Continuous Authorize.
 - Voice-Latenz und Fremdtests sind **Evidence Debt**, aber keine pauschale
-  Blockade für unabhängige UI-/Spatial-Arbeit. Sie werden erneut verbindlich,
-  wenn ein aktueller Plan sie ausdrücklich verknüpft oder eine Stable-/Voice-
-  Abnahme ansteht.
+  Blockade für `R2a` oder `R2b`. Das Fremdtest-Gate gilt verbindlich vor
+  Stable / öffentlicher Expansion (`R3`).
 - Slice A besitzt `ACCEPT` in [`PLAN_VALIDATION_REPORT.md`](../PLAN_VALIDATION_REPORT.md)
   und eine zusätzliche unabhängige mcode-Validierung
   ([`PLAN-VALIDATION-REPORT-mcode-reality-sync-2026-11-25.md`](../PLAN-VALIDATION-REPORT-mcode-reality-sync-2026-11-25.md)).
 
-**Empfohlener nächster Implementierungsschritt:** genau einen räumlichen Vertical
-Slice auf dem verifizierten Integrationsstand definieren und durch Upstream- und
-Plan-Gates bringen; keine Voice- oder DPPM-Arbeit in diesen Slice schmuggeln.
+**Ratifizierter nächster Implementierungsschritt:** **`R2a`** (K1-Stabilität + Identitätskern + Text-Sprache DE/EN + `persona.json`-Freigabe + 3×-Eval-Baseline + `ADR-0007`-Prüfbericht), gefolgt von **`R2b`** (Geführte Pfade V1: `Reinlesen` & `Kontakt`); keine Voice-S3–S5- oder DPPM-Arbeit in diese Slices mischen.
 
 ## Historischer Planungsstand (19./20.11.2026)
 
@@ -336,15 +348,14 @@ Prüfprotokoll der ersten Runde: [`FREMDTEST-PLAN.md`](../tech/FREMDTEST-PLAN.md
 - Interaktiver Lo-Fi-Prototyp als **visuelle und zeitliche Ergänzung** dazu
   (kein Produktivcode, keine Abhängigkeiten):
   [`wireframes/agentfaehig-wireframe.html`](wireframes/agentfaehig-wireframe.html)
-  mit 20-Sekunden-Storyboard, dreizehn Zustandskompositionen, orthogonaler
-  Zustandsmaschine, Motion- und Typografieregeln und Voice-Demo; **v0.2 ist an
-  den Live-Stand vom 20.11. angepasst** (ein Auge rechts, Composer unten,
-  warme Palette, „Pause motion"); Spezifikation und
-  ehrliche Simulationsliste in
+  mit 20-Sekunden-Storyboard, **vierzehn** Zustandskompositionen (inkl. `AGENT_SPEAKING`),
+  9-dimensionaler Zustandsmaschine (inkl. `speech`), Motion- und Typografieregeln sowie
+  Voice-Eingangs- und opt-in Browser-TTS-Ausgabe-Demo (**v0.3** auf Anatomie des Live-Stands);
+  Spezifikation und ehrliche Simulationsliste in
   [`wireframes/wireframe-prototype-interactive.md`](wireframes/wireframe-prototype-interactive.md).
-  Die **Audio-Ausgabe des Agenten** fehlt dort noch und ist als eigener Schnitt
-  geplant: [`wireframes/PLAN-AUDIO-AUSGABE.md`](wireframes/PLAN-AUDIO-AUSGABE.md)
-  (opt-in, Default stumm nach DD:14; S1–S5, offene Entscheidungen A-01…A-05).
+  Die **Audio-Ausgabe des Agenten** ist als Konzept & Prototyp-Demo (`S1` + `S2`) darin
+  umgesetzt: [`wireframes/PLAN-AUDIO-AUSGABE.md`](wireframes/PLAN-AUDIO-AUSGABE.md)
+  (opt-in, Default stumm nach DD:14, A-01 entschieden; S3–S5 geparkt bis Design-Abnahme & D8).
 - **Visual Exploration** (13.11.2026, Scope: nur visuelles und Motion-Design,
   kein Code): die ausgearbeitete Beschreibung des Kernkonzepts — wie aus dem
   Gekritzel Augen werden, wie der Blick folgt, wie der Pathway-Fluss läuft.

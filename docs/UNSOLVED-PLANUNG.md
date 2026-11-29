@@ -1,10 +1,27 @@
 # UNSOLVED — Entscheidungswarteschlange (Planung)
 
-Stand: 19.11.2026. Kein Backlog, keine Genehmigung: jeder Eintrag wartet auf
+Stand: 19.11.2026 (ergänzt um Triage vom 29.11.2026). Kein Backlog, keine Genehmigung: jeder Eintrag wartet auf
 eine Owner-Entscheidung oder ist bewusst zurückgestellt. Details stehen an der
 genannten Stelle, hier nur der Kopf. Die technische Schwesterliste ist
 [`UNSOLVED-TECHNIK.md`](UNSOLVED-TECHNIK.md); Handoffs liegen in
 [`handoffs/`](handoffs/README.md).
+
+## Triage 29.11.2026 (nach Rebaseline-Ratifizierung)
+
+- **Durch Rebaseline 29.11.2026 (`EXECUTION_PLAN-M0-M5.md`) abgelöst / historisch:**
+  - `U-03` (Voice im Erstbau): Voice S3–S5 ist explizit nach `R4` verschoben.
+  - `U-04` (Reglerzahl 1 vs. 3): Ausbaupfad 1 → max. 3 in `DESIGN-DECISIONS.md` festgehalten.
+  - `U-06`, `U-08` (Control-Plane-Lanes / Orphan-Mission vom 19.11.): historische Governance-Befunde des 19.11.-Stands.
+  - `U-10` (D6 Regler-Achse): seit 19.11. abends entschieden (`warm ↔ cold`).
+  - `U-11` (`PROJECT_CONTRACT.md`): durch Ratifizierung des Rebaseline-Plans als historischer Entwurf klassifiziert.
+- **Weiterhin relevant / geparkt:**
+  - `U-01`, `U-02` (Wireframe-Gesamtabnahme inkl. S1/S2-Audio-Ausgabe).
+  - `PA-1` (Messort `first_audio_ms` vor `R4` / Voice-Gate).
+  - `PA-4` (Zielgruppe/Timing bei `R3`-Fremdtest berücksichtigen).
+
+---
+
+## Historische Warteschlange (19.11.2026)
 
 | ID | Punkt | Warum nicht integriert | Quelle | Empfehlung |
 |---|---|---|---|---|
