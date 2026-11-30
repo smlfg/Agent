@@ -17,6 +17,7 @@ import {
   BookingProviderNotConfiguredError,
   createBookingAdapter,
 } from './booking/booking-registry.js';
+import { hasColorIntent } from '../../../src/surface/color-lexicon.js';
 
 const MINIMAX_BASE_URL = "https://api.minimax.io/v1";
 const MINIMAX_ANTHROPIC_BASE_URL = "https://api.minimax.io/anthropic";
@@ -317,7 +318,9 @@ function clampParams(value, config = siteConfig) {
 function buildAgentMessages({ prompt, history, params }, retrieved) {
   const messages = [];
   const hasEarlierReply = history.some((item) => item.role === 'assistant');
-  const visitorSetsLook = /\b(warmer|cooler|softer|sharper|shorter|longer|wärmer|kühler|weicher|schärfer|kürzer|ausführlicher)\b/i.test(prompt);
+  const visitorSetsLook = /\b(warmer|cooler|softer|sharper|shorter|longer|wärmer|kühler|weicher|schärfer|kürzer|ausführlicher)\b/i.test(prompt)
+    || /(?<![\p{L}\p{N}_])bunt(?:er|es|e)?(?![\p{L}\p{N}_])/iu.test(prompt)
+    || hasColorIntent(prompt);
   messages.push({ role: "system", content: buildServerPrompt({ persona, params, retrieved, fallback: FALLBACK_DE, hasEarlierReply: hasEarlierReply || visitorSetsLook }) });
   for (const item of history) {
     messages.push({ role: item.role, content: item.content });

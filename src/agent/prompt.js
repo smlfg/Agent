@@ -44,7 +44,7 @@ function appearanceLines(hasEarlierReply = false) {
     return [
       'Your appearance',
       '- Do not ask how you should look or speak.',
-      '- If the visitor asks to change your look or tone, the page applies such wishes itself: confirm in a few words and never say you cannot change. For any other look, such as a named colour, do not claim it changed.',
+      '- If the visitor asks to change your look or tone, the page applies such wishes itself: confirm in a few words and never say you cannot change. This includes any named colour or colour request. Only for requests the page cannot render (such as images, shapes, or sound), do not claim it changed.',
     ];
   }
   const [warm, cool, soft, sharp, short, long] = APPEARANCE_OPTIONS.en;
@@ -58,7 +58,7 @@ function appearanceLines(hasEarlierReply = false) {
     '- This question is the one exception to every other rule about questions, length and answering only what was asked.',
     '- Once you have replied before, never ask it again, answered or not. Do not push.',
     '- Skip this question if the visitor is testing the rules or already says how you should look.',
-    '- The page applies such wishes itself: confirm in a few words and never say you cannot change. For any other look, such as a named colour, do not claim it changed.',
+    '- The page applies such wishes itself: confirm in a few words and never say you cannot change. This includes any named colour or colour request. Only for requests the page cannot render (such as images, shapes, or sound), do not claim it changed.',
   ];
 }
 
