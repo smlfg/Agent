@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "built_at": "2026-11-25T21:24:26.284Z",
+  "built_at": "2026-11-30T11:42:59.465Z",
   "chunks": [
     {
       "id": "about-samuel",
@@ -3112,6 +3112,306 @@
       "link": null,
       "source_kind": "web",
       "hash": "sha256:43f2f031b5dc3317b0e331cb086a26bc8b3077ce21333d5c416d11d82f874072"
+    },
+    {
+      "id": "web-linktree-chess",
+      "title": "Chess.com-Profil",
+      "text": "Samuel schreibt auf Linktree, dass er viel Schach auf Chess.com spielt, und lädt zu Anfragen ein.",
+      "topics": [
+        "Samuel Fleig",
+        "Chess.com-Profil",
+        "chess"
+      ],
+      "aliases": [
+        "Chess.com-Profil",
+        "chess"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.chess.com/member/samuelflg",
+      "source_kind": "web",
+      "hash": "sha256:f4ccf2b1da9bf24d04d85cd1bfcf58d267dd4e764090c13c76cd7be4094603f7"
+    },
+    {
+      "id": "web-linktree-facebook",
+      "title": "Facebook-Profil",
+      "text": "Samuel verlinkt sein Facebook-Profil auf Linktree. Es erscheint dort zweimal mit demselben Ziel.",
+      "topics": [
+        "Samuel Fleig",
+        "Facebook-Profil",
+        "facebook"
+      ],
+      "aliases": [
+        "Facebook-Profil",
+        "facebook"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.facebook.com/profile.php?id=100092163152566",
+      "source_kind": "web",
+      "hash": "sha256:c453d2a8bab1b34e2258ccc4fe468648e0b789f83c486926236038774d15ada5"
+    },
+    {
+      "id": "web-linktree-gemini",
+      "title": "Gemini-Pro-Empfehlungslink",
+      "text": "Auf Samuels Linktree steht ein Empfehlungslink für Gemini Pro. Die Zielseite verlangt bei der Prüfung eine Google-Anmeldung.",
+      "topics": [
+        "Samuel Fleig",
+        "Gemini-Pro-Empfehlungslink",
+        "gemini"
+      ],
+      "aliases": [
+        "Gemini-Pro-Empfehlungslink",
+        "gemini"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://g.co/g1referral/S4MWX4BE",
+      "source_kind": "web",
+      "hash": "sha256:40bfc657b444ac84ec8463d1323202f4ac67c270ff9d095cf778103da939044f"
+    },
+    {
+      "id": "web-linktree-genius",
+      "title": "Genius-Profil",
+      "text": "Samuel verlinkt sein Genius-Profil SamuelFlg und schreibt auf Linktree, dass er oft bei Prezident kommentiert.",
+      "topics": [
+        "Samuel Fleig",
+        "Genius-Profil",
+        "genius"
+      ],
+      "aliases": [
+        "Genius-Profil",
+        "genius"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://genius.com/SamuelFlg",
+      "source_kind": "web",
+      "hash": "sha256:f0e5b01c0a53dc40be82296b926ae9cf45cb3fc120084d9bc1bbfa181c9103b5"
+    },
+    {
+      "id": "web-linktree-google-maps",
+      "title": "Google-Maps-Local-Guide",
+      "text": "Samuel verlinkt auf Linktree seinen Beitrag als Local Guide auf Google Maps.",
+      "topics": [
+        "Samuel Fleig",
+        "Google-Maps-Local-Guide",
+        "google-maps"
+      ],
+      "aliases": [
+        "Google-Maps-Local-Guide",
+        "google-maps"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://maps.app.goo.gl/31bKmqNeMqmFCSSg7",
+      "source_kind": "web",
+      "hash": "sha256:78c873050d2a0a6e5f22f3f85cdd12ce826d9e5cfcca376a0829859ed627d417"
+    },
+    {
+      "id": "web-linktree-instagram",
+      "title": "Instagram-Profil",
+      "text": "Samuel bezeichnet sein verlinktes Instagram-Profil auf Linktree als Galerie seines Lebens.",
+      "topics": [
+        "Samuel Fleig",
+        "Instagram-Profil",
+        "instagram"
+      ],
+      "aliases": [
+        "Instagram-Profil",
+        "instagram"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.instagram.com/samuel_fleig/",
+      "source_kind": "web",
+      "hash": "sha256:e781bfd64a2c5dc4edac9734ea3a1c093ebf9b5c26c65f289fa33cdf22e2d123"
+    },
+    {
+      "id": "web-linktree-linkedin",
+      "title": "LinkedIn-Profil",
+      "text": "Samuel verlinkt auf seinem Linktree sein LinkedIn-Profil.",
+      "topics": [
+        "Samuel Fleig",
+        "LinkedIn-Profil",
+        "linkedin"
+      ],
+      "aliases": [
+        "LinkedIn-Profil",
+        "linkedin"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.linkedin.com/in/samuel-fleig-52610914b/",
+      "source_kind": "web",
+      "hash": "sha256:3c9e1bf10e8f140a8aed63199c939dd57a79bf6c2cfc77a781dd13120a59c804"
+    },
+    {
+      "id": "web-linktree-medium",
+      "title": "Medium-Blog",
+      "text": "Samuel verlinkt seinen Blog auf Medium. Er nennt Rave-Reports, Coding, Fusion und How-tos als Themen.",
+      "topics": [
+        "Samuel Fleig",
+        "Medium-Blog",
+        "medium"
+      ],
+      "aliases": [
+        "Medium-Blog",
+        "medium"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://medium.com/@smlflg",
+      "source_kind": "web",
+      "hash": "sha256:87ccb75a76eaa888111146110b188effda94725d5df3ec0b91c1e6181fb0fd70"
+    },
+    {
+      "id": "web-linktree-mydealz",
+      "title": "Mydealz-Profil",
+      "text": "Samuel verlinkt sein Mydealz-Profil und beschreibt sich dort als Schnäppchenjäger.",
+      "topics": [
+        "Samuel Fleig",
+        "Mydealz-Profil",
+        "mydealz"
+      ],
+      "aliases": [
+        "Mydealz-Profil",
+        "mydealz"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.mydealz.de/profile/Samuel_Flg/overview",
+      "source_kind": "web",
+      "hash": "sha256:5086feea423ccfdc9e90c5abecb2bbe6d040860cc94b121f9f02ad5669bbc2d9"
+    },
+    {
+      "id": "web-linktree-perplexity",
+      "title": "Perplexity-Empfehlungslink",
+      "text": "Samuel führt auf seinem Linktree einen Empfehlungslink für Perplexity auf.",
+      "topics": [
+        "Samuel Fleig",
+        "Perplexity-Empfehlungslink",
+        "perplexity"
+      ],
+      "aliases": [
+        "Perplexity-Empfehlungslink",
+        "perplexity"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://perplexity.ai/pro?referral_code=FY1U1194",
+      "source_kind": "web",
+      "hash": "sha256:10960a1292b6fc3f4175bc4f09eaa4088fc364ed750633a991438a1ca527a3c8"
+    },
+    {
+      "id": "web-linktree-quora",
+      "title": "Quora-Profil",
+      "text": "Samuel verlinkt sein Quora-Profil und beschreibt eine frühere Aktivität im Jahr 2017.",
+      "topics": [
+        "Samuel Fleig",
+        "Quora-Profil",
+        "quora"
+      ],
+      "aliases": [
+        "Quora-Profil",
+        "quora"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://de.quora.com/profile/Samuel-Fleig",
+      "source_kind": "web",
+      "hash": "sha256:847bfa9992eefca2c1b138f0c954ad273fcdf72b9d7e057787244eb76c27838f"
+    },
+    {
+      "id": "web-linktree-scalable",
+      "title": "Scalable-Capital-Empfehlungslink",
+      "text": "Samuel führt auf seinem Linktree einen Affiliate-Link für Scalable Capital auf.",
+      "topics": [
+        "Samuel Fleig",
+        "Scalable-Capital-Empfehlungslink",
+        "scalable"
+      ],
+      "aliases": [
+        "Scalable-Capital-Empfehlungslink",
+        "scalable"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://de.scalable.capital/einladung/bggk3w",
+      "source_kind": "web",
+      "hash": "sha256:cc2b400fcaa89c821207af0c5992b531ff8172c38241ee181b7e4dcc4adca8d7"
+    },
+    {
+      "id": "web-linktree-spotify",
+      "title": "Spotify-Profil",
+      "text": "Samuel verlinkt sein Spotify-Profil und verweist auf einige Playlists.",
+      "topics": [
+        "Samuel Fleig",
+        "Spotify-Profil",
+        "spotify"
+      ],
+      "aliases": [
+        "Spotify-Profil",
+        "spotify"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://open.spotify.com/user/smlflg?dd=1&si=m9CdaP3NStC1BfEknGVp1Q",
+      "source_kind": "web",
+      "hash": "sha256:0cbc0a42d31f6a6b52c4c9c71bc7da7db24753c70e4fb1b8583ce794e6f396f2"
+    },
+    {
+      "id": "web-linktree-twitter",
+      "title": "Twitter-Profil",
+      "text": "Samuel verlinkt sein Twitter-Profil und nennt Investieren und Interessen als Themen.",
+      "topics": [
+        "Samuel Fleig",
+        "Twitter-Profil",
+        "twitter"
+      ],
+      "aliases": [
+        "Twitter-Profil",
+        "twitter"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://twitter.com/Samuelflg1",
+      "source_kind": "web",
+      "hash": "sha256:d5da3ada3d2909b287c433fe9cccd56786742078d20f5e4cd102bf7cb27f20a7"
+    },
+    {
+      "id": "web-linktree-youtube",
+      "title": "YouTube-Kanal",
+      "text": "Samuel verlinkt seinen YouTube-Kanal. Auf Linktree steht die Absicht, künftig mehr Videos zu veröffentlichen; der Zeitpunkt dieser Aussage ist nicht angegeben.",
+      "topics": [
+        "Samuel Fleig",
+        "YouTube-Kanal",
+        "youtube"
+      ],
+      "aliases": [
+        "YouTube-Kanal",
+        "youtube"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.youtube.com/channel/UC6_YVH-zecWzD-H7_WVmWbw",
+      "source_kind": "web",
+      "hash": "sha256:a57de00dc156ff9bf8936d3efc9c3224c94cd42f1214dc547870b71ca27ad42e"
     },
     {
       "id": "web-samuelfleig-com-home",

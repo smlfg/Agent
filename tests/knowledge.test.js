@@ -8,10 +8,10 @@ const persona = JSON.parse(readFileSync(new URL('../src/agent/persona.json', imp
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const PHONE = /(?<![\w-])(?:\+|00|0)[1-9](?:[\s()./-]?\d){7,14}(?![\w-])/;
 
-test('chunks.json has the published schema and 125 approved chunks', () => {
+test('chunks.json has the published schema and 140 approved chunks', () => {
   assert.equal(typeof chunks.version, 'number');
   assert.equal(typeof chunks.built_at, 'string');
-  assert.equal(chunks.chunks.length, 125);
+  assert.equal(chunks.chunks.length, 140);
   assert.deepEqual(chunks.chunks.map((chunk) => chunk.id), [...chunks.chunks].map((chunk) => chunk.id).sort());
   for (const chunk of chunks.chunks) {
     for (const field of ['id', 'title', 'text', 'source_kind', 'hash']) assert.equal(typeof chunk[field], 'string');

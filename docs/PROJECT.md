@@ -1,5 +1,17 @@
 # Projektstand — Agentfähig
 
+## Nachtrag 30.11.2026 — Linktree-Chunks
+
+Samuel hat 15 Chunks aus den unterschiedlichen Linkzielen seines Linktree
+freigegeben. Die Quelldateien liegen unter `src/agent/knowledge/web-linktree-*.md`;
+das lokale Bundle enthält 140 freigegebene Chunks. Facebook ist nur einmal
+vertreten, weil beide sichtbaren Einträge auf dasselbe Ziel zeigen. Podcast,
+Reddit und TikTok hatten in der auslesbaren Ansicht kein erkennbares Linkziel.
+Die Beschreibungen beruhen auf Linktree; viele Zielseiten waren nicht abrufbar.
+
+Offen: Für die 15 neuen Chunks fehlen semantische Embeddings. Die Modell-Eval
+wurde gestartet und ohne Ergebnis abgebrochen. Live-Verifikation steht aus.
+
 Stand: 25.11.2026, **Reality Sync auf dem integrierten
 Spatial-/Error-State-Stand**. Die Produktvision bleibt gültig; diese Datei
 unterscheidet ab hier nachweisbaren Ist-Stand, Dokumentationswissen und offene
