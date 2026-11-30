@@ -50,12 +50,13 @@ test('buildContactPayload enforces approved=true and validates booking_url and e
   );
 });
 
-test('default worker keeps booking routes 404 and exposes approved Stage 1 contact only on business queries', async () => {
-  const slotsRes = await worker.fetch(slotsRequest(), { ASSETS });
+test('disabled worker keeps booking routes 404 and exposes approved Stage 1 contact only on business queries', async () => {
+  const disabled = createWorkerHandler({ booking_slots: { enabled: false } });
+  const slotsRes = await disabled.fetch(slotsRequest(), { ASSETS });
   assert.equal(slotsRes.status, 404);
   assert.deepEqual(await slotsRes.json(), { error: 'not_found' });
 
-  const reserveRes = await worker.fetch(reserveRequest({}), { ASSETS });
+  const reserveRes = await disabled.fetch(reserveRequest({}), { ASSETS });
   assert.equal(reserveRes.status, 404);
   assert.deepEqual(await reserveRes.json(), { error: 'not_found' });
 
@@ -210,4 +211,37 @@ test('enabled booking with unconfigured provider returns 503 booking_provider_un
   const res = await handler.fetch(slotsRequest(), { ASSETS });
   assert.equal(res.status, 503);
   assert.deepEqual(await res.json(), { error: 'booking_provider_unavailable' });
+});
+
+test('Cal.com rechecks slots and sends only the selected booking to the provider', async () => {
+  const { createCalcomAdapter } = await import('../src/booking/calcom.js');
+  const start = '2030-01-02T09:00:00.000Z';
+  const end = '2030-01-02T09:30:00.000Z';
+  const calls = [];
+  const adapter = createCalcomAdapter({ timezone: 'Europe/Berlin', horizon_days: 14 }, 'synthetic', {
+    now: () => new Date('2030-01-01'), fetchImpl: async (url, init) => {
+      calls.push({ url, init });
+      return Response.json({ status: 'success', data: init.method === 'POST'
+        ? { uid: 'sample', status: 'pending' } : { '2030-01-02': [{ start, end, title: 'private' }] } });
+    },
+  });
+  const result = await adapter.createBooking({ slotId: start, confirmed: true, visitorName: 'Test Person', visitorEmail: 'test@example.invalid' });
+  assert.equal(result.status, 'pending');
+  assert.equal(result.slot.available, false);
+  assert.equal('title' in result.slot, false);
+  assert.equal(calls.length, 2);
+  assert.equal(new URL(calls[0].url).searchParams.get('format'), 'range');
+  const body = JSON.parse(calls[1].init.body);
+  assert.equal(body.eventTypeSlug, 'agent-check');
+  assert.equal(body.attendee.email, 'test@example.invalid');
+  const unavailable = await adapter.createBooking({ slotId: '2030-01-03T12:00:00Z', confirmed: true });
+  assert.equal(unavailable.code, 'slot_unavailable');
+  assert.equal(calls.length, 3);
+});
+
+test('live route rejects bookings without a bot token before contacting Cal.com', async () => {
+  const result = await worker.fetch(reserveRequest({ confirmed: true, slotId: 'synthetic', visitorName: 'Test Person', visitorEmail: 'test@example.invalid' }), {
+    ASSETS, CALCOM_API_KEY: 'synthetic', TURNSTILE_SECRET_KEY: 'synthetic', TURNSTILE_SITE_KEY: 'synthetic',
+  });
+  assert.equal(result.status, 403);
 });

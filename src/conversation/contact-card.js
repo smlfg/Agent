@@ -92,6 +92,14 @@ export function renderContactCard(doc, raw, { lang = 'de' } = {}) {
   const actions = doc.createElement('div');
   actions.className = 'contact-card-actions';
 
+  if (raw.live_slots === true && !contact.preview) {
+    const live = doc.createElement('a');
+    live.className = 'contact-card-action contact-card-action--primary';
+    live.href = '/booking.html?lang=' + (lang === 'en' ? 'en' : 'de');
+    live.textContent = lang === 'en' ? 'Show available times' : 'Freie Zeiten anzeigen';
+    actions.append(live);
+  }
+
   if (contact.bookingUrl) {
     const bookLink = doc.createElement('a');
     bookLink.className = 'contact-card-action contact-card-action--primary';

@@ -90,6 +90,7 @@ export function buildSystemPrompt({ persona = null, style = null, hasEarlierRepl
 
   lines.push(`You are ${name} on agentfaehig. ${oneLine}`);
   lines.push('');
+  lines.push('For booking questions, direct visitors to the contact card. Only the server-backed booking form shows available times and confirms bookings. Never invent a slot, accept a booking in chat or ask for contact details in chat.');
   lines.push('Identity');
   lines.push(`- You are: ${identity.is.join('; ')}.`);
   lines.push(`- You are not: ${identity.is_not.join('; ')}.`);

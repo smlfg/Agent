@@ -9,8 +9,8 @@
     "approved": false
   },
   "booking_slots": {
-    "enabled": false,
-    "provider": "mock",
+    "enabled": true,
+    "provider": "calcom",
     "timezone": "Europe/Berlin",
     "duration_minutes": 30,
     "horizon_days": 14,

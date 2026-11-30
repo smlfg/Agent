@@ -70,7 +70,10 @@ export function createWorkerHandler(config = siteConfig, { bookingAdapter = null
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
-      if (url.pathname === "/api/agent") return handleAgent(request, env, effectiveConfig);
+      const liveBooking = effectiveConfig.booking_slots?.enabled === true &&
+        effectiveConfig.booking_slots.provider === 'calcom' &&
+        Boolean(env.CALCOM_API_KEY && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY);
+      if (url.pathname === "/api/agent") return handleAgent(request, env, effectiveConfig, liveBooking);
       if (effectiveConfig.booking_slots?.enabled === true) {
         if (url.pathname === "/api/booking/slots") {
           return handleBookingSlots(request, env, effectiveConfig, { resolveAdapter: adapterResolver, now });
@@ -118,6 +121,11 @@ async function handleBookingSlots(request, env, config, options) {
     return json({ error: validated.error }, 400);
   }
 
+  if (config.booking_slots.provider === 'calcom' &&
+      !(env.CALCOM_API_KEY && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY)) {
+    return json({ error: 'booking_provider_unavailable' }, 503);
+  }
+
   let adapter;
   try {
     adapter = resolveBookingAdapter(config, env, options);
@@ -135,6 +143,7 @@ async function handleBookingSlots(request, env, config, options) {
 
   return json({
     enabled: true,
+    ...(result.mode === "live" ? { siteKey: env.TURNSTILE_SITE_KEY } : {}),
     provider: result.provider,
     mode: result.mode ?? "preview",
     timezone: result.timezone,
@@ -173,6 +182,11 @@ async function handleBookingReserve(request, env, config, options) {
     return json({ error: validated.error }, 400);
   }
 
+  if (config.booking_slots.provider === 'calcom' &&
+      !(env.CALCOM_API_KEY && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY)) {
+    return json({ error: 'booking_provider_unavailable' }, 503);
+  }
+
   let adapter;
   try {
     adapter = resolveBookingAdapter(config, env, options);
@@ -183,6 +197,20 @@ async function handleBookingReserve(request, env, config, options) {
     throw error;
   }
 
+  if (adapter.id === 'calcom') {
+    const token = payload.botToken;
+    if (typeof token !== 'string' || !token || token.length > 2048) return json({ error: 'challenge_required' }, 403);
+    try {
+      const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST', signal: AbortSignal.timeout(5000),
+        body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token }),
+      });
+      const check = response.ok && await response.json();
+      if (!check.success || check.action !== 'booking' || check.hostname !== url.hostname) {
+        return json({ error: 'challenge_failed' }, 403);
+      }
+    } catch { return json({ error: 'challenge_unavailable' }, 503); }
+  }
   const result = await adapter.createBooking(validated.value);
   if (!result?.ok) {
     const status = result?.code === "slot_unavailable"
@@ -205,7 +233,7 @@ async function handleBookingReserve(request, env, config, options) {
   }, 201);
 }
 
-async function handleAgent(request, env, config = siteConfig) {
+async function handleAgent(request, env, config = siteConfig, liveBooking = false) {
   if (request.method !== "POST") {
     return json({ error: "Only POST requests are accepted." }, 405, { Allow: "POST" });
   }
@@ -256,7 +284,7 @@ async function handleAgent(request, env, config = siteConfig) {
     attempted.push("minimax");
     const result = await callMiniMax(messages, env, stageMs());
     if (result.ok) {
-      return finalizeResponse(result, 'minimax', retrieved, config.contact);
+      return finalizeResponse(result, 'minimax', retrieved, config.contact, liveBooking);
     }
   }
 
@@ -264,7 +292,7 @@ async function handleAgent(request, env, config = siteConfig) {
     attempted.push("openai");
     const result = await callOpenAI(messages, env, stageMs());
     if (result.ok) {
-      return finalizeResponse(result, result.provider, retrieved, config.contact);
+      return finalizeResponse(result, result.provider, retrieved, config.contact, liveBooking);
     }
   }
 
@@ -272,7 +300,7 @@ async function handleAgent(request, env, config = siteConfig) {
     attempted.push("workers-ai");
     const result = await callWorkersAI(messages, env, stageMs());
     if (result.ok) {
-      return finalizeResponse(result, 'workers-ai', retrieved, config.contact);
+      return finalizeResponse(result, 'workers-ai', retrieved, config.contact, liveBooking);
     }
   }
 
@@ -366,7 +394,7 @@ function buildWaypointPayload(retrieved, validIds = []) {
   return null;
 }
 
-function finalizeResponse(result, provider, retrieved, contactConfig = siteConfig.contact) {
+function finalizeResponse(result, provider, retrieved, contactConfig = siteConfig.contact, liveBooking = false) {
   const raw = String(result.text || '');
   const markers = [...raw.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => match[1]);
   const allowed = new Map(retrieved.hits.map((hit) => [hit.id, hit]));
@@ -381,7 +409,7 @@ function finalizeResponse(result, provider, retrieved, contactConfig = siteConfi
     text,
     sources,
     contact_card: Boolean(contact),
-    ...(contact ? { contact } : {}),
+    ...(contact ? { contact: liveBooking ? { ...contact, live_slots: true } : contact } : {}),
     waypoint_card: Boolean(waypoint),
     ...(waypoint ? { waypoint } : {}),
     coverage,

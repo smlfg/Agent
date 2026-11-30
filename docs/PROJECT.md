@@ -2,10 +2,28 @@
 
 Stand: 30.11.2026 (Live-Deploy `1feabcbb` — `R2b` `Reinlesen` & `Kontakt` + 140 Wissens-Chunks inkl. 15 Linktree-Chunks, Basis `d19b306`).
 
+## Terminbuchung Stufe 3 · lokal am 30.11.2026
+
+Für den bestehenden Agent-Check ist Cal.com API v2 im Worker hinter der Registry angebunden.
+Der lokale Schalter ist aktiv. Die Kontaktkarte zeigt die zusätzlichen Zeiten erst mit
+CALCOM_API_KEY, TURNSTILE_SECRET_KEY und TURNSTILE_SITE_KEY. Der letzte Wert ist öffentlich.
+D7-Hinweis, explizite Bestätigung und Bot-Prüfung stehen in src/booking.html,
+src/booking.js und deploy/agentfaehig-site/src/worker.js. Prompt und Persona verweisen auf
+die Karte. Verifikation mit synthetischem Anbieter und Chrome bei 390 und 1280 Pixeln.
+Keine echte Buchung. Offen sind die Bereitstellung der Bindings, die Prüfung des tatsächlichen
+Event-Typs, die D7-Abnahme und die Deployment-Freigabe. Der Modell-Eval ist offen:
+Die automatische Freigabeprüfung hat die Übermittlung von Prompt, Persona und möglichem
+Retrieval-Kontext an MiniMax abgelehnt. Der neue Buchungsfall steht in
+evals/promptfoo/cases-regression.yaml.
+
 ## Nachtrag 30.11.2026
 
 - **Live-Stand 30.11.2026 (`agentfähig.de`, aktuell):** Version `1feabcbb-4884-430c-a920-ed81ca650abc` (Commit `d19b306` auf `spatial_depth_embodiment`), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`, `verify-live.sh` vollständig grün inkl. `/api/agent` HTTP 200). Rücksprung: `wrangler rollback 93eefe32-c6f8-4a87-8f87-b793a3e81257 --name agentfaehig`.
-- **15 Linktree-Wissens-Chunks (`web-linktree-*`, 140 Chunks gesamt):** Aus `9daf82f` (`integration/spatial-depth-error-state`) übernommen, jeweils auf **einen klaren semantischen Satz** (*was das Profil/der Link ist*) geschärft, `approved_hash` neu berechnet, `tests/knowledge.test.js` (`140` Chunks / `33` Web-Chunks) angepasst. `npm test` **368/368** grün; `npm run eval` (3×) **21/21 (100 %)** bestanden, 0 Fehler, 0 instabil. (Hinweis: `embeddings.json` für die 15 neuen Chunks noch offen, da `CLOUDFLARE_ACCOUNT_ID`/`CLOUDFLARE_API_TOKEN` lokal nicht gesetzt; BM25 + Aliase greifen sofort.)
+- **15 Linktree-Wissens-Chunks (`web-linktree-*`, 140 Chunks gesamt):** Aus `9daf82f` (`integration/spatial-depth-error-state`) übernommen, jeweils auf **einen klaren semantischen Satz** (*was das Profil/der Link ist*) geschärft, `approved_hash` neu berechnet, `tests/knowledge.test.js` (`140` Chunks / `33` Web-Chunks) angepasst und alle **140 Vektor-Embeddings** in `embeddings.json` erzeugt (`Embeddings complete: 140 vectors`). `npm test` **368/368** grün; `npm run eval` (3×) **21/21 (100 %)** bestanden, 0 Fehler, 0 instabil.
+- **`R2a`-Restpunkte abgearbeitet (30.11.2026):**
+  - **4-s-Timeout gemessen:** Auswertung aller 54 Turns im 3×-Eval (`d19b306`): `min 859 ms`, `median 1701 ms`, `p90 9378 ms`, `max 12934 ms`; **10/54 (18,5 %)** > 4000 ms.
+  - **[`evals/promptfoo/baseline.md`](../evals/promptfoo/baseline.md) befüllt** (`d19b306`, 15/15 Regression, 21/21 gesamt, 0 leere Antworten; wartet auf `abgenommen von: Samuel`).
+  - **Unabhängiger Prüfbericht nach `ADR-0007`** erstellt: [`ADR-0007-PRUEFBERICHT-2026-11-30.md`](ADR-0007-PRUEFBERICHT-2026-11-30.md) (`28/28` Wissens-/Retrieval-/Quellen-Tests grün, Ranking-Quote 88 %).
 - **`R2b` Geführte Pfade V1 (`Reinlesen` & `Kontakt`) live:**
   - [`ADR-0009`](adr/ADR-0009-gefuehrte-pfade-v1.md) dokumentiert das deterministische Endpunkt-Routing im Single-Call-Worker und die **1-Card-Invariante** (`Kontakt` hat Vorrang vor `Reinlesen`).
   - [`deploy/agentfaehig-site/src/search.js`](../deploy/agentfaehig-site/src/search.js) reicht `waypoints` je Hit durch; [`deploy/agentfaehig-site/src/worker.js`](../deploy/agentfaehig-site/src/worker.js) ergänzt `buildWaypointPayload` (`waypoint_card: true`, `waypoint: { kind: 'read_more', id, waypoint, title, url }`) bei `coverage === 'GIVEN'` mit gültigem `http(s)`-Link und konkretem `waypoint` (außer `*`), sofern keine `contact_card` aktiv ist.

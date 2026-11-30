@@ -21,7 +21,7 @@ rsync -a \
   "$ROOT/src/" "$OUT/"
 mv "$OUT/living-surface.html" "$OUT/index.html"
 
-for forbidden in worker.js search.js site-config.json knowledge/chunks.json knowledge/embeddings.json knowledge/coverage.json voice/voice-prompt.md voice/build-prompt.js booking/booking-contract.js booking/mock-booking-adapter.js booking/booking-registry.js; do
+for forbidden in worker.js search.js site-config.json knowledge/chunks.json knowledge/embeddings.json knowledge/coverage.json voice/voice-prompt.md voice/build-prompt.js booking/calcom.js booking/booking-contract.js booking/mock-booking-adapter.js booking/booking-registry.js; do
   if [ -e "$OUT/$forbidden" ]; then
     echo "ABBRUCH: server-only Datei in public/ gefunden: $forbidden" >&2
     exit 4
