@@ -1,6 +1,12 @@
 # Projektstand — Agentfähig
 
-Stand: 29.11.2026 (Rebaseline-Ratifizierung `R2a → R2b`, Audio-Ausgabe S1/S2 im Wireframe-Prototyp inkl. Nachbesserung B1–B6, Basis `a2d4a3b`).
+Stand: 30.11.2026 (Live-Deploy `93eefe32` inkl. Terminbuchung Stufe 1 & Farbwunsch-Prompt/Worker, Basis `dab4a21`).
+
+## Nachtrag 30.11.2026
+
+- **Live-Stand 30.11.2026 (`agentfähig.de`):** Version `93eefe32-c6f8-4a87-8f87-b793a3e81257` (Commit `dab4a21` auf `spatial_depth_embodiment`, inklusive `a75ff5f` Terminbuchung Stufe 1 + Stufe-3-Gerüst), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`, `verify-live.sh` vollständig grün inkl. `/api/agent` HTTP 200). Rücksprung: `wrangler rollback e42171c7-d6cf-4839-b671-fb815d7a9e1b --name agentfaehig`.
+- **Änderungen in `dab4a21`:** `deploy/agentfaehig-site/src/worker.js` erkennt Farbwünsche (`hasColorIntent` + `bunt`) für `visitorSetsLook`; `src/agent/prompt.js` bestätigt benannte Farben und Farbwünsche statt sie abzulehnen (nur nicht darstellbare Wünsche wie Bilder, Formen oder Ton bleiben ausgeschlossen).
+- **Verifikation vor Commit & Deploy:** `bash scripts/validate.sh` grün, `npm test` **361/361** grün, `npm run eval` (3×): **21/21 (100 %)** bestanden, 0 Fehler, 7 Wiederholungsgruppen, 0 instabil.
 
 ## Nachtrag 29.11.2026
 
