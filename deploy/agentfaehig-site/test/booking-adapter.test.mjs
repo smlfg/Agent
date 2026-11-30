@@ -245,3 +245,15 @@ test('live route rejects bookings without a bot token before contacting Cal.com'
   });
   assert.equal(result.status, 403);
 });
+
+test('phone-home returns the configured number only for the current trigger', async () => {
+  const env = { ASSETS, PUBLIC_CONTACT_PHONE: '+12025550142', AI: { run: async () => ({ response: 'Hallo.' }) } };
+  for (const prompt of ['nach Hause telefonieren', 'E.T. telefonieren nach Hause!', 'Key word: nach Hause telefonieren']) {
+    const data = await (await worker.fetch(agentRequest(prompt), env)).json();
+    assert.equal(data.contact.phone, env.PUBLIC_CONTACT_PHONE);
+  }
+  for (const [prompt, settings] of [['Kann ich dich anrufen?', env], ['nach Hause telefonieren', { ...env, PUBLIC_CONTACT_PHONE: '' }]]) {
+    const data = await (await worker.fetch(agentRequest(prompt), settings)).json();
+    assert.equal(data.contact?.phone, undefined);
+  }
+});

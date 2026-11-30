@@ -1,3 +1,5 @@
+import { mountBooking } from '../booking.js';
+
 // Calm Stage 1 contact & booking card rendered below a finished answer.
 // Server sends { booking_url, email }; both are treated as untrusted data.
 // Only http(s) booking URLs and plain email addresses are accepted, and all text
@@ -65,6 +67,29 @@ export function normalizeContact(raw) {
  * @returns {HTMLElement|null} null when no valid contact action exists
  */
 export function renderContactCard(doc, raw, { lang = 'de' } = {}) {
+  if (typeof raw?.phone === 'string' && /^\+[1-9]\d{6,14}$/.test(raw.phone)) {
+    const card = doc.createElement('aside');
+    card.className = 'contact-card phone-home';
+    card.setAttribute('aria-label', 'Telefonkontakt');
+    const link = doc.createElement('a');
+    link.className = 'phone-home-call';
+    link.setAttribute('href', 'tel:' + raw.phone);
+    const handset = doc.createElement('span');
+    handset.className = 'phone-home-handset';
+    handset.setAttribute('aria-hidden', 'true');
+    handset.textContent = '☎︎';
+    const details = doc.createElement('span');
+    const label = doc.createElement('span');
+    label.className = 'contact-card-label';
+    label.textContent = raw.preview ? 'Anrufen · Testnummer' : 'Samuel anrufen';
+    const number = doc.createElement('span');
+    number.className = 'phone-home-number';
+    number.textContent = raw.phone;
+    details.append(label, number);
+    link.append(handset, details);
+    card.append(link);
+    return card;
+  }
   const contact = normalizeContact(raw);
   if (!contact) return null;
 
@@ -92,21 +117,33 @@ export function renderContactCard(doc, raw, { lang = 'de' } = {}) {
   const actions = doc.createElement('div');
   actions.className = 'contact-card-actions';
 
-  if (raw.live_slots === true && !contact.preview) {
-    const live = doc.createElement('a');
+  card.append(header, actions);
+  const hasSlots = raw.live_slots === true && !contact.preview;
+  if (hasSlots) {
+    const live = doc.createElement('button');
+    live.type = 'button';
     live.className = 'contact-card-action contact-card-action--primary';
-    live.href = '/booking.html?lang=' + (lang === 'en' ? 'en' : 'de');
+    live.setAttribute('aria-expanded', 'false');
     live.textContent = lang === 'en' ? 'Show available times' : 'Freie Zeiten anzeigen';
+    const panel = doc.createElement('section');
+    panel.className = 'booking-panel';
+    panel.hidden = true;
+    live.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      live.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden && !panel.hasChildNodes()) mountBooking(panel, lang);
+    });
+    card.append(panel);
     actions.append(live);
   }
 
   if (contact.bookingUrl) {
     const bookLink = doc.createElement('a');
-    bookLink.className = 'contact-card-action contact-card-action--primary';
+    bookLink.className = hasSlots ? 'contact-card-action' : 'contact-card-action contact-card-action--primary';
     bookLink.setAttribute('href', contact.bookingUrl);
     bookLink.setAttribute('target', '_blank');
     bookLink.setAttribute('rel', 'noopener noreferrer');
-    bookLink.textContent = copy.bookAction;
+    bookLink.textContent = hasSlots ? 'Cal.com' : copy.bookAction;
     actions.append(bookLink);
   }
 
@@ -118,7 +155,6 @@ export function renderContactCard(doc, raw, { lang = 'de' } = {}) {
     actions.append(mailLink);
   }
 
-  card.append(header, actions);
 
   if (contact.preview) {
     const note = doc.createElement('p');

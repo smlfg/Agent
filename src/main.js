@@ -1,4 +1,5 @@
 // Integration point (owned by Claude Code). Wires store, presence and conversation.
+import { isPhoneHomePhrase, phoneHomeReply } from './agent/phone-home.js';
 import { createStore } from './state/store.js';
 import * as devAgent from './dev/devAgent.js';
 import { mountPresence } from './presence/presence.js';
@@ -102,6 +103,11 @@ const baseAgent = createAdaptiveAgent({
 let currentAgent = baseAgent;
 // The DEV DATA badge shows only while answers actually come from dev data.
 const dispatchRespond = async (prompt, opts) => {
+  if (!isProductionHost(location.hostname) && search.has('preview-phone') && isPhoneHomePhrase(prompt)) {
+    devBadge.hidden = false;
+    const reply = phoneHomeReply('+12025550142');
+    return { ...reply, dev: true, contact: { ...reply.contact, preview: true } };
+  }
   const result = await currentAgent.respond(prompt, opts);
   devBadge.hidden = !result?.dev;
   if (

@@ -1,5 +1,24 @@
 # Projektstand — Agentfähig
 
+## Telefon-Easter-Egg · lokale Umsetzung
+
+„Nach Hause telefonieren“ oder „E.T. telefonieren nach Hause“ öffnet eine animierte
+Telefonkarte. Der Worker prüft die aktuelle Eingabe, die Kontaktfreigabe und die
+optionale Bindung `PUBLIC_CONTACT_PHONE` (internationales Format). Eine angezeigte
+Nummer ist öffentlich und kopierbar. Lokal aktiviert `?preview-phone` eine Testnummer.
+Echte Nummer, Freigabe zur Veröffentlichung und Gerätetest stehen aus.
+
+
+## Terminbuchung in der Living Surface
+
+Die Kontaktkarte öffnet die freien Zeiten innerhalb des laufenden Gesprächs.
+Nach der Zeitwahl erscheinen Name, E-Mail und Bestätigung. Die lokale Vorschau
+mit simulierten Slots wurde in Chrome bei 390 und 1280 Pixeln geprüft.
+Nach einer bestätigten Buchung bietet die Kontaktkarte eine iCalendar-Datei mit Beginn und Ende in UTC an.
+Die Integration liegt in `src/conversation/contact-card.js`, `src/booking.js`
+und `src/styles/contact-card.css`.
+
+
 Stand: 30.11.2026 (Live-Deploy `fecec98c` — 140 Vektor-Embeddings, `R2b` `Reinlesen` & `Kontakt`, `ADR-0007`-Prüfbericht, Basis `1d084af`).
 
 ## Terminbuchung Stufe 3 · lokal am 30.11.2026
