@@ -1,6 +1,6 @@
 # Projektstand — Agentfähig
 
-Stand: 30.11.2026 (Live-Deploy `1feabcbb` — `R2b` `Reinlesen` & `Kontakt` + 140 Wissens-Chunks inkl. 15 Linktree-Chunks, Basis `d19b306`).
+Stand: 30.11.2026 (Live-Deploy `fecec98c` — 140 Vektor-Embeddings, `R2b` `Reinlesen` & `Kontakt`, `ADR-0007`-Prüfbericht, Basis `1d084af`).
 
 ## Terminbuchung Stufe 3 · lokal am 30.11.2026
 
@@ -18,7 +18,7 @@ evals/promptfoo/cases-regression.yaml.
 
 ## Nachtrag 30.11.2026
 
-- **Live-Stand 30.11.2026 (`agentfähig.de`, aktuell):** Version `1feabcbb-4884-430c-a920-ed81ca650abc` (Commit `d19b306` auf `spatial_depth_embodiment`), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`, `verify-live.sh` vollständig grün inkl. `/api/agent` HTTP 200). Rücksprung: `wrangler rollback 93eefe32-c6f8-4a87-8f87-b793a3e81257 --name agentfaehig`.
+- **Live-Stand 30.11.2026 (`agentfähig.de`, aktuell):** Version `fecec98c-5a9e-4ec0-9e77-cd1cb6704e40` (Commit `1d084af` auf `spatial_depth_embodiment`, `Embeddings complete: 140 vectors`), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`). Erster `verify-live.sh`-Lauf direkt nach Deploy lieferte für `/api/agent` transient `HTTP 503` (`providers_unavailable`: `minimax`, `openai`); unmittelbare Wiederholung von `verify-live.sh` war vollständig grün (`HTTP 200`). Rücksprung: `wrangler rollback 1feabcbb-4884-430c-a920-ed81ca650abc --name agentfaehig`.
 - **15 Linktree-Wissens-Chunks (`web-linktree-*`, 140 Chunks gesamt):** Aus `9daf82f` (`integration/spatial-depth-error-state`) übernommen, jeweils auf **einen klaren semantischen Satz** (*was das Profil/der Link ist*) geschärft, `approved_hash` neu berechnet, `tests/knowledge.test.js` (`140` Chunks / `33` Web-Chunks) angepasst und alle **140 Vektor-Embeddings** in `embeddings.json` erzeugt (`Embeddings complete: 140 vectors`). `npm test` **368/368** grün; `npm run eval` (3×) **21/21 (100 %)** bestanden, 0 Fehler, 0 instabil.
 - **`R2a`-Restpunkte abgearbeitet (30.11.2026):**
   - **4-s-Timeout gemessen:** Auswertung aller 54 Turns im 3×-Eval (`d19b306`): `min 859 ms`, `median 1701 ms`, `p90 9378 ms`, `max 12934 ms`; **10/54 (18,5 %)** > 4000 ms.
