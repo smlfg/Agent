@@ -126,5 +126,5 @@ test('conversation renders contact card only inside onDone after answer and chip
   const code = readFileSync(new URL('../src/conversation/conversation.js', import.meta.url), 'utf8');
   const done = code.slice(code.indexOf('onDone() {'), code.indexOf('typewriter.start()'));
   assert.match(done, /renderContactCard\(doc, result\?\.contact/);
-  assert.match(done, /\(chips \?\? answerEl\)\.after\(contactCard\)/);
+  assert.match(done, /\(chips \?\? answerEl\)\.after\(card\)/);
 });

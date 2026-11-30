@@ -59,6 +59,10 @@ test('contact card styles are linked', () => {
   assert.match(html, /<link[^>]*href="styles\/contact-card\.css"/);
 });
 
+test('waypoint card styles are linked', () => {
+  assert.match(html, /<link[^>]*href="styles\/waypoint-card\.css"/);
+});
+
 test('vendored license is MIT', () => {
   assert.match(license, /MIT License/);
 });

@@ -85,7 +85,14 @@ export async function search({ query, history = [], lastSourceIds = [], embedQue
   };
   const hits = ranked.slice(0, 5).map(([id, score]) => {
     const chunk = byId.get(id);
-    return { id, title: chunk.title, text: chunk.text, link: chunk.link ?? null, score: Number(score.toFixed(6)) };
+    return {
+      id,
+      title: chunk.title,
+      text: chunk.text,
+      link: chunk.link ?? null,
+      waypoints: Array.isArray(chunk.waypoints) ? chunk.waypoints : [],
+      score: Number(score.toFixed(6)),
+    };
   });
   return { hits, coverage: coverageFrom(features), business: businessWords.test(text), features };
 }

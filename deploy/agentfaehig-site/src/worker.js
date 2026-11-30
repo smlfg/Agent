@@ -331,6 +331,41 @@ function buildAgentMessages({ prompt, history, params }, retrieved) {
 
 const FALLBACK_DE = 'Dazu habe ich nichts Belegtes. Ich kann dir erklären, was HAI ist, woran Samuel arbeitet oder wie diese Seite funktioniert.';
 
+function buildWaypointPayload(retrieved, validIds = []) {
+  if (retrieved?.coverage !== 'GIVEN' || !Array.isArray(retrieved?.hits)) return null;
+  const byId = new Map(retrieved.hits.map((hit) => [hit.id, hit]));
+  const ordered = [];
+  const seen = new Set();
+  for (const id of validIds) {
+    if (byId.has(id) && !seen.has(id)) {
+      seen.add(id);
+      ordered.push(byId.get(id));
+    }
+  }
+  for (const hit of retrieved.hits) {
+    if (hit && !seen.has(hit.id)) {
+      seen.add(hit.id);
+      ordered.push(hit);
+    }
+  }
+  for (const hit of ordered) {
+    const url = safeHttpUrl(hit.link);
+    if (!url) continue;
+    const waypoint = Array.isArray(hit.waypoints)
+      ? hit.waypoints.find((w) => typeof w === 'string' && w.trim() && w.trim() !== '*')
+      : null;
+    if (!waypoint) continue;
+    return {
+      kind: 'read_more',
+      id: hit.id,
+      waypoint: waypoint.trim(),
+      title: String(hit.title || hit.id || '').trim(),
+      url,
+    };
+  }
+  return null;
+}
+
 function finalizeResponse(result, provider, retrieved, contactConfig = siteConfig.contact) {
   const raw = String(result.text || '');
   const markers = [...raw.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => match[1]);
@@ -341,11 +376,14 @@ function finalizeResponse(result, provider, retrieved, contactConfig = siteConfi
   const coverage = retrieved.coverage;
   if (coverage === 'GIVEN' && !validIds.length) console.warn('agent_uncited', JSON.stringify({ coverage, hit_count: retrieved.hits.length }));
   const contact = retrieved.business ? buildContactPayload(contactConfig) : null;
+  const waypoint = !contact ? buildWaypointPayload(retrieved, validIds) : null;
   return json({
     text,
     sources,
     contact_card: Boolean(contact),
     ...(contact ? { contact } : {}),
+    waypoint_card: Boolean(waypoint),
+    ...(waypoint ? { waypoint } : {}),
     coverage,
     ...(coverage === 'GIVEN' && !validIds.length ? { uncited: true } : {}),
     provider,

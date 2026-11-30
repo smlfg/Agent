@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "built_at": "2026-11-26T17:27:40.260Z",
+  "built_at": "2026-11-30T11:52:48.182Z",
   "chunks": [
     {
       "id": "about-samuel",
@@ -3112,6 +3112,338 @@
       "link": "https://humanagentcontrol.com/",
       "source_kind": "web",
       "hash": "sha256:fe9f4f44e0349ed4d76125e3b59d7c7a364f0015d9e071c722b6f647740a6319"
+    },
+    {
+      "id": "web-linktree-chess",
+      "title": "Chess.com-Profil",
+      "text": "Samuels Chess.com-Profil zeigt seine Schachpartien und lädt zu gemeinsamen Spielen oder Anfragen ein.",
+      "topics": [
+        "Samuel Fleig",
+        "Chess.com-Profil",
+        "chess",
+        "Schach"
+      ],
+      "aliases": [
+        "Chess.com-Profil",
+        "chess",
+        "Schach",
+        "Chess.com"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.chess.com/member/samuelflg",
+      "source_kind": "web",
+      "hash": "sha256:aa0cfafcadc5fc2b3c1c36861f304144bd515c7cd6d9153c7ae527c09668454b"
+    },
+    {
+      "id": "web-linktree-facebook",
+      "title": "Facebook-Profil",
+      "text": "Samuels Facebook-Profil ist sein persönlicher Auftritt auf Facebook.",
+      "topics": [
+        "Samuel Fleig",
+        "Facebook-Profil",
+        "facebook"
+      ],
+      "aliases": [
+        "Facebook-Profil",
+        "facebook"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.facebook.com/profile.php?id=100092163152566",
+      "source_kind": "web",
+      "hash": "sha256:4fd1589a080a7055684897e9c4b84b8a26e471ab5fd4c82aecaecc2307d8c2c2"
+    },
+    {
+      "id": "web-linktree-gemini",
+      "title": "Gemini-Pro-Empfehlungslink",
+      "text": "Dieser Link ist Samuels persönlicher Empfehlungslink für Google Gemini Pro.",
+      "topics": [
+        "Samuel Fleig",
+        "Gemini-Pro-Empfehlungslink",
+        "gemini",
+        "Google Gemini"
+      ],
+      "aliases": [
+        "Gemini-Pro-Empfehlungslink",
+        "gemini",
+        "Gemini Pro"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://g.co/g1referral/S4MWX4BE",
+      "source_kind": "web",
+      "hash": "sha256:86be1f09dd7506f3ea73024197505eecf39a5fbba8e55cd7e9c8e35e01acbaf1"
+    },
+    {
+      "id": "web-linktree-genius",
+      "title": "Genius-Profil",
+      "text": "Samuels Genius-Profil (SamuelFlg) sammelt seine Songtext-Annotationen und Kommentare, vor allem zu Prezident.",
+      "topics": [
+        "Samuel Fleig",
+        "Genius-Profil",
+        "genius",
+        "Prezident"
+      ],
+      "aliases": [
+        "Genius-Profil",
+        "genius",
+        "SamuelFlg"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://genius.com/SamuelFlg",
+      "source_kind": "web",
+      "hash": "sha256:181fb445d1e6cd7cc92600d0a1011d21ffb85ddf77ef9b2984c14638e4421945"
+    },
+    {
+      "id": "web-linktree-google-maps",
+      "title": "Google-Maps-Local-Guide",
+      "text": "Samuels Google-Maps-Local-Guide-Profil zeigt seine öffentlichen Bewertungen und Beiträge auf Google Maps.",
+      "topics": [
+        "Samuel Fleig",
+        "Google-Maps-Local-Guide",
+        "google-maps",
+        "Local Guide"
+      ],
+      "aliases": [
+        "Google-Maps-Local-Guide",
+        "google-maps",
+        "Google Maps"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://maps.app.goo.gl/31bKmqNeMqmFCSSg7",
+      "source_kind": "web",
+      "hash": "sha256:4cc6e37b9d2f8737e641f78604a760cb40a35dd139426dc70b1a9ebc5ff6c844"
+    },
+    {
+      "id": "web-linktree-instagram",
+      "title": "Instagram-Profil",
+      "text": "Samuels Instagram-Profil (@samuel_fleig) ist seine persönliche Bildergalerie mit Eindrücken aus seinem Alltag.",
+      "topics": [
+        "Samuel Fleig",
+        "Instagram-Profil",
+        "instagram"
+      ],
+      "aliases": [
+        "Instagram-Profil",
+        "instagram",
+        "samuel_fleig"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.instagram.com/samuel_fleig/",
+      "source_kind": "web",
+      "hash": "sha256:19ae8c5e6345b619b7d3b737fc92c840ef19d4ecf161dc17063cbaba42ad30ad"
+    },
+    {
+      "id": "web-linktree-linkedin",
+      "title": "LinkedIn-Profil",
+      "text": "Samuels LinkedIn-Profil zeigt seinen beruflichen Werdegang, seine Ausbildung und seine Stationen als AI Engineer.",
+      "topics": [
+        "Samuel Fleig",
+        "LinkedIn-Profil",
+        "linkedin",
+        "Werdegang",
+        "Karriere"
+      ],
+      "aliases": [
+        "LinkedIn-Profil",
+        "linkedin",
+        "LinkedIn",
+        "Lebenslauf"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.linkedin.com/in/samuel-fleig-52610914b/",
+      "source_kind": "web",
+      "hash": "sha256:8c656dab0deff0626fce3298dcfc9e7845b4c24c37ea121dd33debdda2838a60"
+    },
+    {
+      "id": "web-linktree-medium",
+      "title": "Medium-Blog",
+      "text": "Samuels Medium-Blog (@smlflg) sammelt seine Artikel und How-tos zu Coding, Fusion und Rave-Reports.",
+      "topics": [
+        "Samuel Fleig",
+        "Medium-Blog",
+        "medium",
+        "Blog",
+        "Artikel"
+      ],
+      "aliases": [
+        "Medium-Blog",
+        "medium",
+        "Medium"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://medium.com/@smlflg",
+      "source_kind": "web",
+      "hash": "sha256:46e95af76f9354a3d3f5e4b24a87c73372e8cdd3ec608ee13091fc553dfc9490"
+    },
+    {
+      "id": "web-linktree-mydealz",
+      "title": "Mydealz-Profil",
+      "text": "Samuels Mydealz-Profil (Samuel_Flg) zeigt seine Deals und Beiträge als Schnäppchenjäger.",
+      "topics": [
+        "Samuel Fleig",
+        "Mydealz-Profil",
+        "mydealz",
+        "Deals"
+      ],
+      "aliases": [
+        "Mydealz-Profil",
+        "mydealz"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.mydealz.de/profile/Samuel_Flg/overview",
+      "source_kind": "web",
+      "hash": "sha256:b65231b0b7baebb7a2b65d2d1f8c04927851d4354d2d86c502558c7e36434f0e"
+    },
+    {
+      "id": "web-linktree-perplexity",
+      "title": "Perplexity-Empfehlungslink",
+      "text": "Dieser Link ist Samuels persönlicher Empfehlungslink für Perplexity Pro.",
+      "topics": [
+        "Samuel Fleig",
+        "Perplexity-Empfehlungslink",
+        "perplexity"
+      ],
+      "aliases": [
+        "Perplexity-Empfehlungslink",
+        "perplexity",
+        "Perplexity"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://perplexity.ai/pro?referral_code=FY1U1194",
+      "source_kind": "web",
+      "hash": "sha256:afa435b6795d39bed5af4c7469bbf881c39858d0860eb0d1c521d31dc15cab83"
+    },
+    {
+      "id": "web-linktree-quora",
+      "title": "Quora-Profil",
+      "text": "Samuels deutsches Quora-Profil dokumentiert seine früheren Fragen und Antworten aus dem Jahr 2017.",
+      "topics": [
+        "Samuel Fleig",
+        "Quora-Profil",
+        "quora"
+      ],
+      "aliases": [
+        "Quora-Profil",
+        "quora",
+        "Quora"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://de.quora.com/profile/Samuel-Fleig",
+      "source_kind": "web",
+      "hash": "sha256:dd6dcbcbca71a274db00e0751711255fbd8a7dd885d7c37f36e007bda39eca9f"
+    },
+    {
+      "id": "web-linktree-scalable",
+      "title": "Scalable-Capital-Empfehlungslink",
+      "text": "Dieser Link ist Samuels persönlicher Einladungs- und Empfehlungslink für Scalable Capital.",
+      "topics": [
+        "Samuel Fleig",
+        "Scalable-Capital-Empfehlungslink",
+        "scalable",
+        "Scalable Capital"
+      ],
+      "aliases": [
+        "Scalable-Capital-Empfehlungslink",
+        "scalable",
+        "Scalable Capital"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://de.scalable.capital/einladung/bggk3w",
+      "source_kind": "web",
+      "hash": "sha256:edd35597933a99aff050ae20e8ae1e502eeb05869081617c5dd2a82f8d83bd23"
+    },
+    {
+      "id": "web-linktree-spotify",
+      "title": "Spotify-Profil",
+      "text": "Samuels Spotify-Profil (smlflg) teilt seine öffentlichen Playlists und seinen Musikgeschmack.",
+      "topics": [
+        "Samuel Fleig",
+        "Spotify-Profil",
+        "spotify",
+        "Musik",
+        "Playlists"
+      ],
+      "aliases": [
+        "Spotify-Profil",
+        "spotify",
+        "Spotify",
+        "Playlists"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://open.spotify.com/user/smlflg?dd=1&si=m9CdaP3NStC1BfEknGVp1Q",
+      "source_kind": "web",
+      "hash": "sha256:a16c766d75ddebe12a584c252d1f8593f5a13f4c58c75ec597f47e1fefecd89e"
+    },
+    {
+      "id": "web-linktree-twitter",
+      "title": "Twitter-Profil",
+      "text": "Samuels Twitter-/X-Profil (@Samuelflg1) teilt Beiträge und Gedanken zu Investieren und seinen Interessen.",
+      "topics": [
+        "Samuel Fleig",
+        "Twitter-Profil",
+        "twitter",
+        "X",
+        "Investieren"
+      ],
+      "aliases": [
+        "Twitter-Profil",
+        "twitter",
+        "X",
+        "Samuelflg1"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://twitter.com/Samuelflg1",
+      "source_kind": "web",
+      "hash": "sha256:8bd4e8886e3b81e96a7c2321ca8e02ffa67fcda7bf45a3904aeb41b0b7c00a0d"
+    },
+    {
+      "id": "web-linktree-youtube",
+      "title": "YouTube-Kanal",
+      "text": "Samuels YouTube-Kanal ist sein Videokanal für eigene Beiträge und künftige Videos.",
+      "topics": [
+        "Samuel Fleig",
+        "YouTube-Kanal",
+        "youtube",
+        "Videos"
+      ],
+      "aliases": [
+        "YouTube-Kanal",
+        "youtube",
+        "YouTube"
+      ],
+      "waypoints": [
+        "creator"
+      ],
+      "link": "https://www.youtube.com/channel/UC6_YVH-zecWzD-H7_WVmWbw",
+      "source_kind": "web",
+      "hash": "sha256:5908797d7de2a8f687c5de25bccde7ab1c330f6e9834f80f9094750fbfd380d1"
     },
     {
       "id": "web-samuelfleig-com-home",

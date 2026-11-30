@@ -8,10 +8,10 @@ const persona = JSON.parse(readFileSync(new URL('../src/agent/persona.json', imp
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const PHONE = /(?<![\w-])(?:\+|00|0)[1-9](?:[\s()./-]?\d){7,14}(?![\w-])/;
 
-test('chunks.json has the published schema and 125 approved chunks', () => {
+test('chunks.json has the published schema and 140 approved chunks', () => {
   assert.equal(typeof chunks.version, 'number');
   assert.equal(typeof chunks.built_at, 'string');
-  assert.equal(chunks.chunks.length, 125);
+  assert.equal(chunks.chunks.length, 140);
   assert.deepEqual(chunks.chunks.map((chunk) => chunk.id), [...chunks.chunks].map((chunk) => chunk.id).sort());
   for (const chunk of chunks.chunks) {
     for (const field of ['id', 'title', 'text', 'source_kind', 'hash']) assert.equal(typeof chunk[field], 'string');
@@ -68,9 +68,13 @@ test('every github chunk links deterministically to its github repository', () =
 
 test('every web chunk links deterministically to its web page url', () => {
   const webChunks = chunks.chunks.filter((c) => c.source_kind === 'web');
-  assert.equal(webChunks.length, 18);
+  assert.equal(webChunks.length, 33);
   for (const chunk of webChunks) {
     assert.ok(chunk.link !== null, `${chunk.id} must have a non-null link`);
-    assert.match(chunk.link, /^https:\/\/(www\.)?(human-agent-interface\.com|humanagentcontrol\.com|samuelfleig\.com)\//, `${chunk.id} must link to source web domain`);
+    if (chunk.id.startsWith('web-linktree-')) {
+      assert.match(chunk.link, /^https:\/\//, `${chunk.id} must link over https://`);
+    } else {
+      assert.match(chunk.link, /^https:\/\/(www\.)?(human-agent-interface\.com|humanagentcontrol\.com|samuelfleig\.com)\//, `${chunk.id} must link to source web domain`);
+    }
   }
 });

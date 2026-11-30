@@ -60,7 +60,7 @@ test('MiniMax antwortet: provider minimax, kein zweiter Aufruf', async () => {
     });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), {
-      text: 'Antwort von MiniMax', sources: [], contact_card: false, coverage: 'NOT_COVERED',
+      text: 'Antwort von MiniMax', sources: [], contact_card: false, waypoint_card: false, coverage: 'NOT_COVERED',
       provider: 'minimax', model: 'MiniMax-M3.1-Flash',
     });
   });
@@ -123,7 +123,7 @@ test('MiniMax 429 ohne zweiten Schlüssel: Workers AI antwortet', async () => {
     });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), {
-      text: 'Antwort von Workers AI', sources: [], contact_card: false, coverage: 'NOT_COVERED',
+      text: 'Antwort von Workers AI', sources: [], contact_card: false, waypoint_card: false, coverage: 'NOT_COVERED',
       provider: 'workers-ai', model: '@cf/zai-org/glm-4.7-flash',
     });
   });
@@ -286,5 +286,33 @@ test('Unabgeschlossenes <think> und verwaiste Think-Tags werden sauber entfernt'
     });
     assert.equal(res.status, 200);
     assert.equal((await res.json()).text, 'Klare Antwort');
+  });
+});
+
+test('worker attaches Reinlesen waypoint_card on GIVEN knowledge hits and prioritizes contact_card on business queries', async () => {
+  await withFetch(async () => minimaxOk('Agentfähig verbindet Oberfläche und Agent [[gh-agent]].'), async () => {
+    const res = await worker.fetch(request({ prompt: 'Was ist Agentfähig?' }), {
+      ASSETS,
+      MINIMAX_API_KEY: 'test',
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.contact_card, false);
+    assert.equal(body.waypoint_card, true);
+    assert.equal(body.waypoint.kind, 'read_more');
+    assert.equal(body.waypoint.id, 'gh-agent');
+    assert.match(body.waypoint.url, /^https:\/\//);
+  });
+
+  await withFetch(async () => minimaxOk('Gern, hier sind die Kontaktdaten [[gh-agent]].'), async () => {
+    const res = await worker.fetch(request({ prompt: 'Wie kann ich einen Termin buchen?' }), {
+      ASSETS,
+      MINIMAX_API_KEY: 'test',
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.contact_card, true);
+    assert.equal(body.waypoint_card, false);
+    assert.equal(body.waypoint, undefined);
   });
 });

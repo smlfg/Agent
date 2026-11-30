@@ -31,7 +31,7 @@ test('adapter exposes id "remote" and posts the prompt to the endpoint', async (
   assert.equal(agent.id, 'remote');
   const result = await agent.respond('hello');
 
-  assert.deepEqual(result, { text: 'hi back', dev: false, provider: 'workers-ai', model: 'llama', sources: [], contact_card: false, coverage: null });
+  assert.deepEqual(result, { text: 'hi back', dev: false, provider: 'workers-ai', model: 'llama', sources: [], contact_card: false, waypoint_card: false, coverage: null });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, ENDPOINT);
   assert.equal(calls[0].init.method, 'POST');

@@ -6,6 +6,7 @@ import { dissolve } from './dissolve.js';
 import { renderLinkedText } from './linkify.js';
 import { renderSources } from './sources.js';
 import { renderContactCard } from './contact-card.js';
+import { renderWaypointCard } from './waypoint-card.js';
 import { currentBehaviour } from '../metrics/surface.js';
 
 const THINKING_MARKUP = '<span class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
@@ -14,11 +15,17 @@ const CARET_FADE_MS = 600;
 const RESPONSE_ERROR_TEXT = "I can't answer right now. Try again in a bit.";
 const ACK_CLASS_MS = 420;
 const ACK_GAZE_RELEASE_MS = 600;
-const GERMAN_HINT_RE = /[äöüß]|(?:\b(?:termin|buchen|buchung|kontakt|hallo|kann|ich|dir|und|mit|für|wie|was)\b)/i;
+const GERMAN_HINT_RE = /[äöüß]|(?:\b(?:termin|buchen|buchung|kontakt|hallo|kann|ich|dir|und|mit|für|wie|was|ist|sind|ein|eine|hier|gerne|mehr)\b)/i;
+const ENGLISH_HINT_RE = /\b(?:the|is|are|am|you|your|this|that|with|for|and|what|how|here|can|will|not|would|like|about)\b/i;
 
-function detectCardLanguage(prompt, text) {
-  const combined = `${prompt ?? ''} ${text ?? ''}`;
-  return GERMAN_HINT_RE.test(combined) ? 'de' : 'en';
+export function detectCardLanguage(prompt, text) {
+  const withoutBrand = (value) => String(value ?? '').replace(/agentf[äa]hig/gi, '').trim();
+  const answer = withoutBrand(text);
+  if (answer) {
+    if (GERMAN_HINT_RE.test(answer)) return 'de';
+    if (ENGLISH_HINT_RE.test(answer)) return 'en';
+  }
+  return GERMAN_HINT_RE.test(withoutBrand(prompt)) ? 'de' : 'en';
 }
 
 function ensureAckStylesheet(doc) {
@@ -214,10 +221,13 @@ export function mountConversation({ root, store, agent, reducedMotion = false })
           // Below the answer, outside it and the live region: never read aloud.
           const chips = renderSources(doc, result?.sources);
           if (chips) answerEl.after(chips);
-          const contactCard = result?.contact_card
-            ? renderContactCard(doc, result?.contact, { lang: detectCardLanguage(prompt, text) })
-            : null;
-          if (contactCard) (chips ?? answerEl).after(contactCard);
+          const lang = detectCardLanguage(prompt, text);
+          const card = result?.contact_card
+            ? renderContactCard(doc, result?.contact, { lang })
+            : result?.waypoint_card
+              ? renderWaypointCard(doc, result?.waypoint, { lang })
+              : null;
+          if (card) (chips ?? answerEl).after(card);
           typewriter = null;
         },
       });

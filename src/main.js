@@ -120,6 +120,24 @@ const dispatchRespond = async (prompt, opts) => {
       },
     };
   }
+  if (
+    !isProductionHost(location.hostname)
+    && search.has('preview-waypoint')
+    && !result?.contact_card
+    && !result?.waypoint_card
+  ) {
+    return {
+      ...result,
+      waypoint_card: true,
+      waypoint: {
+        kind: 'read_more',
+        id: 'gh-agent',
+        waypoint: 'what-this-is',
+        title: 'Agentfähig — Living Surface & HAI',
+        url: 'https://github.com/smlfg/Agent',
+      },
+    };
+  }
   return result;
 };
 const agent = {
