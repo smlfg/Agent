@@ -1,10 +1,12 @@
 # Projektstand — Agentfähig
 
-Stand: 30.11.2026 (Live-Deploy `93eefe32` inkl. Terminbuchung Stufe 1 & Farbwunsch-Prompt/Worker, Basis `dab4a21`).
+Stand: 30.11.2026 (Live-Deploy `1feabcbb` — `R2b` `Reinlesen` & `Kontakt` + 140 Wissens-Chunks inkl. 15 Linktree-Chunks, Basis `d19b306`).
 
 ## Nachtrag 30.11.2026
 
-- **`R2b` Geführte Pfade V1 (`Reinlesen` & `Kontakt`) lokal umgesetzt (uncommitted zur Abnahme):**
+- **Live-Stand 30.11.2026 (`agentfähig.de`, aktuell):** Version `1feabcbb-4884-430c-a920-ed81ca650abc` (Commit `d19b306` auf `spatial_depth_embodiment`), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`, `verify-live.sh` vollständig grün inkl. `/api/agent` HTTP 200). Rücksprung: `wrangler rollback 93eefe32-c6f8-4a87-8f87-b793a3e81257 --name agentfaehig`.
+- **15 Linktree-Wissens-Chunks (`web-linktree-*`, 140 Chunks gesamt):** Aus `9daf82f` (`integration/spatial-depth-error-state`) übernommen, jeweils auf **einen klaren semantischen Satz** (*was das Profil/der Link ist*) geschärft, `approved_hash` neu berechnet, `tests/knowledge.test.js` (`140` Chunks / `33` Web-Chunks) angepasst. `npm test` **368/368** grün; `npm run eval` (3×) **21/21 (100 %)** bestanden, 0 Fehler, 0 instabil. (Hinweis: `embeddings.json` für die 15 neuen Chunks noch offen, da `CLOUDFLARE_ACCOUNT_ID`/`CLOUDFLARE_API_TOKEN` lokal nicht gesetzt; BM25 + Aliase greifen sofort.)
+- **`R2b` Geführte Pfade V1 (`Reinlesen` & `Kontakt`) live:**
   - [`ADR-0009`](adr/ADR-0009-gefuehrte-pfade-v1.md) dokumentiert das deterministische Endpunkt-Routing im Single-Call-Worker und die **1-Card-Invariante** (`Kontakt` hat Vorrang vor `Reinlesen`).
   - [`deploy/agentfaehig-site/src/search.js`](../deploy/agentfaehig-site/src/search.js) reicht `waypoints` je Hit durch; [`deploy/agentfaehig-site/src/worker.js`](../deploy/agentfaehig-site/src/worker.js) ergänzt `buildWaypointPayload` (`waypoint_card: true`, `waypoint: { kind: 'read_more', id, waypoint, title, url }`) bei `coverage === 'GIVEN'` mit gültigem `http(s)`-Link und konkretem `waypoint` (außer `*`), sofern keine `contact_card` aktiv ist.
   - [`src/conversation/waypoint-card.js`](../src/conversation/waypoint-card.js), [`src/styles/waypoint-card.css`](../src/styles/waypoint-card.css), [`src/agent/remoteAgent.js`](../src/agent/remoteAgent.js), [`src/conversation/conversation.js`](../src/conversation/conversation.js), [`src/main.js`](../src/main.js) (`?preview-waypoint` lokal) und [`src/living-surface.html`](../src/living-surface.html) rendern die ruhige `Reinlesen`-Karte über `textContent` im gemeinsamen 1-Card-Slot.
