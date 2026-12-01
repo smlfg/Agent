@@ -57,7 +57,7 @@ html[data-bones-active="true"] .composer {
   max-width: var(--bone-composer-max-w, 38rem);
 }
 
-html[data-bones-active="true"] .stage[data-phase="speaking"] :is(.site-footer, .motion-toggle, .surface-controls) {
+html[data-bones-active="true"] .stage[data-phase="speaking"] :is(.site-footer-line, .motion-toggle, .surface-controls) {
   opacity: var(--bone-speaking-chrome-opacity, 0.24);
 }
 
