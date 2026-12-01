@@ -104,6 +104,12 @@
   transition: opacity 360ms var(--ease);
 }
 
+.mic-consent a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
 .mic-consent.is-visible {
   opacity: 0.8;
 }

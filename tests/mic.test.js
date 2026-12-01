@@ -7,6 +7,9 @@ import {
   RECOGNITION_LANG,
   PROVISIONAL_CLASS,
   CONSENT_TEXT,
+  CONSENT_PRIVACY_URL,
+  CONSENT_PRIVACY_LABEL,
+  resolveRecognitionLang,
   CONSENT_VISIBLE_MS,
   ERROR_VISIBLE_MS,
   DEFAULT_ERROR_HINT,
@@ -26,9 +29,14 @@ function run(events, start = 'idle') {
 test('speech constants stay stable for the surface', () => {
   assert.equal(MIC_EVENT, 'agentfaehig:mic');
   assert.deepEqual([...MIC_STATES], ['idle', 'listening', 'error']);
-  assert.equal(RECOGNITION_LANG, 'en-US');
+  assert.equal(RECOGNITION_LANG, 'de-DE');
   assert.equal(PROVISIONAL_CLASS, 'is-interim');
-  assert.match(CONSENT_TEXT, /browser's speech service/);
+  assert.match(CONSENT_TEXT, /Spracherkennungsdienst/);
+  assert.equal(
+    CONSENT_PRIVACY_URL,
+    'https://www.human-agent-interface.com/datenschutz/#ki-chat',
+  );
+  assert.equal(CONSENT_PRIVACY_LABEL, 'Datenschutz');
   assert.equal(CONSENT_VISIBLE_MS, 6000);
   assert.ok(ERROR_VISIBLE_MS > 0 && ERROR_VISIBLE_MS < CONSENT_VISIBLE_MS);
 });
@@ -136,6 +144,17 @@ test('errors map to one gentle hint, aborts stay silent', () => {
   assert.equal(hintForError(undefined), DEFAULT_ERROR_HINT);
   assert.equal(isSilentError('aborted'), true);
   assert.equal(isSilentError('network'), false);
+});
+
+test('resolveRecognitionLang uses navigator.language or falls back to de-DE', () => {
+  assert.equal(resolveRecognitionLang({ navigator: { language: 'de-DE' } }), 'de-DE');
+  assert.equal(resolveRecognitionLang({ navigator: { language: 'en-US' } }), 'en-US');
+  assert.equal(resolveRecognitionLang({ navigator: { language: 'de' } }), 'de');
+  assert.equal(resolveRecognitionLang({ navigator: { languages: ['fr-FR'] } }), 'fr-FR');
+  assert.equal(resolveRecognitionLang({ navigator: { language: '' } }), 'de-DE');
+  assert.equal(resolveRecognitionLang({ navigator: { language: 'not_a_tag' } }), 'de-DE');
+  assert.equal(resolveRecognitionLang({}), 'de-DE');
+  assert.equal(resolveRecognitionLang(null), 'de-DE');
 });
 
 test('support detection only accepts a real constructor', () => {

@@ -16,6 +16,10 @@ Die automatische Freigabeprüfung hat die Übermittlung von Prompt, Persona und 
 Retrieval-Kontext an MiniMax abgelehnt. Der neue Buchungsfall steht in
 evals/promptfoo/cases-regression.yaml.
 
+## Nachtrag 01.12.2026
+
+- **Mikrofon — Rechtliches & Konsistenz (nur Quellcode, kein Deploy):** [`src/voice/mic.js`](../src/voice/mic.js) zeigt beim ersten Sprachstart eine deutsche Einwilligungszeile mit Link **Datenschutz** (`#ki-chat` auf human-agent-interface.com); Spracherkennung nutzt `navigator.language` mit Fallback `de-DE`. [`src/llms.txt`](../src/llms.txt) beschreibt das optionale Browser-Mikro korrekt (kein Backend-Voice-Pfad; TTS weiterhin nicht freigegeben). Tests in [`tests/mic.test.js`](../tests/mic.test.js).
+
 ## Nachtrag 30.11.2026
 
 - **Live-Stand 30.11.2026 (`agentfähig.de`, aktuell):** Version `fecec98c-5a9e-4ec0-9e77-cd1cb6704e40` (Commit `1d084af` auf `spatial_depth_embodiment`, `Embeddings complete: 140 vectors`), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`). Erster `verify-live.sh`-Lauf direkt nach Deploy lieferte für `/api/agent` transient `HTTP 503` (`providers_unavailable`: `minimax`, `openai`); unmittelbare Wiederholung von `verify-live.sh` war vollständig grün (`HTTP 200`). Rücksprung: `wrangler rollback 1feabcbb-4884-430c-a920-ed81ca650abc --name agentfaehig`.
