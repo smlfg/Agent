@@ -66,3 +66,11 @@ test('waypoint card styles are linked', () => {
 test('vendored license is MIT', () => {
   assert.match(license, /MIT License/);
 });
+
+test('living surface exposes a German AI transparency notice with privacy anchor', () => {
+  assert.match(html, /Du sprichst mit einer KI/);
+  assert.match(
+    html,
+    /href="https:\/\/www\.human-agent-interface\.com\/datenschutz\/#ki-chat"/,
+  );
+});

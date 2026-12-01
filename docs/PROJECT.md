@@ -2,6 +2,10 @@
 
 Stand: 30.11.2026 (Live-Deploy `fecec98c` — 140 Vektor-Embeddings, `R2b` `Reinlesen` & `Kontakt`, `ADR-0007`-Prüfbericht, Basis `1d084af`).
 
+## Nachtrag 01.12.2026
+
+- **Living Surface · KI-Transparenzhinweis (DSGVO / EU AI Act Art. 50):** In [`src/living-surface.html`](../src/living-surface.html) steht im `.site-footer` ein deutscher Hinweis „Du sprichst mit einer KI …“ inkl. absolutem Link `https://www.human-agent-interface.com/datenschutz/#ki-chat`; Styling in [`src/styles/footer.css`](../src/styles/footer.css) (`.site-ai-notice`). Kein Deploy in diesem Nachtrag.
+
 ## Terminbuchung Stufe 3 · lokal am 30.11.2026
 
 Für den bestehenden Agent-Check ist Cal.com API v2 im Worker hinter der Registry angebunden.
