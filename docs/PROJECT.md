@@ -11,6 +11,26 @@ Stand: 01.12.2026 (Nachtrag UX/Legal-Footer + Classic-CTA; zuvor Live-Deploy `fe
 
 - **Living Surface · KI-Transparenzhinweis (DSGVO / EU AI Act Art. 50):** In [`src/living-surface.html`](../src/living-surface.html) steht im `.site-footer` ein deutscher Hinweis „Du sprichst mit einer KI …“ inkl. absolutem Link `https://www.human-agent-interface.com/datenschutz/#ki-chat`; Styling in [`src/styles/footer.css`](../src/styles/footer.css) (`.site-ai-notice`). Kein Deploy in diesem Nachtrag.
 
+## Telefon-Easter-Egg · lokale Umsetzung
+
+„Nach Hause telefonieren“ oder „E.T. telefonieren nach Hause“ öffnet eine animierte
+Telefonkarte. Der Worker prüft die aktuelle Eingabe, die Kontaktfreigabe und die
+optionale Bindung `PUBLIC_CONTACT_PHONE` (internationales Format). Eine angezeigte
+Nummer ist öffentlich und kopierbar. Lokal aktiviert `?preview-phone` eine Testnummer.
+Echte Nummer, Freigabe zur Veröffentlichung und Gerätetest stehen aus.
+
+
+## Terminbuchung in der Living Surface
+
+Die Kontaktkarte öffnet die freien Zeiten innerhalb des laufenden Gesprächs.
+Nach der Zeitwahl erscheinen Name, E-Mail und Bestätigung. Die lokale Vorschau
+mit simulierten Slots wurde in Chrome bei 390 und 1280 Pixeln geprüft.
+Nach einer bestätigten Buchung bietet die Kontaktkarte eine iCalendar-Datei mit Beginn und Ende in UTC an.
+Die Integration liegt in `src/conversation/contact-card.js`, `src/booking.js`
+und `src/styles/contact-card.css`.
+
+
+
 ## Terminbuchung Stufe 3 · lokal am 30.11.2026
 
 Für den bestehenden Agent-Check ist Cal.com API v2 im Worker hinter der Registry angebunden.

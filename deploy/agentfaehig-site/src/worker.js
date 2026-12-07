@@ -2,6 +2,7 @@
 // (MiniMax → OpenAI-kompatibel → Workers AI als letzte, schlüsselfreie Stufe).
 // Agent endpoint code taken from DeepSeek agent D1 (tested in deploy/site/test/agent-endpoint.test.mjs).
 
+import { isPhoneHomePhrase, phoneHomeReply } from '../../../src/agent/phone-home.js';
 import { search } from './search.js';
 import siteConfig from './site-config.json' with { type: 'json' };
 import persona from '../../../src/agent/persona.json' with { type: 'json' };
@@ -534,6 +535,11 @@ async function handleAgent(request, env, ctx, config = siteConfig, liveBooking =
   const input = normalizeAgentInput(payload, config);
   if (!input.ok) {
     return json({ error: input.error }, 400);
+  }
+
+  if (isPhoneHomePhrase(input.value.prompt) && config.contact?.approved === true) {
+    const phone = phoneHomeReply(env.PUBLIC_CONTACT_PHONE);
+    if (phone) return json(phone);
   }
 
   const turnStartMs = Date.now();
