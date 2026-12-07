@@ -60,7 +60,7 @@ test('MiniMax antwortet: provider minimax, kein zweiter Aufruf', async () => {
     });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), {
-      text: 'Antwort von MiniMax', sources: [], contact_card: false, coverage: 'NOT_COVERED',
+      text: 'Antwort von MiniMax', sources: [], contact_card: false, waypoint_card: false, coverage: 'NOT_COVERED',
       provider: 'minimax', model: 'MiniMax-M3.1-Flash',
     });
   });
@@ -123,7 +123,7 @@ test('MiniMax 429 ohne zweiten Schlüssel: Workers AI antwortet', async () => {
     });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), {
-      text: 'Antwort von Workers AI', sources: [], contact_card: false, coverage: 'NOT_COVERED',
+      text: 'Antwort von Workers AI', sources: [], contact_card: false, waypoint_card: false, coverage: 'NOT_COVERED',
       provider: 'workers-ai', model: '@cf/zai-org/glm-4.7-flash',
     });
   });
@@ -221,4 +221,98 @@ test('worker clamps whitelisted params and ignores unknown params', async () => 
   assert.equal(res.status, 200);
   assert.match(system, /tempo=0\.850/);
   assert.doesNotMatch(system, /Adaptation parameters:.*unknown/);
+});
+
+test('the prompt sent to the provider has no stock phrases and carries the appearance question', async () => {
+  let system = '';
+  const res = await worker.fetch(request({ prompt: 'hi', params: { warmth: 0.62 } }), {
+    ASSETS,
+    AI: { run: async (_model, input) => { if (input.messages) system = input.messages[0].content; return { response: 'ok' }; } },
+  });
+  assert.equal(res.status, 200);
+  assert.doesNotMatch(system, /I hear you|No rush/i);
+  assert.match(system, /Your appearance/);
+  assert.match(system, /warmer or cooler/);
+});
+
+test('History mit 8 Einträgen behält die letzten 6 (neuesten) Einträge', async () => {
+  let seenBody = null;
+  await withFetch(async (_url, init) => {
+    seenBody = JSON.parse(init.body);
+    return minimaxOk('ok');
+  }, async () => {
+    const history = [
+      { role: 'user', content: 'u1' },
+      { role: 'assistant', content: 'a1' },
+      { role: 'user', content: 'u2' },
+      { role: 'assistant', content: 'a2' },
+      { role: 'user', content: 'u3' },
+      { role: 'assistant', content: 'a3' },
+      { role: 'user', content: 'u4' },
+      { role: 'assistant', content: 'a4' },
+    ];
+    const res = await worker.fetch(request({ prompt: 'u5', history }), {
+      ASSETS,
+      MINIMAX_API_KEY: 'test',
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(seenBody.messages, [
+      { role: 'user', content: 'u2' },
+      { role: 'assistant', content: 'a2' },
+      { role: 'user', content: 'u3' },
+      { role: 'assistant', content: 'a3' },
+      { role: 'user', content: 'u4' },
+      { role: 'assistant', content: 'a4' },
+      { role: 'user', content: 'u5' },
+    ]);
+  });
+});
+
+test('Unabgeschlossenes <think> und verwaiste Think-Tags werden sauber entfernt', async () => {
+  await withFetch(async () => minimaxOk('Sichtbarer Text <think>geheime Gedankenkette'), async () => {
+    const res = await worker.fetch(request(), {
+      ASSETS,
+      MINIMAX_API_KEY: 'test',
+    });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).text, 'Sichtbarer Text');
+  });
+
+  await withFetch(async () => completion('</think>Klare Antwort'), async () => {
+    const res = await worker.fetch(request(), {
+      ASSETS,
+      OPENAI_API_KEY: 'test',
+      OPENAI_MODEL: 'model',
+    });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).text, 'Klare Antwort');
+  });
+});
+
+test('worker attaches Reinlesen waypoint_card on GIVEN knowledge hits and prioritizes contact_card on business queries', async () => {
+  await withFetch(async () => minimaxOk('Agentfähig verbindet Oberfläche und Agent [[gh-agent]].'), async () => {
+    const res = await worker.fetch(request({ prompt: 'Was ist Agentfähig?' }), {
+      ASSETS,
+      MINIMAX_API_KEY: 'test',
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.contact_card, false);
+    assert.equal(body.waypoint_card, true);
+    assert.equal(body.waypoint.kind, 'read_more');
+    assert.equal(body.waypoint.id, 'gh-agent');
+    assert.match(body.waypoint.url, /^https:\/\//);
+  });
+
+  await withFetch(async () => minimaxOk('Gern, hier sind die Kontaktdaten [[gh-agent]].'), async () => {
+    const res = await worker.fetch(request({ prompt: 'Wie kann ich einen Termin buchen?' }), {
+      ASSETS,
+      MINIMAX_API_KEY: 'test',
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.contact_card, true);
+    assert.equal(body.waypoint_card, false);
+    assert.equal(body.waypoint, undefined);
+  });
 });

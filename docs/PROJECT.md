@@ -1,9 +1,128 @@
 # Projektstand — Agentfähig
 
-Stand: 25.11.2026, **Reality Sync auf dem integrierten
-Spatial-/Error-State-Stand**. Die Produktvision bleibt gültig; diese Datei
-unterscheidet ab hier nachweisbaren Ist-Stand, Dokumentationswissen und offene
-Nachweise.
+Stand: 01.12.2026 (Nachtrag UX/Legal-Footer + Classic-CTA; zuvor Live-Deploy `fecec98c` — 140 Vektor-Embeddings, `R2b` `Reinlesen` & `Kontakt`, `ADR-0007`-Prüfbericht, Basis `1d084af`).
+
+## Nachtrag 01.12.2026
+
+- **Living Surface · Fußzeile:** Rechtliche Labels auf Deutsch (`Impressum · Datenschutz · Gebaut von Samuel` in [`src/living-surface.html`](../src/living-surface.html)); hrefs unverändert (`/impressum/`, `/datenschutz/`).
+- **Classic `/classic/`:** Defekten `/api/explain/`-Erklär-Agent in [`deploy/agentfaehig-site/classic-source/agentfaehig-classic-2026-10-08.html`](../deploy/agentfaehig-site/classic-source/agentfaehig-classic-2026-10-08.html) entfernt; stattdessen fester Link „Zum Live-Agenten“ nach `/`. Kein Deploy in diesem Änderungsblock.
+
+## Nachtrag 01.12.2026
+
+- **Living Surface · KI-Transparenzhinweis (DSGVO / EU AI Act Art. 50):** In [`src/living-surface.html`](../src/living-surface.html) steht im `.site-footer` ein deutscher Hinweis „Du sprichst mit einer KI …“ inkl. absolutem Link `https://www.human-agent-interface.com/datenschutz/#ki-chat`; Styling in [`src/styles/footer.css`](../src/styles/footer.css) (`.site-ai-notice`). Kein Deploy in diesem Nachtrag.
+
+## Terminbuchung Stufe 3 · lokal am 30.11.2026
+
+Für den bestehenden Agent-Check ist Cal.com API v2 im Worker hinter der Registry angebunden.
+Der lokale Schalter ist aktiv. Die Kontaktkarte zeigt die zusätzlichen Zeiten erst mit
+CALCOM_API_KEY, TURNSTILE_SECRET_KEY und TURNSTILE_SITE_KEY. Der letzte Wert ist öffentlich.
+D7-Hinweis, explizite Bestätigung und Bot-Prüfung stehen in src/booking.html,
+src/booking.js und deploy/agentfaehig-site/src/worker.js. Prompt und Persona verweisen auf
+die Karte. Verifikation mit synthetischem Anbieter und Chrome bei 390 und 1280 Pixeln.
+Keine echte Buchung. Offen sind die Bereitstellung der Bindings, die Prüfung des tatsächlichen
+Event-Typs, die D7-Abnahme und die Deployment-Freigabe. Der Modell-Eval ist offen:
+Die automatische Freigabeprüfung hat die Übermittlung von Prompt, Persona und möglichem
+Retrieval-Kontext an MiniMax abgelehnt. Der neue Buchungsfall steht in
+evals/promptfoo/cases-regression.yaml.
+
+## Nachtrag 01.12.2026
+
+- **Mikrofon — Rechtliches & Konsistenz (nur Quellcode, kein Deploy):** [`src/voice/mic.js`](../src/voice/mic.js) zeigt beim ersten Sprachstart eine deutsche Einwilligungszeile mit Link **Datenschutz** (`#ki-chat` auf human-agent-interface.com); Spracherkennung nutzt `navigator.language` mit Fallback `de-DE`. [`src/llms.txt`](../src/llms.txt) beschreibt das optionale Browser-Mikro korrekt (kein Backend-Voice-Pfad; TTS weiterhin nicht freigegeben). Tests in [`tests/mic.test.js`](../tests/mic.test.js).
+
+## Nachtrag 30.11.2026
+
+- **Live-Stand 30.11.2026 (`agentfähig.de`, aktuell):** Version `fecec98c-5a9e-4ec0-9e77-cd1cb6704e40` (Commit `1d084af` auf `spatial_depth_embodiment`, `Embeddings complete: 140 vectors`), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`). Erster `verify-live.sh`-Lauf direkt nach Deploy lieferte für `/api/agent` transient `HTTP 503` (`providers_unavailable`: `minimax`, `openai`); unmittelbare Wiederholung von `verify-live.sh` war vollständig grün (`HTTP 200`). Rücksprung: `wrangler rollback 1feabcbb-4884-430c-a920-ed81ca650abc --name agentfaehig`.
+- **15 Linktree-Wissens-Chunks (`web-linktree-*`, 140 Chunks gesamt):** Aus `9daf82f` (`integration/spatial-depth-error-state`) übernommen, jeweils auf **einen klaren semantischen Satz** (*was das Profil/der Link ist*) geschärft, `approved_hash` neu berechnet, `tests/knowledge.test.js` (`140` Chunks / `33` Web-Chunks) angepasst und alle **140 Vektor-Embeddings** in `embeddings.json` erzeugt (`Embeddings complete: 140 vectors`). `npm test` **368/368** grün; `npm run eval` (3×) **21/21 (100 %)** bestanden, 0 Fehler, 0 instabil.
+- **`R2a`-Restpunkte abgearbeitet (30.11.2026):**
+  - **4-s-Timeout gemessen:** Auswertung aller 54 Turns im 3×-Eval (`d19b306`): `min 859 ms`, `median 1701 ms`, `p90 9378 ms`, `max 12934 ms`; **10/54 (18,5 %)** > 4000 ms.
+  - **[`evals/promptfoo/baseline.md`](../evals/promptfoo/baseline.md) befüllt** (`d19b306`, 15/15 Regression, 21/21 gesamt, 0 leere Antworten; wartet auf `abgenommen von: Samuel`).
+  - **Unabhängiger Prüfbericht nach `ADR-0007`** erstellt: [`ADR-0007-PRUEFBERICHT-2026-11-30.md`](ADR-0007-PRUEFBERICHT-2026-11-30.md) (`28/28` Wissens-/Retrieval-/Quellen-Tests grün, Ranking-Quote 88 %).
+- **`R2b` Geführte Pfade V1 (`Reinlesen` & `Kontakt`) live:**
+  - [`ADR-0009`](adr/ADR-0009-gefuehrte-pfade-v1.md) dokumentiert das deterministische Endpunkt-Routing im Single-Call-Worker und die **1-Card-Invariante** (`Kontakt` hat Vorrang vor `Reinlesen`).
+  - [`deploy/agentfaehig-site/src/search.js`](../deploy/agentfaehig-site/src/search.js) reicht `waypoints` je Hit durch; [`deploy/agentfaehig-site/src/worker.js`](../deploy/agentfaehig-site/src/worker.js) ergänzt `buildWaypointPayload` (`waypoint_card: true`, `waypoint: { kind: 'read_more', id, waypoint, title, url }`) bei `coverage === 'GIVEN'` mit gültigem `http(s)`-Link und konkretem `waypoint` (außer `*`), sofern keine `contact_card` aktiv ist.
+  - [`src/conversation/waypoint-card.js`](../src/conversation/waypoint-card.js), [`src/styles/waypoint-card.css`](../src/styles/waypoint-card.css), [`src/agent/remoteAgent.js`](../src/agent/remoteAgent.js), [`src/conversation/conversation.js`](../src/conversation/conversation.js), [`src/main.js`](../src/main.js) (`?preview-waypoint` lokal) und [`src/living-surface.html`](../src/living-surface.html) rendern die ruhige `Reinlesen`-Karte über `textContent` im gemeinsamen 1-Card-Slot.
+  - Prüfungen lokal: `bash scripts/validate.sh` grün, `npm test` **367/367** grün (inkl. [`tests/waypoint-card.test.js`](../tests/waypoint-card.test.js) und Worker-Tests in `agent-endpoint.test.mjs`), `bash deploy/agentfaehig-site/deploy.sh` Dry-Run ok; Browser-QA (`http://127.0.0.1:5173/living-surface.html?preview-waypoint`) auf Desktop (`1280×800`), Mobile (`390×844`) und Reduced-Motion (`Pause motion`) ohne Konsolenfehler und mit direkter Sichtprüfung des Screenshots bestanden (CSS-`prefers-reduced-motion`-Emulation wird im Webview nicht unterstützt, daher über den eingebauten `Pause motion`-Schalter geprüft). Offen: Commit- und Deploy-Freigabe durch Samuel.
+- **Live-Stand 30.11.2026 (`agentfähig.de`):** Version `93eefe32-c6f8-4a87-8f87-b793a3e81257` (Commit `dab4a21` auf `spatial_depth_embodiment`, inklusive `a75ff5f` Terminbuchung Stufe 1 + Stufe-3-Gerüst), auf Samuels Auftrag deployt (`bash deploy/agentfaehig-site/deploy.sh --prod`, `verify-live.sh` vollständig grün inkl. `/api/agent` HTTP 200). Rücksprung: `wrangler rollback e42171c7-d6cf-4839-b671-fb815d7a9e1b --name agentfaehig`.
+- **Änderungen in `dab4a21`:** `deploy/agentfaehig-site/src/worker.js` erkennt Farbwünsche (`hasColorIntent` + `bunt`) für `visitorSetsLook`; `src/agent/prompt.js` bestätigt benannte Farben und Farbwünsche statt sie abzulehnen (nur nicht darstellbare Wünsche wie Bilder, Formen oder Ton bleiben ausgeschlossen).
+- **Verifikation vor Commit & Deploy:** `bash scripts/validate.sh` grün, `npm test` **361/361** grün, `npm run eval` (3×): **21/21 (100 %)** bestanden, 0 Fehler, 7 Wiederholungsgruppen, 0 instabil.
+
+## Nachtrag 29.11.2026
+
+- **Live-Stand 29.11.2026 (`agentfähig.de`):** Version `2235b53f-8cdf-4314-854f-fd924b6d679a` (Commit `18ef85c` auf `spatial_depth_embodiment`), auf Samuels Auftrag deployt (`deploy.sh --prod`, `verify-live.sh` vollständig grün inkl. `/api/agent` HTTP 200 und Live-DE-Smoke „Wer hat dich gebaut?“). Rücksprung: `wrangler rollback 9e28c8d1-3b1f-4c97-b009-2fe08b3e4e21 --name agentfaehig`.
+- **Terminbuchung Stufe 1 freigeschaltet & Stufe 3 vorbereitet (29.11.2026):** **Stufe 1** (Kontakt-/Buchungskarte in `src/conversation/contact-card.js`, `src/styles/contact-card.css`, `conversation.js`, `remoteAgent.js` sowie `buildContactPayload` in `worker.js`) von Samuel mit `booking_url: https://cal.com/human-agent-interface/agent-check` und `email: hallo@samuelfleig.com` (`contact.approved = true` in `site-config.json`) zum Live-Deploy freigegeben; **Stufe 3** (Hybrid Live-Slots) als [`ADR-0008`](adr/ADR-0008-terminbuchung-stufen-und-adapter.md) und anbieterneutrales Server-Gerüst (`deploy/agentfaehig-site/src/booking/`, inkl. deterministischem Mock-Adapter und `booking_slots.enabled = false`) vorbereitet. Offene Owner-Gates für Stufe 3 (Anbieterwahl, Secrets, `D7`-Datenschutz, Spam-Schutz, Bestätigungs-UI und `npm run eval`) in `ADR-0008` festgehalten.
+- **R2a-Teil 1 umgesetzt & per 3×-Eval geprüft:** Fester Identitätskern (inkl. Samuel Fleig als Erbauer), DE/EN-Besuchersprache im Systemprompt ([`src/agent/prompt.js`](../src/agent/prompt.js)), [`src/agent/persona.json`](../src/agent/persona.json) auf `APPROVED` inkl. gesparrter DE/EN-Exemplare, `AGENT_MAX_TOKENS = 2048` ([`deploy/agentfaehig-site/src/worker.js`](../deploy/agentfaehig-site/src/worker.js), behebt leere Antworten bei `max_tokens`), deterministischer Aussehensfragen-Gate (`hasEarlierReply || visitorSetsLook`). `npm test` `341/341` grün; `npm run eval` (3×): **20/21 bestanden (95,24 %)**, **0 leere Antworten**, 14/15 Regression (einziger roter Fall: 1× `"I'm here"` auf `"thanks"`), 6/6 Capability. Weiter offen in R2a: 4-s-Provider-Timeout gegen reale MiniMax-Latenz, `baseline.md`-Abnahme durch Samuel, `ADR-0007`-Prüfbericht.
+- **Plan-Ratifizierung & nächster Slice (`EXECUTION_PLAN-M0-M5.md`):**
+  - Der Rebaseline-Plan in [`EXECUTION_PLAN-M0-M5.md`](EXECUTION_PLAN-M0-M5.md) ist durch Samuel als **einziger Gesamtplan** ratifiziert (`PROJECT_CONTRACT.md` und `tech/EXECUTION_PLAN-M1-MESSLAUF.md` bleiben historische Dokumente).
+  - **R2-Sequenz festgelegt (`R2a → R2b`):** Zuerst **`R2a`** (K1-Stabilität + Identitätskern: leere Eval-Antworten, 4-s-Timeout, „wer hat dich gemacht“-Fallback, Text-Sprache folgt Besucher DE/EN, `persona.json`-Freigabe, 3×-Eval-Baseline, fehlender `ADR-0007`-Prüfbericht); direkt danach **`R2b`** (Geführte Pfade V1: `Reinlesen` & `Kontakt` inkl. Kontakt-Karte).
+  - **Fremdtest-Gate (`R3`):** Verbindlich vor **Stable / öffentlicher Expansion**, kein pauschaler Blocker für `R2a`/`R2b` (die 2 Fremdtests vom 26.11. werden kurz nachprotokolliert).
+  - **Voice S3–S5 & DPPM (`R4`):** Getrennt geparkt bis nach `R2` + `R3` (mit eigenen Gates D7/D8, 20-Turn-Messlauf und Architektur-Entscheidung zu Hintergrund-Agenten).
+- **Notlage-Bereinigung erledigt (`a2d4a3b`):** Alles zu Notlage/Distress aus Code, Prompt, Persona, Eval-Sets und Doku entfernt (verbleibend nur 4 Lexikon-Einträge in `src/metrics/lexicons/afinn.js`).
+- **Owner-Prioritäten (Samuel, 26.11.2026):** Thema 1 (Identität/Stimme) = **wichtig**; Thema 4 (Geführte Pfade / Embodiment / DPPM) = **sehr wichtig**.
+- **Thema 5 (Voice · Audio-Ausgabe S1 + S2 im Wireframe-Prototyp):**
+  - Owner-Entscheidung festgehalten in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md) und [`PLAN-AUDIO-AUSGABE.md`](wireframes/PLAN-AUDIO-AUSGABE.md): Opt-in (Default `speech=OFF` nach DD:14); **Sprache der Stimme folgt der Sprache der Antwort (Deutsch oder Englisch je nach Besucher)** — ersetzt die frühere Englisch-Einschränkung (A-01).
+  - Konzept & interaktive Browser-TTS-Demo umgesetzt in [`agentfaehig-wireframe.html`](wireframes/agentfaehig-wireframe.html) (v0.3) und [`wireframe-prototype-interactive.md`](wireframes/wireframe-prototype-interactive.md): 9. Dimension `speech`, 14. Frame `AGENT_SPEAKING`, 4 Motion-Zeilen, Abnahmekriterium L10, satzweise Browser-TTS (`speechSynthesis`) mit DE/EN-Umschaltung, Pause/Stop, Unterbrechung (`Esc`/Tippen/Stop/Mikro), `BLOCKED`/`UNAVAILABLE`-Zuständen und `Pause motion`-Unabhängigkeit; Audit-Nachbesserungen **B1–B6** am 29.11.2026 eingearbeitet und per Browser-QA (Desktop, Mobile, Reduced Motion) geprüft. **Kein Produktivcode (`src/`, `deploy/`).**
+  - **Weiterhin offen (S3–S5):** Finale Design-Abnahme von S1/S2 durch Samuel (inkl. Commit-Freigabe), Provider-/Kostenentscheidung (D8) sowie der 20-Turn-Messlauf für Cloud-Voice (`first_audio_ms`).
+
+Stand (vorheriger Konsolidierungs-Basisstand 26.11.2026): Konsolidierung von `spatial_depth_embodiment` + `integration/spatial-depth-error-state` auf Branch `spatial_depth_embodiment`, Basis-Merge mit `62685ad`, uncommitted zur Abnahme.
+- **Konsolidiertes Fundament:** Vereint die 5-Ebenen-Raumtiefe und 3D-Augenkinematik (`cf2a608`), den ruhigen `error`-Zustand (`a6a8a00`), das Pre-Retrieval-Wissenssystem mit `[[id]]`-Quellen-Chips (`ADR-0007`, `d539fe1` / `513e70d`), sichere klickbare Prosa-Links (`linkify.js`), bereinigte Prompt-/History-/Tag-Hygiene sowie die Bereinigung von `deploy/agentfaehig-site/build.sh` (keine Server-Dateien mehr im öffentlichen `public/`-Bundle).
+- **Vorheriger Spatial-Depth-Stand (25.11.2026):** 5-Ebenen-Raumtiefe (`Z = -3` bis `+2`), 3D-Blickorientierung (`eye-motion-engine.js`), `data-spatial-mood` (`neutral`, `quiet`, `alive`, `focused`) über `surface-adapter.js` und `surface-projector.js`.
+- **Vorheriger Integrationsstand (25.11.2026):** Reality Sync auf dem integrierten Spatial-/Error-State-Stand. Die Produktvision bleibt gültig; diese Datei unterscheidet ab hier nachweisbaren Ist-Stand, Dokumentationswissen und offene Nachweise.
+
+## Nachtrag 26.11.2026 (aktuellster Stand)
+
+Die Abschnitte darunter bleiben der Stand vom 25.11.; wo sie abweichen, gilt
+dieser Nachtrag.
+
+**Live seit 26.11. (Abend, aktualisiert):** Version `9e28c8d1-3b1f-4c97-b009-2fe08b3e4e21` (Commit `61e8570` auf `spatial_depth_embodiment`), auf Samuels Auftrag deployt. Rücksprung:
+`wrangler rollback d032e235-388a-41af-a7b6-b4016c7f3c72 --name agentfaehig`.
+`verify-live.sh` vollständig grün (Living Surface, Classic, HAI-Pages, `/api/agent` HTTP 200). Enthält konsolidierte 5-Ebenen-Raumtiefe, Error-State, Link-Audit für alle 125 Wissens-Chunks (70 repariert), gehärtete Link-Auflösung, bereinigten Build-Ausschluss (keine Server-Dateien in `public/`), Linkify-Prosa-Links und Think-Tag-Sanitizing.
+
+**Im Branch `integration/spatial-depth-error-state`** (nicht nach `main`
+gemergt):
+
+- `513e70d`: wiederkehrende Floskeln aus Stil, Prompt und Persona entfernt; der
+  Agent soll höchstens einmal nach seinem Aussehen fragen; die Oberfläche zeigt
+  die Quellen einer Antwort.
+- `a633910`: festes Eval-Set mit `npm run eval`
+  ([`evals/promptfoo/README.md`](../evals/promptfoo/README.md)).
+- **Link-Audit & Deterministische Reparatur (26.11.):** Vollständiger Audit aller
+  125 Chunks. 70 Chunks deterministisch korrigiert (25 GitHub-Mismatches, 27
+  fehlende GitHub-Links, 17 fehlende Web-Links, 1 Normalisierung). Ingestion-Pipeline
+  gehärtet (`scripts/chunks/check.mjs`, `condense.mjs`, `prompt.md`, `repair-links.mjs`);
+  Hash-basierte Owner-Freigabe; Tests in `tests/knowledge.test.js` und `tests/chunks.test.js`.
+- `npm test`: **339/339** grün.
+
+**Nachweise:**
+
+- Fremdtests: laut Samuel **2** am 26.11.; Befund: „I hear you“ und „No rush“
+  wiederholen sich. Wer getestet hat und weitere Beobachtungen sind noch nicht
+  festgehalten.
+- Probelauf des Eval-Sets (1 Wiederholung, Zeitlimit 30 s): 6 von 8 Fällen
+  bestanden; in beiden roten Fällen kam eine leere Antwort. Die
+  Vergleichsbasis ([`baseline.md`](../evals/promptfoo/baseline.md)) ist leer.
+- Lokaler MiniMax-Vergleich: etwa ein Drittel der Aufrufe dauerte länger als
+  die 4 s, die der Worker je Anbieter erlaubt.
+
+**Offen (vor dem Deploy nicht erledigt):**
+
+1. Leere Antworten untersuchen.
+2. 4-s-Zeitlimit gegen die gemessene Latenz prüfen.
+3. Eval-Lauf mit 3 Wiederholungen von Samuel als Vergleichsbasis abnehmen lassen.
+4. ~~Verhalten bei not needed festlegen~~ — not needed (Samuel, 26.11.2026).
+5. „wer hat dich gemacht“ über den Rückfall-Anbieter beantwortet den Erbauer nicht.
+
+**Owner-Entscheidungen (Stand 29.11.2026):**
+
+- ~~Sprache des Text-Agenten~~ — **entschieden (29.11.2026):** folgt der Sprache des Besuchers (DE/EN, wie Audio-Ausgabe).
+- ~~Fester Identitätskern im Systemprompt & Persona-Status~~ — **Auftrag erteilt (29.11.2026):** Identitätskern schärfen und `persona.json` von `DRAFT` freigeben (Umsetzung in `R2a`).
+- ~~Reihenfolge von Sprachausgabe und Pfaden~~ — **entschieden (29.11.2026):** `R2a` → `R2b` (`Reinlesen` & `Kontakt`), danach `R3` (Fremdtest vor Stable), danach `R4` (Voice S3–S5 & DPPM).
+- **Noch offen:**
+  - Finale S1/S2-Abnahme im Wireframe & Commit-Freigabe.
+  - Konkrete Kontakt-Adresse/URL für `site-config.json` + ADR für geführte Pfade (vor `R2b`).
+  - Wissensstück zum Embodiment: Entwurf, nicht freigegeben und nicht im Repo; vor der Prüfung an die Aussehensfrage anpassen und in Aussehen und Funktion teilen.
+  - D7 (Datenschutz), D8 (Kosten/TTS-Provider) und Entscheidung zu Hintergrund-Agenten vs. Single-Call (vor `R4`).
+
+**Ungeprüft:** der unabhängige Prüfbericht nach ADR-0007 wurde nicht gefunden.
 
 ## Verifizierter Produktstand (VERIFIED)
 
@@ -47,8 +166,8 @@ Belege: [`tech/REALITY-SYNC-2026-11-25.md`](../tech/REALITY-SYNC-2026-11-25.md),
 
 - **Voice:** kein erneuter 20-Turn-Latenzmesslauf in diesem Sync; keine aktuelle
   Bestätigung der STT-Stabilität und kein neuer `first_audio_ms`-Wert.
-- **Fremdtest:** weiterhin 0 durchgeführte Fremdtests. Die vorhandenen Pläne sind
-  keine Nutzerbelege.
+- **Fremdtest:** Stand 25.11. waren es 0; zum 26.11. siehe Nachtrag oben. Die
+  vorhandenen Pläne sind keine Nutzerbelege.
 - **DPPM/On-Demand-Agenten, serverautoritative Zwei-Tab-Synchronisation und
   langfristige Evolution:** in diesem Sync nicht als End-to-End-Verhalten geprüft.
 - **Öffentlicher Spatial-Depth-Lauf:** die öffentliche UI und echte Antwort sind
@@ -57,11 +176,10 @@ Belege: [`tech/REALITY-SYNC-2026-11-25.md`](../tech/REALITY-SYNC-2026-11-25.md),
 - Kleinbefund: lokal erscheint ein `favicon.ico`-404; kein Pageerror und kein
   nachgewiesener Zusammenhang mit Slice A oder Spatial Depth.
 
-## Execution Rebaseline
+## Execution Rebaseline (ratifiziert am 29.11.2026)
 
-- [`EXECUTION_PLAN-M0-M5.md`](EXECUTION_PLAN-M0-M5.md) ist der **eine vorgeschlagene
-  Gesamtplan** für den aktuellen Stand. Seine Rebaseline ist eine
-  **OPEN OWNER DECISION**, bis Samuel sie ratifiziert.
+- [`EXECUTION_PLAN-M0-M5.md`](EXECUTION_PLAN-M0-M5.md) ist der **einzige ratifizierte
+  Gesamtplan** für den aktuellen Stand (ratifiziert durch Samuel am 29.11.2026).
 - [`../tech/EXECUTION_PLAN-M1-MESSLAUF.md`](../tech/EXECUTION_PLAN-M1-MESSLAUF.md)
   ist ausschließlich das historische Task-Protokoll für den Voice-Messlauf und
   kein konkurrierender Gesamtplan mehr.
@@ -69,16 +187,13 @@ Belege: [`tech/REALITY-SYNC-2026-11-25.md`](../tech/REALITY-SYNC-2026-11-25.md),
   für Commits, Deploys und Secrets, Upstream-First, unabhängige Plan-Annahme vor
   neuen Build-Lanes und Continuous Authorize.
 - Voice-Latenz und Fremdtests sind **Evidence Debt**, aber keine pauschale
-  Blockade für unabhängige UI-/Spatial-Arbeit. Sie werden erneut verbindlich,
-  wenn ein aktueller Plan sie ausdrücklich verknüpft oder eine Stable-/Voice-
-  Abnahme ansteht.
+  Blockade für `R2a` oder `R2b`. Das Fremdtest-Gate gilt verbindlich vor
+  Stable / öffentlicher Expansion (`R3`).
 - Slice A besitzt `ACCEPT` in [`PLAN_VALIDATION_REPORT.md`](../PLAN_VALIDATION_REPORT.md)
   und eine zusätzliche unabhängige mcode-Validierung
   ([`PLAN-VALIDATION-REPORT-mcode-reality-sync-2026-11-25.md`](../PLAN-VALIDATION-REPORT-mcode-reality-sync-2026-11-25.md)).
 
-**Empfohlener nächster Implementierungsschritt:** genau einen räumlichen Vertical
-Slice auf dem verifizierten Integrationsstand definieren und durch Upstream- und
-Plan-Gates bringen; keine Voice- oder DPPM-Arbeit in diesen Slice schmuggeln.
+**Ratifizierter nächster Implementierungsschritt:** **`R2a`** (K1-Stabilität + Identitätskern + Text-Sprache DE/EN + `persona.json`-Freigabe + 3×-Eval-Baseline + `ADR-0007`-Prüfbericht), gefolgt von **`R2b`** (Geführte Pfade V1: `Reinlesen` & `Kontakt`); keine Voice-S3–S5- oder DPPM-Arbeit in diese Slices mischen.
 
 ## Real-Time Agent Embodiment V1 (25.11.2026)
 
@@ -297,15 +412,14 @@ Prüfprotokoll der ersten Runde: [`FREMDTEST-PLAN.md`](../tech/FREMDTEST-PLAN.md
 - Interaktiver Lo-Fi-Prototyp als **visuelle und zeitliche Ergänzung** dazu
   (kein Produktivcode, keine Abhängigkeiten):
   [`wireframes/agentfaehig-wireframe.html`](wireframes/agentfaehig-wireframe.html)
-  mit 20-Sekunden-Storyboard, dreizehn Zustandskompositionen, orthogonaler
-  Zustandsmaschine, Motion- und Typografieregeln und Voice-Demo; **v0.2 ist an
-  den Live-Stand vom 20.11. angepasst** (ein Auge rechts, Composer unten,
-  warme Palette, „Pause motion"); Spezifikation und
-  ehrliche Simulationsliste in
+  mit 20-Sekunden-Storyboard, **vierzehn** Zustandskompositionen (inkl. `AGENT_SPEAKING`),
+  9-dimensionaler Zustandsmaschine (inkl. `speech`), Motion- und Typografieregeln sowie
+  Voice-Eingangs- und opt-in Browser-TTS-Ausgabe-Demo (**v0.3** auf Anatomie des Live-Stands);
+  Spezifikation und ehrliche Simulationsliste in
   [`wireframes/wireframe-prototype-interactive.md`](wireframes/wireframe-prototype-interactive.md).
-  Die **Audio-Ausgabe des Agenten** fehlt dort noch und ist als eigener Schnitt
-  geplant: [`wireframes/PLAN-AUDIO-AUSGABE.md`](wireframes/PLAN-AUDIO-AUSGABE.md)
-  (opt-in, Default stumm nach DD:14; S1–S5, offene Entscheidungen A-01…A-05).
+  Die **Audio-Ausgabe des Agenten** ist als Konzept & Prototyp-Demo (`S1` + `S2`) darin
+  umgesetzt: [`wireframes/PLAN-AUDIO-AUSGABE.md`](wireframes/PLAN-AUDIO-AUSGABE.md)
+  (opt-in, Default stumm nach DD:14, A-01 entschieden; S3–S5 geparkt bis Design-Abnahme & D8).
 - **Visual Exploration** (13.11.2026, Scope: nur visuelles und Motion-Design,
   kein Code): die ausgearbeitete Beschreibung des Kernkonzepts — wie aus dem
   Gekritzel Augen werden, wie der Blick folgt, wie der Pathway-Fluss läuft.

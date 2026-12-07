@@ -1,45 +1,41 @@
 # EXECUTION_PLAN — Agentfähig
 
-Stand: 25.11.2026, Reality Sync · Status: **VORSCHLAG REBASELINE — einziger
-Gesamtplan für den aktuellen Produktstand; Ratifizierung durch Samuel offen.**
+Stand: 29.11.2026 (Ratifizierung auf Basis Reality Sync 25.11. + Konsolidierung 26./29.11.) ·
+Status: **RATIFIZIERT durch Samuel (Owner, 29.11.2026) — einziger Gesamtplan für den aktuellen Produktstand.**
 Vertragshistorie: [`PROJECT_CONTRACT.md`](PROJECT_CONTRACT.md) bleibt ein
-Entwurf und wird nicht rückwirkend als genehmigt behandelt.
+historischer Entwurf (superseded durch Rebaseline 29.11.2026) und wird nicht
+rückwirkend als genehmigt behandelt.
 
 > **Abgrenzung:** [`tech/EXECUTION_PLAN-M1-MESSLAUF.md`](../tech/EXECUTION_PLAN-M1-MESSLAUF.md)
-> ist ab diesem Sync ausschließlich das historische Task-Protokoll für den
+> ist ausschließlich das historische Task-Protokoll für den
 > Voice-Messlauf. Es ist kein zweiter Gesamtplan. Die nachfolgenden M0–M5-
 > Abschnitte bleiben als Begründung und Entscheidungsgeschichte erhalten.
 
 ## 0 · Verifizierte Ausgangsbasis
 
-- Integrierter Produktstand: adaptive Living Surface, reaktive Augen,
-  Surface-State und Regler, echte Agentenantwort, ruhiger `error`-Zustand und
-  aktivierte 2.5D-Tiefe.
-- Integrations-HEAD beim Sync: `ea3bd2e` auf
-  `integration/spatial-depth-error-state`.
-- Nachweise: 279/279 Node-Tests, 43/43 Slice-A-Tests, lokale Fehler- und
-  Spatial-Browserprüfungen inklusive Reduced Motion, grünes `validate.sh` und
-  öffentlich sichtbare echte `PONG`-Antwort ohne DEV-DATA-Badge.
+- Integrierter Produktstand (Branch `spatial_depth_embodiment`, HEAD `a2d4a3b` + uncommitted Audio-Wireframe S1/S2):
+  adaptive Living Surface, reaktive Augen, Surface-State und Regler, echte Agentenantwort,
+  ruhiger `error`-Zustand, aktivierte 2.5D-Raumtiefe und Pre-Retrieval-Wissenssystem mit Quellen-Chips
+  (125 Chunks nach Link-Audit in `61e8570`).
+- Live-Stand auf `agentfähig.de`: Version `9e28c8d1` vom 26.11. (`verify-live.sh` grün).
+- Teststand im Repo: `339/339` Node-Tests grün (`npm test`), `bash scripts/validate.sh` grün.
+- Wireframe-Artefakt: [`wireframes/agentfaehig-wireframe.html`](wireframes/agentfaehig-wireframe.html) v0.3 (S1 + S2 Audio-Ausgabe ergänzt, zur Design-Abnahme).
 - Slice A ist in `a6a8a00` umgesetzt und durch den kanonischen ACCEPT-Report
   sowie einen zusätzlichen unabhängigen mcode-Validator bestätigt.
 
-## 1 · Einziger vorgeschlagener Ausführungspfad
+## 1 · Einziger ratifizierter Ausführungspfad
 
 | Stufe | Ergebnis | Aktueller Status / Austritt |
 | --- | --- | --- |
-| **R0 — Reality Sync** | Git-, Code-, Cloudflare- und Teststand verifiziert; kanonische Dokumente widerspruchsfrei; fremde Arbeit klassifiziert | Dieser Auftrag. Abnahme durch `tech/REALITY-SYNC-2026-11-25.md`; kein neues Feature |
-| **R1 — Slice A abschließen** | Ruhiger Fehlerzustand durch Store, Augen und Tests | Umgesetzt in `a6a8a00`; 43/43 gezielte Tests und Browser-Smoke grün. Kein rückwirkender Ersatz für die dokumentierte Build-Reihenfolge |
-| **R2 — Genau ein Spatial Vertical Slice** | Eine fachlich begrenzte Erweiterung der vorhandenen 2.5D-Surface auf dem integrierten Stand | Nächster Produkt-Schritt. Vorher: Scope von Samuel, Upstream-First, Plan-Council und unabhängiges ACCEPT. Danach: Node-Suite, Default-/Bones-/Mobile-/Reduced-Motion-Browser und Diff-Review |
-| **R3 — Produktevidence statt Politur-Glaube** | Nachweis des Kernversprechens mit Fremdbeobachtung und reproduzierbaren Produktionschecks | Fremdtest bleibt offen. Für Stable und vor weiterer Expansion erneut Owner-Entscheidung; nicht rückwirkend als bestanden markieren |
-| **R4 — Voice / DPPM getrennt weiterentwickeln** | Voice-Messung, Multi-Agent-Verhalten und Persistenz mit eigenen technischen Gates | Nicht Bestandteil von R2. Start nur bei tatsächlichem Bedarf und eigenem Plan; Datenschutz/Kosten/Owner-Freigaben bleiben eigene Gates |
-| **K1 — Wissen (eigene Linie, parallel zu R2)** | Der Agent spricht belegt über Samuel und seine Arbeiten: freigegebene Chunks, Pre-Retrieval im Worker, Quellen-Chips, Kontakt-Karte, Offline-Gate | Owner-Entscheidung 25.11.2026, [`ADR-0007`](adr/ADR-0007-wissen-per-pre-retrieval.md), HAI-Mission `M-20261125T212109-5dd54792`. Phasen A (Chunks) + B (Wissenspaket) umgesetzt, C/E (Suche, Gate) in Arbeit, D (UI) offen. **Gate-Schuld:** Plan-Council + unabhängiger ACCEPT-Report vor Produktions-Deploy nachholen. Abnahme live durch Samuel; Fremdtest bleibt in R3 |
+| **R0 — Reality Sync** | Git-, Code-, Cloudflare- und Teststand verifiziert; kanonische Dokumente widerspruchsfrei; fremde Arbeit klassifiziert | Abgeschlossen (`tech/REALITY-SYNC-2026-11-25.md`, konsolidiert 26.11.). |
+| **R1 — Slice A abschließen** | Ruhiger Fehlerzustand durch Store, Augen und Tests | Abgeschlossen in `a6a8a00` (43/43 gezielte Tests + Browser-Smoke grün) und auf `spatial_depth_embodiment` konsolidiert. |
+| **K1 — Wissen (Pre-Retrieval)** | Belegte Antworten mit 125 Chunks, Pre-Retrieval im Worker, Quellen-Chips | Live deployt (`9e28c8d1`, `61e8570`). Offene Qualitätslücken & der fehlende unabhängige Prüfbericht (`ADR-0007`) werden gezielt in **R2a** geschlossen. |
+| **R2a — Live-Stabilität & Identitätskern** *(nächster aktiver Slice)* | Leere Eval-Antworten klären/beheben, 4-s-Provider-Timeout gegen reale MiniMax-Latenz prüfen, Fallback „wer hat dich gemacht“ sichern, Text-Sprache (folgt Besucher DE/EN) + Identitätskern + `persona.json` (weg von `DRAFT`) umsetzen, 3×-Eval-Baseline abnehmen, fehlenden `ADR-0007`-Prüfbericht nachholen | **Ratifiziert am 29.11.2026.** Startet nach Owner-Go. `Not included`: Pathways/Kontakt-Karte, Spatial-Umbau, Voice S3–S5, DPPM. |
+| **R2b — Geführte Pfade V1 (`Reinlesen` & `Kontakt`)** *(direkt nach R2a)* | Kurzes ADR für geführte Pfade, Kontakt-Karte nach Samuels Freigabe der konkreten Adresse/URL (`site-config.json`), deterministisches Endpunkt-Routing im bestehenden Single-Call-Worker + UI (max. 1 Waypoint-Card zur Zeit) | **Ratifiziert am 29.11.2026 (Sequenz R2a → R2b).** Vorab nötig: Samuels Freigabe von Kontakt-Adresse/URL + ADR. `Not included`: DPPM/Hintergrund-Agenten, Durable Object, Voice S3–S5. |
+| **R3 — Produktevidence statt Politur-Glaube** | Nachweis des Kernversprechens mit Fremdbeobachtung und reproduzierbaren Produktionschecks | **Verbindlich vor Stable / öffentlicher Expansion** (kein pauschaler Blocker für R2a/R2b). Die 2 Fremdtests vom 26.11. kurz nachprotokollieren. |
+| **R4 — Voice S3–S5 & DPPM / Hintergrund-Agenten** | Live-Audio-Ausgabe (S3–S5), 20-Turn-Messlauf (`first_audio_ms`), Multi-Agent-/DPPM-Verhalten und Persistenz mit eigenen technischen Gates | **Getrennt geparkt bis nach R2 + R3.** Vor Start zwingend: Design-Abnahme S1/S2, D7 (Datenschutz), D8 (Kosten/TTS-Provider) und Entscheidung zu Hintergrund-Agenten vs. Single-Call. |
 
-R2 darf nicht mit Voice, DPPM, neuen Agenten, neuen Modalitäten oder einem
-Architekturwechsel erweitert werden. Ein Zusammenhang ist erst dann ein Blocker,
-wenn er für den konkret gewählten Spatial-Slice technisch belegt ist.
-
-K1 berührt die Surface nur an zwei Stellen (Quellen-Chips und Kontakt-Karte unter der
-Antwort) und ändert weder Spatial-Ebenen noch Regler; R2 und K1 kollidieren deshalb nicht.
+R2a und R2b bleiben strikt als getrennte vertikale Slices ohne Voice-Produktivcode (S3–S5) oder DPPM-/Durable-Object-Umbau ausgeführt. Ein Zusammenhang ist erst dann ein Blocker, wenn er für den jeweiligen Slice technisch belegt ist.
 
 ## 2 · Gate-Klassifikation nach dem Rebaseline
 
@@ -78,17 +74,17 @@ Slice sie direkt verändert oder Samuel sie ausdrücklich zum Gate erklärt.
 - Die alten D1–D9-/O-Listen als angebliche aktuelle Freigaben oder Blocker.
 - Die Task-Reihenfolge des historischen Voice-Plans als Gesamtarchitektur.
 
-## 3 · OPEN OWNER DECISIONS
+## 3 · OWNER DECISIONS (Stand 29.11.2026)
 
-1. **Ratifizierung:** Gilt dieser Rebaseline-Plan als einziger Gesamtplan?
-2. **R2-Scope:** Welche eine räumliche Verbesserung bildet den nächsten Vertical
-   Slice? Ohne diese Festlegung wird kein neuer Feature-Code geschrieben.
-3. **Fremdtest-Gate:** Ist der Fremdtest weiterhin Gate vor jeder Expansion oder
-   verbindlich vor Stable? Die Antwort ändert den Plan, nicht den Ist-Nachweis.
-4. **Voice/DPPM:** Wann werden diese getrennten Linien reaktiviert, und mit
-   welchen Datenschutz-, Kosten- und Abnahmegrenzen?
+1. **Ratifizierung (entschieden 29.11.2026):** Dieser Rebaseline-Plan gilt ab sofort als **einziger Gesamtplan** (aktualisiert auf Stand 29.11.2026; `PROJECT_CONTRACT.md` und `tech/EXECUTION_PLAN-M1-MESSLAUF.md` bleiben historische Dokumente).
+2. **R2-Scope (entschieden 29.11.2026):** Sequenz **`R2a` → `R2b`** — zuerst `R2a` (K1-Stabilität + Identitätskern + Text-Sprache DE/EN + `persona.json`-Freigabe + 3×-Eval-Baseline + `ADR-0007`-Prüfbericht), direkt danach `R2b` (Geführte Pfade V1: `Reinlesen` & `Kontakt` inkl. Kontakt-Karte).
+3. **Fremdtest-Gate (entschieden 29.11.2026):** Verbindlich vor **Stable / öffentlicher Expansion (`R3`)**, kein pauschaler Blocker für `R2a`/`R2b`. Die 2 Fremdtests vom 26.11. werden kurz nachprotokolliert.
+4. **Voice / DPPM (entschieden 29.11.2026):** Getrennt in **`R4`** geparkt (Reaktivierung erst nach `R2` + `R3`, mit eigenen Gates D7/D8, 20-Turn-Messlauf und Architektur-Entscheidung zu Hintergrund-Agenten).
 
-Bis Punkt 1 und 2 entschieden sind, ist R2 ein Vorschlag, keine Build-Freigabe.
+**Verbleibende nachgelagerte Owner-Gates:**
+- **Für S1/S2-Wireframe-Abschluss:** Design-Abnahme von `docs/wireframes/agentfaehig-wireframe.html` (v0.3) und Commit-Freigabe.
+- **Vor Start von `R2b`:** Freigabe der konkreten Kontakt-Adresse/URL für `site-config.json` und ADR für geführte Pfade.
+- **Vor Start von `R4`:** D7 (Datenschutz), D8 (Kosten/TTS-Provider) und Entscheidung Hintergrund-Agenten vs. Single-Call.
 
 ---
 

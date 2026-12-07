@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Check · Agentfähig</title>
+<style>
+:root{color-scheme:light dark;font:1rem/1.55 system-ui}main{max-width:32rem;margin:8vh auto;padding:1rem}h1{line-height:1.2}form,label{display:grid;gap:.4rem}form{gap:1rem}input,select,button{box-sizing:border-box;width:100%;padding:.65rem;font:inherit}button{cursor:pointer}[hidden]{display:none}
+</style>
+<main><h1>Agent-Check</h1><p id="notice"></p><p><a id="privacy" href="https://www.human-agent-interface.com/datenschutz/">Datenschutz</a></p>
+<p id="status" role="status" aria-live="polite"></p>
+<form hidden><label><span id="time"></span><select required id="slot"></select></label>
+<label>Name<input id="name" required autocomplete="name" minlength="2" maxlength="120"></label>
+<label>E-Mail<input id="email" type="email" required autocomplete="email" maxlength="254"></label>
+<div id="challenge"></div><button disabled></button></form>
+<p><a id="fallback" href="https://cal.com/human-agent-interface/agent-check">Direkt bei Cal.com buchen</a></p></main>
+<script type="module" src="./booking.js"></script></html>

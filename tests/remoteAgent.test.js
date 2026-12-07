@@ -31,7 +31,7 @@ test('adapter exposes id "remote" and posts the prompt to the endpoint', async (
   assert.equal(agent.id, 'remote');
   const result = await agent.respond('hello');
 
-  assert.deepEqual(result, { text: 'hi back', dev: false, provider: 'workers-ai', model: 'llama', sources: [], contact_card: false, coverage: null });
+  assert.deepEqual(result, { text: 'hi back', dev: false, provider: 'workers-ai', model: 'llama', sources: [], contact_card: false, waypoint_card: false, coverage: null });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, ENDPOINT);
   assert.equal(calls[0].init.method, 'POST');
@@ -261,4 +261,25 @@ test('503 error flow enters error phase, ignores stale turns and aborts, and rec
   assert.equal(store.getState().phase, 'idle');
   assert.equal(store.getState().turn, 3);
   assert.equal(store.getState().answer, 'recovered answer');
+});
+
+test('returns raw <surface> tags to caller but strips them before storing in history', async () => {
+  const bodies = [];
+  const agent = createRemoteAgent({
+    endpoint: ENDPOINT,
+    fetchImpl: fetchReturning(
+      { text: 'Klar, wärmer.\n\n<surface>{"atmosphere":{"background":"warm"}}</surface>' },
+      200,
+      (_url, init) => bodies.push(JSON.parse(init.body)),
+    ),
+  });
+
+  const first = await agent.respond('mach es wärmer');
+  assert.match(first.text, /<surface>/);
+
+  await agent.respond('danke');
+  assert.deepEqual(bodies[1].history, [
+    { role: 'user', content: 'mach es wärmer' },
+    { role: 'assistant', content: 'Klar, wärmer.' },
+  ]);
 });

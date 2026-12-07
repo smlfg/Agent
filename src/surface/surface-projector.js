@@ -19,6 +19,7 @@ import {
   validateBonePatch,
 } from './surface-bones.js';
 import { WORLD_LIST, getWorldById } from './surface-worlds.js';
+import { deriveCustomColorPalette } from './color-lexicon.js';
 
 const BACKGROUND_PALETTES = Object.freeze({
   paper: Object.freeze({
@@ -285,8 +286,17 @@ export function projectSurfaceState(
   const motionTokens = pickMotionTokens(deriveSurface(effectiveLegacyParams, { reducedMotion }));
 
   const pal = BACKGROUND_PALETTES[atmosphere.background] ?? BACKGROUND_PALETTES.paper;
-  const primaryRgb = parseHex(atmosphere.primaryColor) ?? pal.accent;
-  const secondaryRgb = parseHex(atmosphere.secondaryColor) ?? pal.focus;
+  const isCustom = atmosphere.background === 'custom';
+  const customPal = isCustom
+    ? deriveCustomColorPalette(atmosphere.primaryColor, atmosphere.secondaryColor, {
+      visualIntensity: atmosphere.visualIntensity,
+      contrast: atmosphere.contrast,
+    })
+    : null;
+
+  const primaryRgb = customPal ? customPal.accentRgb : (parseHex(atmosphere.primaryColor) ?? pal.accent);
+  const secondaryRgb = customPal ? customPal.focusRgb : (parseHex(atmosphere.secondaryColor) ?? pal.focus);
+  const isDark = customPal ? customPal.isDark : false;
 
   // Richer background tint + multi-pole aura so color shifts are immediately tangible.
   const tintBlend = atmosphere.background === 'vivid'
@@ -295,45 +305,83 @@ export function projectSurfaceState(
       ? clamp(atmosphere.visualIntensity * 0.04, 0, 0.04)
       : clamp(atmosphere.visualIntensity * 0.24, 0.02, 0.24);
 
-  const bgStart = mixRgb(pal.bgStart, primaryRgb, tintBlend * 0.55);
-  const bgEnd = mixRgb(pal.bgEnd, secondaryRgb, tintBlend * 0.72);
+  const bgStart = customPal ? customPal.bgStart : mixRgb(pal.bgStart, primaryRgb, tintBlend * 0.55);
+  const bgEnd = customPal ? customPal.bgEnd : mixRgb(pal.bgEnd, secondaryRgb, tintBlend * 0.72);
 
   const contrastDelta = atmosphere.contrast - 0.5;
   const inkTarget = [22, 18, 15];
-  const textRgb = contrastDelta > 0
-    ? mixRgb(pal.text, inkTarget, contrastDelta * 0.7)
-    : pal.text;
-  const mutedRgb = contrastDelta > 0
-    ? mixRgb(pal.muted, inkTarget, contrastDelta * 0.48)
-    : pal.muted;
-  const promptRgb = contrastDelta > 0
-    ? mixRgb(pal.prompt, inkTarget, contrastDelta * 0.38)
-    : pal.prompt;
+  const textRgb = customPal
+    ? customPal.textRgb
+    : (contrastDelta > 0 ? mixRgb(pal.text, inkTarget, contrastDelta * 0.7) : pal.text);
+  const mutedRgb = customPal
+    ? customPal.mutedRgb
+    : (contrastDelta > 0 ? mixRgb(pal.muted, inkTarget, contrastDelta * 0.48) : pal.muted);
+  const promptRgb = customPal
+    ? customPal.promptRgb
+    : (contrastDelta > 0 ? mixRgb(pal.prompt, inkTarget, contrastDelta * 0.38) : pal.prompt);
+  const lineRgb = customPal ? customPal.lineRgb : pal.line;
 
   const lineAlpha = clamp(0.26 + contrastDelta * 0.45, 0.12, 0.64);
-  const auraOpacity = atmosphere.background === 'minimal'
-    ? clamp(atmosphere.visualIntensity * 0.12, 0, 0.08)
-    : atmosphere.background === 'vivid'
-      ? clamp(0.28 + atmosphere.visualIntensity * 0.52, 0.25, 0.8)
-      : clamp(0.04 + atmosphere.visualIntensity * 0.42, 0.03, 0.48);
+  const auraOpacity = isCustom
+    ? clamp(0.22 + atmosphere.visualIntensity * 0.46, 0.2, 0.72)
+    : atmosphere.background === 'minimal'
+      ? clamp(atmosphere.visualIntensity * 0.12, 0, 0.08)
+      : atmosphere.background === 'vivid'
+        ? clamp(0.28 + atmosphere.visualIntensity * 0.52, 0.25, 0.8)
+        : clamp(0.04 + atmosphere.visualIntensity * 0.42, 0.03, 0.48);
 
-  const auraThirdOpacity = atmosphere.background === 'minimal'
-    ? 0
-    : atmosphere.background === 'vivid'
-      ? clamp(0.18 + atmosphere.visualIntensity * 0.2, 0.15, 0.38)
-      : clamp(auraOpacity * 0.25, 0, 0.16);
+  const auraThirdOpacity = isCustom
+    ? clamp(0.12 + atmosphere.visualIntensity * 0.22, 0.1, 0.36)
+    : atmosphere.background === 'minimal'
+      ? 0
+      : atmosphere.background === 'vivid'
+        ? clamp(0.18 + atmosphere.visualIntensity * 0.2, 0.15, 0.38)
+        : clamp(auraOpacity * 0.25, 0, 0.16);
 
-  const grainOpacity = atmosphere.background === 'minimal'
-    ? 0
-    : atmosphere.background === 'vivid'
-      ? Number(clamp(0.03 + atmosphere.visualIntensity * 0.025, 0.02, 0.055).toFixed(3))
-      : Number(clamp(0.01 + atmosphere.visualIntensity * 0.02, 0.006, 0.032).toFixed(3));
+  const grainOpacity = isCustom
+    ? Number(clamp(0.015 + atmosphere.visualIntensity * 0.02, 0.01, 0.036).toFixed(3))
+    : atmosphere.background === 'minimal'
+      ? 0
+      : atmosphere.background === 'vivid'
+        ? Number(clamp(0.03 + atmosphere.visualIntensity * 0.025, 0.02, 0.055).toFixed(3))
+        : Number(clamp(0.01 + atmosphere.visualIntensity * 0.02, 0.006, 0.032).toFixed(3));
 
-  const eyeHaloAlpha = atmosphere.background === 'minimal'
-    ? 0.04
-    : atmosphere.background === 'vivid'
-      ? clamp(0.14 + atmosphere.visualIntensity * 0.22, 0.12, 0.36)
-      : clamp(0.08 + atmosphere.visualIntensity * 0.14, 0.06, 0.24);
+  const eyeHaloAlpha = isCustom
+    ? clamp(0.12 + atmosphere.visualIntensity * 0.2, 0.1, 0.34)
+    : atmosphere.background === 'minimal'
+      ? 0.04
+      : atmosphere.background === 'vivid'
+        ? clamp(0.14 + atmosphere.visualIntensity * 0.22, 0.12, 0.36)
+        : clamp(0.08 + atmosphere.visualIntensity * 0.14, 0.06, 0.24);
+
+  const auraA = customPal ? customPal.auraA : primaryRgb;
+  const auraB = customPal ? customPal.auraB : secondaryRgb;
+  const auraC = customPal ? customPal.auraC : pal.auraThird;
+  const irisHue = customPal ? customPal.irisHue : pal.irisHue;
+  const irisSat = customPal
+    ? customPal.irisSat
+    : Number((pal.irisSat + atmosphere.visualIntensity * 0.16).toFixed(3));
+  const irisBright = customPal ? customPal.irisBright : pal.irisBright;
+
+  let surfaceSkinHi = '#F1E5D4';
+  let surfaceSkin = '#E6D4BB';
+  let surfaceSkinShade = '#D6BE9F';
+  let surfaceSkinDeep = '#C6AC8B';
+  if (atmosphere.background !== 'paper') {
+    if (isDark) {
+      const skinMid = mixRgb(bgStart, bgEnd, 0.22);
+      surfaceSkin = toHex(skinMid);
+      surfaceSkinHi = toHex(mixRgb(skinMid, [255, 255, 255], 0.08));
+      surfaceSkinShade = toHex(mixRgb(skinMid, [0, 0, 0], 0.18));
+      surfaceSkinDeep = toHex(mixRgb(skinMid, [0, 0, 0], 0.34));
+    } else {
+      const skinMid = mixRgb(bgStart, bgEnd, 0.18);
+      surfaceSkin = toHex(skinMid);
+      surfaceSkinHi = toHex(mixRgb(skinMid, [255, 255, 255], 0.16));
+      surfaceSkinShade = toHex(mixRgb(skinMid, [20, 22, 28], 0.12));
+      surfaceSkinDeep = toHex(mixRgb(skinMid, [20, 22, 28], 0.24));
+    }
+  }
 
   const spacingMeasureAdj = embodiment.eyeSpacing > 1.35
     ? Math.min(6, (embodiment.eyeSpacing - 1.35) * 6)
@@ -366,28 +414,33 @@ export function projectSurfaceState(
     ...motionTokens,
     '--bg-start': toHex(bgStart),
     '--bg-end': toHex(bgEnd),
+    '--dark-bg': toHex(mixRgb(bgStart, bgEnd, 0.25)),
+    '--surface-skin-hi': surfaceSkinHi,
+    '--surface-skin': surfaceSkin,
+    '--surface-skin-shade': surfaceSkinShade,
+    '--surface-skin-deep': surfaceSkinDeep,
     '--text': toHex(textRgb),
     '--muted': toHex(mutedRgb),
     '--prompt': toHex(promptRgb),
     '--placeholder': toHex(mutedRgb),
     '--accent': toHex(primaryRgb),
     '--focus-ring': toHex(secondaryRgb),
-    '--line': toRgba(pal.line, lineAlpha),
-    '--surface-rule': toRgba(pal.line, Math.min(0.65, lineAlpha + 0.04)),
-    '--surface-chip': toRgba(bgStart, 0.68),
+    '--line': toRgba(lineRgb, lineAlpha),
+    '--surface-rule': toRgba(lineRgb, Math.min(0.65, lineAlpha + 0.04)),
+    '--surface-chip': toRgba(bgStart, isDark ? 0.42 : 0.68),
     '--surface-veil-38': toRgba(bgEnd, 0.82),
     '--surface-veil-96': toRgba(bgEnd, 0.96),
     '--surface-send-hover': toRgba(primaryRgb, 0.16 + atmosphere.visualIntensity * 0.1),
     '--surface-focus-shadow': toRgba(secondaryRgb, 0.55),
-    '--surface-aura-a': toRgba(primaryRgb, auraOpacity),
-    '--surface-aura-b': toRgba(secondaryRgb, auraOpacity * 0.85),
-    '--surface-aura-c': toRgba(pal.auraThird, auraThirdOpacity),
+    '--surface-aura-a': toRgba(auraA, auraOpacity),
+    '--surface-aura-b': toRgba(auraB, auraOpacity * 0.85),
+    '--surface-aura-c': toRgba(auraC, auraThirdOpacity),
     '--surface-aura-opacity': String(Number(auraOpacity.toFixed(3))),
     '--surface-grain-opacity': String(grainOpacity),
     '--surface-eye-halo': toRgba(primaryRgb, eyeHaloAlpha),
-    '--iris-hue': `${pal.irisHue}deg`,
-    '--iris-sat': String(Number((pal.irisSat + atmosphere.visualIntensity * 0.16).toFixed(3))),
-    '--iris-bright': String(pal.irisBright),
+    '--iris-hue': `${irisHue}deg`,
+    '--iris-sat': String(irisSat),
+    '--iris-bright': String(irisBright),
     '--surface-type-scale': String(Number(communication.typographyScale.toFixed(4))),
     '--answer-weight': String(answerWeight),
     '--letter-spacing': `${letterSpacingEm}em`,
@@ -414,10 +467,32 @@ export function projectSurfaceState(
     focusStrength: Number(clamp(0.2 + motion.responsiveness * 0.75, 0.15, 0.95).toFixed(3)),
   };
 
+  let spatialMood = 'neutral';
+  if (
+    (communication.tone === 'direct' && motion.responsiveness >= 0.8 && motion.ambientMovement <= 0.22)
+    || (spatial.focalSeparation >= 0.68 && motion.ambientMovement <= 0.22)
+  ) {
+    spatialMood = 'focused';
+  } else if (
+    communication.tone === 'reserved'
+    || (communication.tone === 'calm' && motion.energy <= 0.2)
+    || embodiment.eyeScale <= 0.78
+  ) {
+    spatialMood = 'quiet';
+  } else if (
+    motion.energy >= 0.72
+    || embodiment.eyeScale >= 1.24
+    || communication.tone === 'playful'
+  ) {
+    spatialMood = 'alive';
+  }
+
   return {
     legacyParams: anchorParams,
     effectiveLegacyParams,
     spatial,
+    spatialMood,
+    isDark,
     variables,
     presenceParams,
     eyeShape: embodiment.eyeShape,
@@ -507,10 +582,12 @@ export function mountSurfaceProjector({
 
     if (root && root.dataset) {
       root.dataset.surfaceBackground = state.atmosphere.background;
+      root.dataset.surfaceDark = projected.isDark ? 'true' : 'false';
       root.dataset.surfaceTone = state.communication.tone;
       root.dataset.surfaceLength = state.communication.responseLength;
       root.dataset.surfaceModified = surfaceStore.isModified() ? 'true' : 'false';
       root.dataset.surfaceAlive = state.motion.energy > 0.65 && !reducedMotion ? 'true' : 'false';
+      root.dataset.spatialMood = projected.spatialMood;
     }
 
     // 3. Apply articulated 180-bone layer if active, merged live with dial changes.
@@ -715,6 +792,7 @@ export function mountSurfaceProjector({
       clearTimeout(resetTimerId);
       clearBoneCssVars();
       clearEmbodimentModulation();
+      if (root?.dataset) delete root.dataset.spatialMood;
       unsubscribe();
       if (doc && typeof doc.removeEventListener === 'function') {
         doc.removeEventListener('agentfaehig:metrics-commit', onMetricsCommit);

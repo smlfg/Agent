@@ -9,6 +9,9 @@ import {
   validateSurfacePatch,
 } from './surface-state.js';
 import { matchWorldFromUtterance } from './surface-worlds.js';
+import { parseColorIntent } from './color-lexicon.js';
+
+const COLORFUL_RE = /(?<![\p{L}\p{N}_])(farbenfroh(?:er|e|es|en)?|bunter|bunte[rsn]?|bunt|farbiger|leuchtender|kräftigere\s+farben|mehr\s+farbe|colorful|colourful|vibrant)(?![\p{L}\p{N}_])/iu;
 
 const RESET_RE = /\b(alles\s+rückgängig|alles\s+zurück(?:setzen)?|zurück\s+(?:auf|zum)\s+(?:anfang|start|ursprung)|komplett\s+zurück|wieder\s+(?:wie\s+am\s+anfang|normal|standard)|reset(?:\s+all|\s+everything)?|undo\s+(?:all|everything)|start\s+over)\b/i;
 const UNDO_RE = /\b(rückgängig|undo|zurücknehmen|schritt\s+zurück)\b/i;
@@ -124,8 +127,25 @@ export function parseAdaptationIntent(utterance, currentState = DEFAULT_SURFACE_
     summaries.push('lebendigere Bewegung und wacher Ausdruck');
   }
 
-  // ── Colorful / vibrant ────────────────────────────────────────────────────
-  if (/\b(farbenfroh(?:er)?|bunter|farbiger|leuchtender|kräftigere\s+farben|mehr\s+farbe|colorful|colourful|vibrant)\b/i.test(text)) {
+  // ── Specific color(s) or Colorful / vibrant ───────────────────────────────
+  const colorIntent = parseColorIntent(text);
+  const isColorful = COLORFUL_RE.test(text);
+  if (colorIntent) {
+    mergePatch(patch, {
+      atmosphere: {
+        background: 'custom',
+        primaryColor: colorIntent.primaryHex,
+        secondaryColor: colorIntent.secondaryHex,
+        visualIntensity: isColorful
+          ? Math.max(colorIntent.visualIntensity, 0.92)
+          : colorIntent.visualIntensity,
+        contrast: atLeast(s.atmosphere.contrast, 0.14, 0.64),
+      },
+    });
+    addControl('atmosphere.visualIntensity');
+    addControl('atmosphere.contrast');
+    summaries.push(colorIntent.summary);
+  } else if (isColorful) {
     mergePatch(patch, {
       atmosphere: {
         background: 'vivid',
@@ -338,6 +358,36 @@ export function parseAdaptationIntent(utterance, currentState = DEFAULT_SURFACE_
     summaries.push('zurückhaltender Ausdruck und dezente Präsenz');
   }
 
+  // ── Focused / concentrated ────────────────────────────────────────────────
+  if (/\b(konzentrier\w*|fokussier\w*|bleib\s+fokussiert|voller\s+fokus|mehr\s+fokus|focus(?:ed)?|concentrat\w*)\b/i.test(text)) {
+    mergePatch(patch, {
+      embodiment: {
+        eyeSpacing: atMost(s.embodiment.eyeSpacing, -0.18, 0.82),
+        eyePositionY: clamp(Math.max(s.embodiment.eyePositionY, 0.14), -1, 1),
+        asymmetry: atMost(s.embodiment.asymmetry, -0.05, 0.03),
+        eyeShape: 'sharp',
+      },
+      motion: {
+        energy: atMost(s.motion.energy, -0.24, 0.24),
+        ambientMovement: atMost(s.motion.ambientMovement, -0.44, 0.14),
+        responsiveness: atLeast(s.motion.responsiveness, 0.34, 0.94),
+        damping: 0.08,
+      },
+      atmosphere: {
+        contrast: atLeast(s.atmosphere.contrast, 0.32, 0.84),
+        visualIntensity: atMost(s.atmosphere.visualIntensity, -0.26, 0.18),
+      },
+      communication: {
+        textDensity: atLeast(s.communication.textDensity, 0.2, 0.66),
+        tone: 'direct',
+      },
+    });
+    addControl('atmosphere.contrast');
+    addControl('motion.ambientMovement');
+    addControl('embodiment.eyeSpacing');
+    summaries.push('fokussierte Präsenz und ruhiger Hintergrund');
+  }
+
   // ── Typography scale ──────────────────────────────────────────────────────
   if (/\b(größere\s+schrift|schrift\s+größer|larger\s+text|bigger\s+font)\b/i.test(text)) {
     mergePatch(patch, {
@@ -367,28 +417,76 @@ export function parseAdaptationIntent(utterance, currentState = DEFAULT_SURFACE_
 }
 
 /**
- * Safely parse and strip an optional <surface>{...}</surface> JSON block emitted
+ * Strip complete, unclosed, and stray <surface> markup from model text while
+ * preserving deliberate paragraph newlines.
+ */
+export function stripSurfaceTags(rawText) {
+  return String(rawText ?? '')
+    .replace(/<surface\b[^>]*>[\s\S]*?<\/surface>/gi, '')
+    .replace(/<surface\b[^>]*>[\s\S]*$/gi, '')
+    .replace(/<\/?surface\b[^>]*>/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]*\n[ \t]*/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * Safely parse and strip optional <surface>{...}</surface> JSON blocks emitted
  * by an LLM. Never leaks raw markup or throws on malformed JSON.
  */
 export function extractModelSurfacePatch(rawText) {
   const source = String(rawText ?? '');
-  const match = /<surface>\s*([\s\S]*?)\s*<\/surface>/i.exec(source);
-  const cleaned = source
-    .replace(/<surface>[\s\S]*?<\/surface>/gi, '')
-    .replace(/<\/?surface>[\s\S]*$/gi, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-  if (!match) return { text: cleaned, modelPatch: null };
+  const cleaned = stripSurfaceTags(source);
+  let modelPatch = null;
 
-  try {
-    const parsed = JSON.parse(match[1]);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return { text: cleaned, modelPatch: null };
+  for (const match of source.matchAll(/<surface\b[^>]*>([\s\S]*?)<\/surface>/gi)) {
+    try {
+      const parsed = JSON.parse(match[1]);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
+      if (!modelPatch) modelPatch = {};
+      for (const [dim, fields] of Object.entries(parsed)) {
+        if (fields && typeof fields === 'object' && !Array.isArray(fields)) {
+          if (!modelPatch[dim] || typeof modelPatch[dim] !== 'object' || Array.isArray(modelPatch[dim])) {
+            modelPatch[dim] = {};
+          }
+          Object.assign(modelPatch[dim], fields);
+        } else {
+          modelPatch[dim] = fields;
+        }
+      }
+    } catch {
+      // Ignore malformed JSON blocks; valid blocks still apply.
     }
-    return { text: cleaned, modelPatch: parsed };
-  } catch {
-    return { text: cleaned, modelPatch: null };
   }
+
+  return { text: cleaned, modelPatch };
+}
+
+/**
+ * Truncate prose to at most `limit` sentences without splitting on dots inside
+ * URLs, domain names, or alphanumeric pairs such as `a.d`.
+ */
+export function limitSentences(text, limit = 3) {
+  const clean = String(text ?? '').trim();
+  if (!clean || limit <= 0) return '';
+
+  const ends = [];
+  const re = /[.!?]+["')\]»”’]*(?=\s|$)/g;
+  for (const match of clean.matchAll(re)) {
+    const idx = match.index;
+    const end = idx + match[0].length;
+    const before = idx > 0 ? clean[idx - 1] : '';
+    const after = end < clean.length ? clean[end] : '';
+    if (before && after && /[\p{L}\p{N}]/u.test(before) && /[\p{L}\p{N}]/u.test(after)) {
+      continue;
+    }
+    ends.push(end);
+    if (ends.length >= limit) break;
+  }
+
+  if (ends.length < limit) return clean;
+  return clean.slice(0, ends[limit - 1]).trim();
 }
 
 /**
@@ -399,8 +497,7 @@ export function enforceResponseLength(text, responseLength = 'balanced') {
   const clean = String(text ?? '').trim();
   if (!clean || responseLength !== 'brief') return clean;
 
-  const sentences = clean.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [clean];
-  const first = sentences[0].trim();
+  const first = limitSentences(clean, 1);
   const words = first.split(/\s+/).filter(Boolean);
   if (words.length <= 15) return first;
 
@@ -468,6 +565,11 @@ export function createAdaptiveAgent({
   return {
     async respond(prompt, opts = {}) {
       const worldMatch = matchWorldFromUtterance(prompt);
+      const colorIntent = parseColorIntent(prompt);
+      const preferCustomDarkColor = worldMatch?.kind === 'world'
+        && worldMatch.world.id === 'nocturne-turrell-observatorium'
+        && Boolean(colorIntent)
+        && !/\b(observatorium|turrell|nacht(?:modus|raum|himmel)?|dark\s*mode|bernstein|mitternacht)\b/i.test(prompt);
       const intent = parseAdaptationIntent(prompt, surfaceStore.getState());
       let adaptation = { action: 'none', changed: false, summary: '' };
 
@@ -475,7 +577,7 @@ export function createAdaptiveAgent({
         const res = surfaceStore.reset({ source: 'conversation' });
         projector?.clearBones?.();
         adaptation = { action: 'reset', changed: res.changed, summary: intent.summary };
-      } else if (worldMatch && projector) {
+      } else if (worldMatch && projector && !preferCustomDarkColor) {
         if (worldMatch.kind === 'world') {
           const applied = projector.applyWorld(worldMatch.world.id, { source: 'world' });
           adaptation = { action: 'world', changed: Boolean(applied), summary: applied?.name || '' };
@@ -489,7 +591,7 @@ export function createAdaptiveAgent({
         const res = surfaceStore.undo({ source: 'conversation' });
         adaptation = { action: 'undo', changed: res.changed, summary: intent.summary };
       } else if (intent.action === 'patch') {
-        if (intent.patch?.atmosphere?.background) {
+        if (intent.patch?.atmosphere?.background || intent.patch?.atmosphere?.primaryColor) {
           projector?.clearBones?.();
         }
         const res = surfaceStore.applyPatch(intent.patch, {
@@ -524,11 +626,14 @@ export function createAdaptiveAgent({
             changedPaths: modelRes.changedPaths,
             summary: 'Oberfläche im Gespräch angepasst',
           };
+          if (typeof onAdapted === 'function') {
+            try { onAdapted(adaptation, surfaceStore.getState()); } catch { /* non-fatal */ }
+          }
         }
       }
 
       const activeLength = surfaceStore.getState().communication.responseLength;
-      const safeVisible = stripped || (result?.text && /<surface>/i.test(result.text) ? emptyReplyFallback(prompt) : (result?.text || ''));
+      const safeVisible = stripped || (result?.text && /<\/?surface\b/i.test(result.text) ? emptyReplyFallback(prompt) : (result?.text || ''));
       const finalText = enforceResponseLength(safeVisible, activeLength);
 
       return {

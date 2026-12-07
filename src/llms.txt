@@ -11,7 +11,7 @@ The human experience matters here: attention, legibility, control, and whether t
 ## Current scope
 
 - The live page has eyes, text input, a changing visual surface, and an agent response. Some visual worlds and controls are still experimental.
-- The microphone is not a released input path. Do not describe voice as available to visitors.
+- Optional microphone input appears when the browser exposes Web Speech API recognition (no separate backend voice pipeline). Recognition runs through the browser’s speech service (e.g. Google in Chromium). The visitor still sends each turn with Enter or Send; spoken text lands in the same field as typing. Text-to-speech or other voice output is not a released visitor feature.
 - The agent can be mistaken. Do not infer completed products, prices, booking options, persistent memory, or personal knowledge from the visual design.
 - The older informational page remains at https://www.agentfähig.de/classic/.
 

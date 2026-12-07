@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { deriveStyle, styleFragment } from '../src/agent/style.js';
-import { buildSystemPrompt, buildMessages } from '../src/agent/prompt.js';
+import { APPEARANCE_OPTIONS, buildServerPrompt, buildSystemPrompt, buildMessages } from '../src/agent/prompt.js';
+import { parseAdaptationIntent } from '../src/surface/surface-adapter.js';
+import { createSurfaceStore } from '../src/surface/surface-state.js';
+import { readFileSync } from 'node:fs';
 import { createStyledDevAgent } from '../src/dev/styledDevAgent.js';
 
 const wordCount = (text) => text.trim().split(/\s+/).filter(Boolean).length;
@@ -33,7 +36,7 @@ test('deriveStyle warmth adds non-decreasing warmth markers', () => {
   for (const warmth of [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1]) {
     const style = deriveStyle({ warmth });
     assert.ok(style.warmthMarkers.level >= previous, `warmth level at ${warmth}`);
-    assert.equal(style.warmthMarkers.phrases.length, style.warmthMarkers.level);
+    assert.equal(style.warmthMarkers.phrases, undefined, 'warmth must not supply stock phrases');
     previous = style.warmthMarkers.level;
   }
   assert.ok(deriveStyle({ warmth: 0.9 }).warmthMarkers.level > deriveStyle({ warmth: 0.1 }).warmthMarkers.level);
@@ -94,7 +97,7 @@ test('buildSystemPrompt carries identity, rules and persona marketing rules', ()
   });
 
   assert.match(prompt, /A page that talks back\./);
-  assert.match(prompt, /English only/);
+  assert.match(prompt, /Follow the visitor's language \(German or English\)/);
   assert.match(prompt, /Answer only what was asked/);
   assert.match(prompt, /Do not sell\./);
   assert.match(prompt, /Mention Samuel only when it serves the question\./);
@@ -231,4 +234,95 @@ test('styledDevAgent rejects with AbortError when aborted while pending', async 
     pending,
     (error) => error instanceof Error && error.name === 'AbortError',
   );
+});
+
+const realPersona = JSON.parse(readFileSync(new URL('../src/agent/persona.json', import.meta.url), 'utf8'));
+const STOCK_PHRASES = /I hear you|No rush|I am here|Take your time|Glad you said it|With you\./i;
+
+test('the server prompt quotes no stock warmth phrase at any warmth level', () => {
+  const browserDefaults = createSurfaceStore().toLegacyParams();
+  for (const params of [{}, browserDefaults, { warmth: 0.35 }, { warmth: 0.85 }, { warmth: 1 }]) {
+    const prompt = buildServerPrompt({ persona: realPersona, params });
+    assert.doesNotMatch(prompt, STOCK_PHRASES, JSON.stringify(params));
+    assert.doesNotMatch(prompt, /soften with|\bI think\b/, JSON.stringify(params));
+  }
+});
+
+test('the server prompt asks about the appearance only before the first reply', () => {
+  const prompt = buildServerPrompt({ persona: realPersona, params: {} });
+  assert.match(prompt, /no earlier reply from you/);
+  assert.match(prompt, /never ask it again/);
+  for (const word of [...APPEARANCE_OPTIONS.en, ...APPEARANCE_OPTIONS.de]) {
+    assert.ok(prompt.includes(word), `prompt does not offer ${word}`);
+  }
+});
+
+test('every offered appearance word changes the surface when the visitor replies with it', () => {
+  for (const word of [...APPEARANCE_OPTIONS.en, ...APPEARANCE_OPTIONS.de]) {
+    const intent = parseAdaptationIntent(word, createSurfaceStore().getState());
+    assert.equal(intent.action, 'patch', `"${word}" is not understood by the surface rules`);
+    assert.ok(Object.keys(intent.patch).length > 0, `"${word}" yields an empty patch`);
+  }
+});
+
+test('buildSystemPrompt formats persona.marketing object without leaking source and deduplicates rules', () => {
+  const prompt = buildSystemPrompt({
+    persona: {
+      rules: {
+        hard: ['Answer only what was asked. One prompt, one response.', '  Stay short.  '],
+        forbidden_phrases: ['great question', 'Fresh phrase'],
+      },
+      marketing: {
+        stance: 'A presence, not a sales bot.',
+        source: 'docs/missions/INTERNAL-FILE.md:883',
+        mention_when: ['visitor asks who built this'],
+        never_when: ['visitor is testing the interface'],
+        max_unprompted_per_conversation: 1,
+        delivery: ['One sentence inside the answer.'],
+        contact: {
+          rule: 'Only approved contact.',
+          fallback_text: 'Samuel will add a way later.',
+        },
+        unknown_fact: 'Say you do not know.',
+      },
+    },
+    style: deriveStyle({}),
+  });
+
+  assert.match(prompt, /stance: A presence, not a sales bot\./);
+  assert.match(prompt, /Mention when: visitor asks who built this/);
+  assert.match(prompt, /Never mention when: visitor is testing the interface/);
+  assert.match(prompt, /Max unprompted mentions per conversation: 1/);
+  assert.match(prompt, /Delivery: One sentence inside the answer\./);
+  assert.match(prompt, /Only approved contact\./);
+  assert.match(prompt, /Contact fallback: Samuel will add a way later\./);
+  assert.doesNotMatch(prompt, /INTERNAL-FILE\.md/);
+
+  const exactRuleOccurrences = prompt.match(/Answer only what was asked\. One prompt, one response\./g) ?? [];
+  assert.equal(exactRuleOccurrences.length, 1);
+
+  const forbiddenLine = prompt.split('\n').find((line) => line.includes('Never use canned or assistant-like phrases'));
+  assert.ok(forbiddenLine);
+  const gqMatches = forbiddenLine.match(/great question/gi) ?? [];
+  assert.equal(gqMatches.length, 1);
+  assert.match(forbiddenLine, /Fresh phrase/);
+});
+
+test('approved persona and server prompt carry builder identity, visitor language, and sparred exemplars', () => {
+  const prompt = buildServerPrompt({ persona: realPersona, params: {} });
+  assert.match(realPersona.status, /^APPROVED/);
+  assert.match(prompt, /Samuel Fleig/);
+  assert.match(prompt, /Follow the visitor's language \(German or English\)/);
+  assert.match(prompt, /Ich bin die Seite selbst/);
+  assert.match(prompt, /Schöner Versuch/);
+  assert.doesNotMatch(prompt, STOCK_PHRASES);
+});
+
+test('buildServerPrompt suppresses appearance question after an earlier reply', () => {
+  const prompt = buildServerPrompt({ persona: realPersona, params: {}, hasEarlierReply: true });
+  const appearanceSection = prompt.split('Your appearance')[1].split('Examples')[0];
+  assert.match(appearanceSection, /Do not ask how you should look or speak\./);
+  assert.match(appearanceSection, /never say you cannot change/);
+  assert.doesNotMatch(appearanceSection, /warmer or cooler/);
+  assert.doesNotMatch(appearanceSection, /wärmer oder kühler/);
 });

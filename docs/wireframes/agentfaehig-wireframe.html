@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agentfähig — Wireframe-Konzept v0.1 (Lo-Fi, interaktiv)</title>
+<link rel="icon" href="data:,">
+<title>Agentfähig — Wireframe-Konzept v0.3 (Lo-Fi, interaktiv)</title>
 <style>
 /* ============================================================
    Dokument-Chrome (Spec-Seite) — nicht Produktcode, nicht Brand
@@ -64,7 +65,7 @@ hr{border:0;border-top:1px solid var(--line2);margin:28px 0}
 ul.tight li{margin:.28em 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media (max-width:860px){.grid2{grid-template-columns:1fr}}
-.card{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:16px 18px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:16px 18px;min-width:0}
 .card h4{margin-top:0}
 .note{border-left:3px solid var(--blue);background:#f2f4fa;padding:12px 14px;border-radius:0 6px 6px 0;font-size:14px;margin:16px 0}
 .note.warn{border-color:var(--accent);background:#fbeee9}
@@ -147,16 +148,27 @@ table.spec tr:hover td{background:#fdfbf5}
 .composer{position:absolute;left:9%;right:34%;bottom:9%;display:flex;align-items:center;gap:1.1cqw;
   padding:0 0 1.1cqw;border-bottom:1px solid var(--s-line)}
 .composer .input{flex:1 1 auto;min-width:0;font-size:clamp(10px,2.05cqw,22px);line-height:1.5;white-space:nowrap;overflow:hidden;color:var(--s-ink)}
+.composer input.input{border:0;background:transparent;outline:none;font:inherit;font-size:clamp(10px,2.05cqw,22px);padding:0;margin:0}
+.composer input.input::placeholder{color:var(--s-muted);opacity:.6}
 .composer .ph{color:var(--s-muted);opacity:.55}
 .composer .hint{font-family:var(--mono);font-size:max(8px,.95cqw);letter-spacing:.08em;text-transform:uppercase;
   color:var(--s-muted);opacity:.85;white-space:nowrap}
 .composer .caret{width:1.5px;height:2.4cqw;background:var(--s-accent);flex:0 0 auto;animation:caret 1.06s steps(1) infinite}
 .composer .icon{position:relative;flex:0 0 auto;width:4.4cqw;height:4.4cqw;border-radius:50%;display:grid;place-items:center;color:var(--s-muted)}
+.composer button.icon{background:transparent;border:1px solid transparent;padding:0;cursor:pointer;font:inherit}
 .composer .icon.send::before{content:"";width:1.3cqw;height:1.3cqw;border-left:1.5px solid currentColor;
   border-top:1.5px solid currentColor;transform:rotate(45deg) translate(16%,16%)}
 .composer .icon.mic::before{content:"";width:.6cqw;height:1.15cqw;border:1.4px solid currentColor;border-radius:99px}
 .composer .icon.mic::after{content:"";position:absolute;left:50%;top:58%;width:1.05cqw;height:.5cqw;
   border:1.4px solid currentColor;border-top:0;border-radius:0 0 99px 99px;transform:translateX(-50%)}
+.composer .icon.spk::before{content:"";position:relative;left:-.28cqw;width:0;height:0;
+  border-top:.55cqw solid transparent;border-bottom:.55cqw solid transparent;border-right:.78cqw solid currentColor;
+  box-shadow:-.38cqw 0 0 -.18cqw currentColor}
+.composer .icon.spk::after{content:"";position:absolute;right:24%;top:50%;width:.7cqw;height:1.2cqw;
+  border:1.4px solid currentColor;border-left:0;border-radius:0 99px 99px 0;transform:translateY(-50%)}
+.composer .icon.spk[data-speech-icon="arm"]{opacity:.75;border-color:color-mix(in oklab,var(--s-accent) 45%,transparent);color:var(--s-accent)}
+.composer .icon.spk[data-speech-icon="on"]{color:var(--s-accent);border-color:var(--s-accent);box-shadow:0 0 0 .3cqw color-mix(in oklab,var(--s-accent) 18%,transparent)}
+.stage[data-speaking="1"]:not(.paused) .face::after{height:calc(14% + (1 - var(--open))*24%);transition:height 260ms ease-out}
 .stage[data-focus="text"] .composer{border-bottom-color:color-mix(in oklab,var(--s-accent) 55%,var(--s-line))}
 .stage[data-ring="1"] .composer{border-bottom-color:var(--s-accent);box-shadow:0 .6cqw 1.6cqw -1cqw var(--s-accent)}
 
@@ -196,9 +208,9 @@ table.spec tr:hover td{background:#fdfbf5}
 
 .chips{position:absolute;left:9%;right:34%;bottom:26%;display:flex;gap:.8cqw;flex-wrap:wrap;opacity:0}
 .chips.show{opacity:1}
-.chip{font-family:var(--mono);font-size:max(8px,1cqw);letter-spacing:.05em;border:1px solid var(--s-line);border-radius:99px;
-  padding:.55cqw 1.1cqw;color:var(--s-muted);background:color-mix(in oklab,var(--s-bg-a) 70%,#fff)}
-.chip.solid{background:var(--s-ink);color:var(--s-bg-a);border-color:var(--s-ink)}
+.chip{font-family:var(--mono);font-size:max(8px,1cqw);letter-spacing:.05em;border:1px solid var(--s-line,var(--line));border-radius:99px;
+  padding:.55cqw 1.1cqw;color:var(--s-muted,var(--muted));background:color-mix(in oklab,var(--s-bg-a,#fff) 70%,#fff)}
+.chip.solid{background:var(--s-ink,var(--ink));color:var(--s-bg-a,#fff);border-color:var(--s-ink,var(--ink))}
 
 .overlay{position:absolute;left:8%;right:32%;top:33%;border:1px solid var(--s-line);border-radius:.6cqw;
   background:color-mix(in oklab,var(--s-bg-a) 88%,#fff);padding:1.5cqw 1.7cqw;display:grid;gap:.8cqw;
@@ -216,6 +228,19 @@ table.spec tr:hover td{background:#fdfbf5}
 .level b{display:block;width:.45cqw;background:var(--s-ink);border-radius:1px;height:.6cqw;transition:height .09s linear}
 .level .lbl{font-family:var(--mono);font-size:max(8px,.95cqw);letter-spacing:.1em;text-transform:uppercase;
   color:var(--s-muted);margin-left:.8cqw;white-space:nowrap}
+
+/* Audio-Ausgabe — Infosatz, Wort-Hervorhebung, Speech-Ribbon */
+.arm-note{margin:1cqw 0 0;font-family:var(--mono);font-size:max(9px,1.05cqw);letter-spacing:.03em;color:var(--s-muted);
+  opacity:0;transition:opacity 160ms ease-out}
+.arm-note.show{opacity:1}
+.tts-word.active{background:color-mix(in oklab,var(--s-accent) 22%,transparent);border-radius:3px}
+.speech-ribbon{position:absolute;left:9%;right:34%;bottom:16%;display:flex;align-items:center;justify-content:space-between;gap:1cqw;
+  padding:.55cqw 1cqw;border:1px solid var(--s-line);border-radius:99px;
+  background:color-mix(in oklab,var(--s-bg-a) 84%,#fff);font-family:var(--mono);font-size:max(8px,.98cqw);
+  letter-spacing:.06em;text-transform:uppercase;color:var(--s-ink);
+  transition:opacity 160ms ease-out,transform 160ms ease-out}
+.speech-ribbon .s-stop{min-height:28px;border:1px solid var(--s-ink);background:var(--s-ink);color:var(--s-bg-a);
+  border-radius:99px;padding:.25em .85em;font:inherit;letter-spacing:.06em;cursor:pointer;flex:0 0 auto}
 
 /* Fußzeile — Pause links, Rechtliches mittig (wie live) */
 .footer{position:absolute;left:3%;right:3%;bottom:2.2%;display:flex;align-items:center;
@@ -235,20 +260,47 @@ table.spec tr:hover td{background:#fdfbf5}
 .stage.mobile .answer .a{font-size:6.1cqw;max-width:26ch;line-height:1.36}
 .stage.mobile .answer .undo{font-size:3cqw;padding:1.6cqw 3cqw}
 .stage.mobile .composer{left:6%;right:6%;bottom:9%}
-.stage.mobile .composer .input{font-size:4.6cqw}
+.stage.mobile .composer .input,.stage.mobile .composer input.input{font-size:4.6cqw}
 .stage.mobile .composer .hint{font-size:2.8cqw}
 .stage.mobile .composer .icon{width:10cqw;height:10cqw}
 .stage.mobile .composer .icon.send::before{width:3.2cqw;height:3.2cqw;border-width:2px}
 .stage.mobile .composer .icon.mic::before{width:1.5cqw;height:2.8cqw}
 .stage.mobile .composer .icon.mic::after{width:2.4cqw;height:1cqw}
+.stage.mobile .composer .icon.spk::before{left:-.6cqw;border-top-width:1.25cqw;border-bottom-width:1.25cqw;border-right-width:1.8cqw;box-shadow:-.85cqw 0 0 -.4cqw currentColor}
+.stage.mobile .composer .icon.spk::after{width:1.5cqw;height:2.6cqw;border-width:2px}
 .stage.mobile .slider{left:8%;right:8%;bottom:23%}
 .stage.mobile .chips{left:8%;right:8%;bottom:28%}
 .stage.mobile .rail{left:6%;right:6%;top:6%;width:auto;flex-direction:row;flex-wrap:wrap}
 .stage.mobile .overlay{left:8%;right:8%;top:34%}
-.stage.mobile .level{left:8%;right:8%;bottom:18%}
+.stage.mobile .level,.stage.mobile .speech-ribbon{left:8%;right:8%;bottom:18%}
+.stage.mobile .speech-ribbon{font-size:max(8px,2.5cqw);padding:1.2cqw 2.4cqw}
+.stage.mobile .arm-note{font-size:max(9px,2.7cqw)}
 .stage.mobile .footer{font-size:2.6cqw;right:5%;left:5%}
 .stage.mobile .footer .pause{padding:1.4cqw 3cqw}
 .stage.mobile .footer .legal{position:static;transform:none;margin-left:auto;gap:2cqw}
+@media (max-width:520px){
+  .demo .stage:not(.mobile) .footer .pause{font-size:7.5px;padding:2px 6px}
+  .demo .stage:not(.mobile) .footer .legal{position:static;transform:none;margin-left:auto;gap:6px;font-size:7.5px}
+  #sStage{aspect-ratio:auto;min-height:385px}
+  #sStage .overlay{top:auto!important;bottom:86px;left:6%;right:6%;padding:10px 12px}
+  #sStage .overlay .ttl{font-size:13px}
+  #sStage .overlay .txt{font-size:11.5px}
+  #sStage .face{width:22cqw;height:22cqw;right:5%;top:6%}
+  #sStage .answer{left:6%;right:30%;top:8%!important}
+  #sStage .answer .q{font-size:12px;margin-bottom:6px}
+  #sStage .answer .a{font-size:clamp(14px,4.3cqw,17px);line-height:1.38}
+  #sStage .arm-note{font-size:11px;margin-top:8px;line-height:1.35}
+  #sStage .speech-ribbon{left:6%;right:6%;bottom:86px;font-size:10px;padding:6px 10px}
+  #sStage .composer{left:6%;right:6%;bottom:40px;gap:6px;padding-bottom:6px}
+  #sStage .composer .input,#sStage .composer input.input{font-size:13px}
+  #sStage .composer .icon{width:32px;height:32px}
+  #sStage .composer .icon.send::before{width:8px;height:8px}
+  #sStage .composer .icon.mic::before{width:5px;height:9px}
+  #sStage .composer .icon.mic::after{width:9px;height:4px;top:18px}
+  #sStage .composer .icon.spk::before{left:-2px;border-top-width:4px;border-bottom-width:4px;border-right-width:6px;box-shadow:-3px 0 0 -1px currentColor}
+  #sStage .composer .icon.spk::after{right:7px;width:5px;height:9px}
+  #sStage .footer{left:5%;right:5%;bottom:10px}
+}
 
 /* Fokus-Darstellung: nur der Composer bekommt den Fokusstrich */
 .stage[data-focus="text"] .composer .input{color:var(--s-ink)}
@@ -334,6 +386,11 @@ table.spec tr:hover td{background:#fdfbf5}
 /* Reduced motion */
 body.reduced .stage *{transition:none!important;animation:none!important}
 body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;height:18.5cqw}
+body.reduced .stage[data-speaking="1"] .face::after{height:calc(8% + (1 - var(--open))*24%);transition:none}
+@media (prefers-reduced-motion:reduce){
+  .stage *{transition:none!important;animation:none!important}
+  .stage[data-speaking="1"] .face::after{height:calc(8% + (1 - var(--open))*24%);transition:none}
+}
 
 /* Print */
 @media print{
@@ -349,18 +406,19 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
 
 <header class="doc-head">
   <div class="wrap">
-    <p class="eyebrow">Agentfähig.de · Phase: Malen · Wireframe-Konzept v0.2 · 20.11.2026</p>
+    <p class="eyebrow">Agentfähig.de · Phase: Malen · Wireframe-Konzept v0.3 · 29.11.2026</p>
     <h1>Die Seite ist der Zustand des Agenten.</h1>
     <p class="sub">Low-Fidelity-Kompositionen, ein zeitliches Storyboard der ersten 20 Sekunden,
       eine orthogonale Zustandsmaschine, Motion- und Typografieregeln sowie ein anklickbarer
-      Lo-Fi-Prototyp in der Anatomie des Live-Stands (ein Auge rechts, Composer unten). Jede Entscheidung trägt eine Quellen-ID auf eine bestehende Anforderung
-      oder ein ADR. Kein Produktivcode.</p>
+      Lo-Fi-Prototyp in der Anatomie des Live-Stands (ein Auge rechts, Composer unten). v0.3 ergänzt
+      die opt-in Audio-Ausgabe (S1 + Browser-TTS-Prototyp S2). Jede Entscheidung trägt eine Quellen-ID
+      auf eine bestehende Anforderung oder ein ADR. Kein Produktivcode.</p>
 
     <dl class="meta">
       <div><dt>Status</dt><dd><span class="badge o">Entwurf zur Owner-Abnahme</span></dd></div>
-      <div><dt>Fidelity</dt><dd>Lo-Fi, keine Assets · Anatomie vom Live-Stand 20.11.</dd></div>
-      <div><dt>Quellen</dt><dd>ADR-0001…0005, DESIGN-DECISIONS, Skizze 12.11., PROJECT_CONTRACT</dd></div>
-      <div><dt>Nicht enthalten</dt><dd>Produktivcode, Deploy, Commit, ADR-Statuswechsel</dd></div>
+      <div><dt>Fidelity</dt><dd>Lo-Fi + lokale Browser-TTS (S2) · Anatomie vom Live-Stand</dd></div>
+      <div><dt>Quellen</dt><dd>ADR-0001…0005, DESIGN-DECISIONS, PLAN-AUDIO-AUSGABE, Skizze 12.11.</dd></div>
+      <div><dt>Nicht enthalten</dt><dd>Produktivcode (<code>src/</code>, <code>deploy/</code>), Cloud-TTS, Commit, Deploy</dd></div>
     </dl>
 
     <div class="banner">
@@ -454,8 +512,8 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
   </div>
 
   <h3>Modellierungsentscheidung: orthogonal statt eine große Kette</h3>
-  <p>Die zwölf geforderten Zustände sind <em>nicht</em> eine lineare Zustandsmaschine. Sie sind
-    acht unabhängige Dimensionen. Linear modelliert ergäben sich aus den sinnvollen Kombinationen
+  <p>Die vierzehn geforderten Zustände sind <em>nicht</em> eine lineare Zustandsmaschine. Sie sind
+    neun unabhängige Dimensionen. Linear modelliert ergäben sich aus den sinnvollen Kombinationen
     über hundert Zustände, darunter unmögliche wie „antwortet, während er schläft". Orthogonal
     modelliert bleibt jede Dimension klein und prüfbar, und Recovery ist pro Dimension definierbar.</p>
 
@@ -470,6 +528,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <tr><td><code>connection</code></td><td>CONNECTED · DEGRADED · DISCONNECTED · RECONNECTING</td><td>Transportereignisse</td><td>nein (neu ausgehandelt)</td></tr>
       <tr><td><code>fault</code></td><td>NONE · TURN_ERROR · VOICE_ERROR · BACKGROUND_ERROR</td><td>Fehlerereignisse</td><td>nein</td></tr>
       <tr><td><code>motion</code></td><td>RUNNING · PAUSED</td><td>Nutzer (Pause motion) oder <code>prefers-reduced-motion</code></td><td>ja (Sitzung)</td></tr>
+      <tr><td><code>speech</code></td><td>OFF · ARMING · SPEAKING · PAUSED · INTERRUPTED · BLOCKED · UNAVAILABLE</td><td>Nutzer (Lautsprecher-Klick) + TTS-/Abbruchereignisse</td><td>nein (Reload setzt immer OFF)</td></tr>
     </tbody>
   </table></div>
 
@@ -521,8 +580,9 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
 
   <h3>Was hier ausdrücklich offen bleibt</h3>
   <p class="small">Siehe <a href="#offen">§10</a>: Default des Reglers (D6), Beginn des Fokuswechsels,
-    Typewriter-Raten, Sprache des Textkanals (D5), proaktives Nachsprechen (T4) und Wiederkehr-Besuch.
-    Diese Punkte sind im Prototyp als Schalter sichtbar, nicht als Entscheidung getarnt.</p>
+    Typewriter-Raten, Sprache des Textkanals (D5), proaktives Nachsprechen (T4), Wiederkehr-Besuch
+    sowie die Audio-Detailfragen A-02…A-05 (Auto-Sprechen nach Mikro, Satz- vs. Ganz-Antwort,
+    Screenreader-<code>aria-live</code>, Stimm-Provider D8). Diese Punkte sind sichtbar markiert, nicht als Entscheidung getarnt.</p>
 </div></section>
 
 <!-- 1 ================================================================= -->
@@ -759,7 +819,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
 
 <!-- 2 ================================================================= -->
 <section class="sec" id="zustaende"><div class="wrap">
-  <h2><span class="n">02 · Zustände und Übergänge · Deliverables A + C</span>Dreizehn Kompositionen, acht Dimensionen</h2>
+  <h2><span class="n">02 · Zustände und Übergänge · Deliverables A + C</span>Vierzehn Kompositionen, neun Dimensionen</h2>
   <p class="lead">Die Galerie zeigt die zentralen Zustände als Wireframes. Jede Komposition ist eine
     Antwort auf die Frage: „Was sieht der Besucher, wenn dieser Dimensionswert gilt?" — nicht ein
     Screenshot einer fertigen Marke.</p>
@@ -936,6 +996,20 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <p class="rule"><em>Reduziert:</em> Ring und Pegel bleiben (Information), aber ohne Puls; aktualisiert in 200-ms-Schritten.</p>
       <p class="rule"><em>Quelle:</em> <span class="src">F5</span> <span class="src">DD:21</span> <span class="src">Q4</span></p>
     </article>
+
+    <!-- AGENT_SPEAKING -->
+    <article class="frame-card" id="st-agent-speaking">
+      <header><h4>AGENT_SPEAKING</h4><span class="badge e">E</span></header>
+      <div class="stage" data-focus="text" data-speaking="1" style="--open:1;--w:.66"><div class="texture"></div><div class="face"></div><div class="answer" style="top:24%"><p class="q" style="opacity:.55">Was bist du?</p><p class="a">Ich bin die Seite selbst und <span class="tts-word active">passe</span> mich im Gespräch an. Deine Antwort steht immer vollständig hier.</p></div><div class="speech-ribbon"><span>Spricht · Satz 1/2 · DE</span><button type="button" class="s-stop" tabindex="-1">Stop</button></div><div class="composer"><span class="input ph">…</span><span class="icon send"></span><span class="icon mic"></span><span class="icon spk" data-speech-icon="on"></span></div><div class="footer"><span class="pause">Pause motion</span><span class="legal"><span>Imprint</span><span>Privacy</span><span>Built by Samuel</span></span></div><i class="mk" style="--x:84%;--y:40%">1</i><i class="mk" style="--x:31%;--y:55%">2</i><i class="mk" style="--x:66%;--y:67%">3</i></div><div class="dims">presence=PRESENT · input=TEXT_IDLE · turn=RESPONDING · speech=SPEAKING</div>
+      <ol class="an">
+        <li><b>1</b><span>Kein Mund, kein sprechender Avatar: Das Auge bleibt ruhig (optional +6 % Unterlid).</span></li>
+        <li><b>2</b><span>Text bleibt Untertitelung; Wort-Hervorhebung folgt nur echten TTS-Boundary-Ereignissen.</span></li>
+        <li><b>3</b><span>Speech-Ribbon über dem Composer mit sichtbarem Stop; Lautsprecher-Icon zeigt aktiv.</span></li>
+      </ol>
+      <p class="rule"><em>Nicht erlaubt:</em> Autoplay beim Laden; Audio ohne Text; Mikrofon und Ausgabe gleichzeitig; Fake-Karaoke per Timer.</p>
+      <p class="rule"><em>Reduziert:</em> Keine Unterlid-Verschiebung; Ribbon und Stop bleiben sichtbar.</p>
+      <p class="rule"><em>Quelle:</em> <span class="src">DD:14</span> <span class="src">ADR-0002</span> <span class="src">T5</span> <span class="src">PLAN-AUDIO-AUSGABE</span></p>
+    </article>
   </div>
 
   <h3>Die Zustandsdimensionen als Bild</h3>
@@ -944,7 +1018,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
     einer Dimension erlaubt/verbietet einen Wert in einer anderen).</p>
 
   <div class="sm">
-    <svg viewBox="0 0 980 450" role="img" aria-label="Orthogonale Zustandsdimensionen von Agentfähig">
+    <svg viewBox="0 0 980 540" role="img" aria-label="Orthogonale Zustandsdimensionen von Agentfähig">
       <defs>
         <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="#3a3a42"/>
@@ -1017,7 +1091,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <rect class="node" x="486" y="299" width="70" height="26"/><text class="nodetext" x="502" y="316">FAILED</text>
       <path class="edge" d="M200 312 H228"/><text class="etext" x="200" y="296">Sub-Agent</text>
       <path class="edge" d="M312 312 H344"/><text class="etext" x="314" y="296">Ergebnis</text>
-      <path class="edge" d="M292 325 C292 352 480 352 486 325"/><text class="etext" x="330" y="366">Fehler → sichtbar, kein Retry-Sturm</text>
+      <path class="edge" d="M292 325 C292 352 480 352 486 325"/><text class="etext" x="330" y="350">Fehler → sichtbar, kein Retry-Sturm</text>
 
       <rect class="lane" x="660" y="286" width="280" height="52" rx="8"/>
       <text class="lanelab" x="672" y="278">connection</text>
@@ -1026,6 +1100,31 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <rect class="node" x="862" y="299" width="68" height="26"/><text class="nodetext" x="871" y="316">RECONN.</text>
       <path class="edge" d="M754 312 H772"/><path class="edge" d="M850 312 H858"/>
 
+      <!-- motion -->
+      <rect class="lane" x="120" y="352" width="820" height="44" rx="8"/>
+      <text class="lanelab" x="20" y="379">motion</text>
+      <rect class="node" x="140" y="361" width="78" height="26"/><text class="nodetext" x="152" y="378">RUNNING</text>
+      <rect class="node" x="250" y="361" width="76" height="26"/><text class="nodetext" x="264" y="378">PAUSED</text>
+      <path class="edge" d="M218 374 H246"/><text class="etext" x="222" y="358">Pause motion</text>
+      <text class="etext" x="360" y="378">hält Autonomie an (Caret, Balken, Blinzeln) — nicht Antwort, Regler, Fehler, Audio</text>
+
+      <!-- speech -->
+      <rect class="lane" x="120" y="408" width="820" height="58" rx="8"/>
+      <text class="lanelab" x="20" y="441">speech</text>
+      <rect class="node" x="136" y="423" width="46" height="26"/><text class="nodetext" x="148" y="440">OFF</text>
+      <rect class="node" x="210" y="423" width="68" height="26"/><text class="nodetext" x="223" y="440">ARMING</text>
+      <rect class="node" x="308" y="423" width="78" height="26"/><text class="nodetext" x="319" y="440">SPEAKING</text>
+      <rect class="node" x="418" y="423" width="66" height="26"/><text class="nodetext" x="429" y="440">PAUSED</text>
+      <rect class="node" x="514" y="423" width="96" height="26"/><text class="nodetext" x="524" y="440">INTERRUPTED</text>
+      <rect class="node" x="638" y="423" width="76" height="26"/><text class="nodetext" x="651" y="440">BLOCKED</text>
+      <rect class="node" x="738" y="423" width="98" height="26"/><text class="nodetext" x="748" y="440">UNAVAILABLE</text>
+      <path class="edge" d="M182 436 H206"/><text class="etext" x="180" y="419">Klick</text>
+      <path class="edge" d="M278 436 H304"/><text class="etext" x="278" y="419">1. Satz</text>
+      <path class="edge" d="M386 436 H414"/><text class="etext" x="387" y="419">Tab/Pause</text>
+      <path class="edge" d="M347 449 C347 464 535 464 535 453"/>
+      <text class="etext" x="372" y="476">Stop / Esc / Tippen / Mikro</text>
+      <text class="etext" x="642" y="419">Autoplay / TTS-Fehler</text>
+
       <!-- coupling -->
       <path class="edgeb" d="M430 121 C430 140 430 148 430 160"/>
       <text class="etext" x="440" y="143">Enter → PROCESSING</text>
@@ -1033,13 +1132,10 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <text class="etext" x="600" y="214">SETTLED → OFFERED</text>
       <path class="edgeb" d="M330 121 C330 138 300 142 300 148"/>
       <text class="etext" x="250" y="140">Tippen bricht Zuhören ab</text>
-      <rect class="lane" x="120" y="352" width="820" height="44" rx="8"/>
-      <text class="lanelab" x="20" y="379">motion</text>
-      <rect class="node" x="140" y="361" width="78" height="26"/><text class="nodetext" x="152" y="378">RUNNING</text>
-      <rect class="node" x="250" y="361" width="76" height="26"/><text class="nodetext" x="264" y="378">PAUSED</text>
-      <path class="edge" d="M218 374 H246"/><text class="etext" x="222" y="358">Pause motion</text>
-      <text class="etext" x="360" y="378">hält Autonomie an (Caret, Balken, Blinzeln) — nicht Antwort, Regler, Fehler</text>
-      <text class="etext" x="20" y="425">FAULT (TURN_ERROR · VOICE_ERROR · BACKGROUND_ERROR) liegt orthogonal zu allen Zeilen.</text>
+      <path class="edgeb" d="M572 95 V74 H956 V492 H562 V453"/>
+      <text class="etext" x="430" y="510">USER_SPEAKING / Tippen → INTERRUPTED (kein Mikro + Ausgabe gleichzeitig)</text>
+
+      <text class="etext" x="20" y="532">FAULT (TURN_ERROR · VOICE_ERROR · BACKGROUND_ERROR) liegt orthogonal zu allen Zeilen.</text>
     </svg>
   </div>
 
@@ -1073,6 +1169,14 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <tr><td>CONNECTED</td><td>DISCONNECTED</td><td>Transportabbruch</td><td>—</td><td>Streifen oben, Entwurf bleibt</td><td><span class="src">Q2</span></td></tr>
       <tr><td>DISCONNECTED</td><td>RECONNECTING</td><td>Retry-Takt</td><td>Kein paralleler Retry</td><td>„neuer Versuch in N s"</td><td><span class="src">Q1</span></td></tr>
       <tr><td>RECONNECTING</td><td>CONNECTED</td><td>Verbindung steht</td><td>—</td><td>Streifen weg, genau ein Re-Sync</td><td><span class="src">Q2</span></td></tr>
+      <tr><td>speech: OFF</td><td>ARMING</td><td>Erster Klick auf Lautsprecher</td><td>Expliziter Klick (A0), nicht beim Laden</td><td>Icon halb, ein Infosatz ohne Modal</td><td><span class="src">DD:14</span></td></tr>
+      <tr><td>ARMING</td><td>SPEAKING</td><td>Erster vollständiger Satz steht</td><td>Mikrofon aus (A7), Stimme verfügbar</td><td>Speech-Ribbon + Stop + Wort-Hervorhebung</td><td><span class="src">A3</span></td></tr>
+      <tr><td>SPEAKING</td><td>PAUSED</td><td>Tab verborgen / Pause-Klick</td><td>Kein Auto-Resume bei Rückkehr</td><td>Ribbon steht auf „pausiert“, Weiter per Klick</td><td><span class="src">A4</span></td></tr>
+      <tr><td>SPEAKING</td><td>INTERRUPTED</td><td>Stop, Esc, Tippen oder Mikro-Klick</td><td>Unterbrechung ≤ 150 ms; Queue verworfen</td><td>Ribbon weg, Text bleibt stehen</td><td><span class="src">A4</span></td></tr>
+      <tr><td>ARMING / SPEAKING</td><td>BLOCKED</td><td>Autoplay verboten / iOS-Stummschalter belegt</td><td>Nur wenn Tatsache belegt</td><td>Sachliche Zeile, Textweg bleibt</td><td><span class="src">Q1</span></td></tr>
+      <tr><td>ARMING / SPEAKING</td><td>UNAVAILABLE</td><td>Keine passende Stimme / TTS-Fehler</td><td>Kein Retry-Sturm</td><td>Sachliche Zeile, Textweg bleibt</td><td><span class="src">Q1</span></td></tr>
+      <tr><td>SPEAKING</td><td>ARMING</td><td>Antwortende (Queue leer)</td><td>Sitzung bleibt aktiviert</td><td>Ribbon weg, Lautsprecher-Icon bleibt bereit</td><td><span class="src">PLAN-AUDIO</span></td></tr>
+      <tr><td>ARMING / SPEAKING</td><td>OFF</td><td>Lautsprecher-Klick (aus) oder Reload</td><td>Nutzer schaltet ab / neuer Besuch</td><td>Ribbon weg, Icon aus</td><td><span class="src">A0</span></td></tr>
     </tbody>
   </table></div>
 
@@ -1084,11 +1188,15 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
         <li><span class="st bad">PROCESSING → RESPONDING ohne Token</span> — leerer Puffer als „Antwort" ist ein stiller Fehlschlag.</li>
         <li><span class="st bad">SETTLED → ADAPTING ohne OFFERED</span> — Umgestaltung ohne Frage ist Bevormundung.</li>
         <li><span class="st bad">ADAPTING → neuer Gesprächsinhalt</span> — der Regler ändert nie rückwirkend Fakten.</li>
+        <li><span class="st bad">SPEAKING ohne ARMING</span> — Ausgabe ohne ausdrücklichen Klick (kein Autoplay).</li>
+        <li><span class="st bad">INTERRUPTED → SPEAKING ohne neuen Klick</span> — verbotenes Auto-Resume.</li>
       </ul>
     </div>
     <div class="card">
       <ul class="tight small">
         <li><span class="st bad">USER_SPEAKING ohne Klick</span> — Aufnahme ohne ausdrückliche Handlung.</li>
+        <li><span class="st bad">USER_SPEAKING + SPEAKING gleichzeitig</span> — Echo/Kollision (A7).</li>
+        <li><span class="st bad">Audio ohne Text</span> — Sprache darf nie einziger Träger einer Aussage sein (A2).</li>
         <li><span class="st bad">RESULT_READY → auto-sprechen</span> — offene Produktentscheidung, nicht eingeführt (§6).</li>
         <li><span class="st bad">DISCONNECTED → stille Wiederholung</span> — doppelte Antwort nach Reconnect.</li>
         <li><span class="st bad">ERROR → stilles Zurücksetzen</span> — Zustand ohne sichtbare Erklärung.</li>
@@ -1102,6 +1210,8 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
     <thead><tr><th>Unterbrechung</th><th>Was bleibt</th><th>Was passiert</th><th>Was nie passiert</th></tr></thead>
     <tbody>
       <tr><td>Tab geschlossen / Reload mitten im Turn</td><td>Gesendete Frage, Reglerwert, letzte vollständige Antwort</td><td>Server-Zustand wird geladen; offener Turn gilt als abgebrochen und wird als solcher gezeigt</td><td>Antwort nachträglich „fertig" behaupten</td></tr>
+      <tr><td>Tab verborgen / Reload während SPEAKING</td><td>Vollständige Textantwort</td><td>Tab verborgen → <code>PAUSED</code> (Weiter per Klick); Reload → <code>speech=OFF</code></td><td>Stilles Weiter- oder Lossprechen beim Zurückkehren</td></tr>
+      <tr><td>TTS-Fehler / Netz weg mitten im Satz</td><td>Vollständiger Text, Rest der Oberfläche</td><td>Ribbon stoppt; sachliche Zeile <code>UNAVAILABLE</code> oder <code>INTERRUPTED</code></td><td>Text verstecken oder Retry-Sturm auslösen</td></tr>
       <tr><td>Netz weg während RESPONDING</td><td>Erhaltener Textteil</td><td>Streifen + „unvollständig"; Reconnect holt den Rest oder bietet erneut an</td><td>Text verwerfen, doppelt anhängen</td></tr>
       <tr><td>Escape während PROCESSING</td><td>Frage, Eingabe</td><td>Turn abgebrochen, Fokus zurück ins Feld</td><td>Später doch noch antworten</td></tr>
       <tr><td>Mikrofon verweigert</td><td>Textweg, Entwurf</td><td>Einmalige, sachliche Notiz; kein erneuter Prompt</td><td>Berechtigung umgehen, erneut fragen</td></tr>
@@ -1150,6 +1260,10 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <tr><td>Fehlerkarte</td><td><span class="badge e">E</span> FAULT</td><td>opacity, scale</td><td>0, 0,98 → 1, 1</td><td>180 ms</td><td>ease-out</td><td>—</td><td>Schnitt</td></tr>
       <tr><td>Verbindungsstreifen</td><td><span class="badge e">E</span> Verbindungsereignis</td><td>translateY</td><td>−100 % → 0</td><td>220 ms</td><td>ease-out</td><td>—</td><td>Schnitt</td></tr>
       <tr><td>Pegel (Voice)</td><td><span class="badge e">E</span> echter Audiopegel</td><td>height</td><td>0 → RMS</td><td>90 ms linear</td><td>linear</td><td>—</td><td>200-ms-Schritte</td></tr>
+      <tr><td>Audio-Infosatz (ARMING)</td><td><span class="badge e">E</span> erster Lautsprecher-Klick</td><td>opacity</td><td>0 → 1</td><td>160 ms</td><td>ease-out</td><td>ja</td><td>Schnitt</td></tr>
+      <tr><td>Speech-Ribbon</td><td><span class="badge e">E</span> erster Satz / Stop</td><td>opacity, translateY</td><td>0, 4 px → 1, 0</td><td>≤ 150 ms Abbruch</td><td>ease-out</td><td>ja (Esc/Tippen/Stop)</td><td>Schnitt</td></tr>
+      <tr><td>Wort-Hervorhebung (TTS)</td><td><span class="badge e">E</span> echtes Boundary-Event</td><td>background-color</td><td>transparent → 22 % Akzent</td><td>sofort (kein Fake-Timer)</td><td>—</td><td>ja</td><td>identisch (kein Layout-Shift)</td></tr>
+      <tr><td>Unterlid (optional, SPEAKING)</td><td><span class="badge e">E</span> <code>SPEAKING</code></td><td>height (<code>.face::after</code>)</td><td>8 % → 14 %</td><td>260 ms</td><td>ease-out</td><td>ja</td><td>entfällt (ruhig)</td></tr>
     </tbody>
   </table></div>
 
@@ -1410,6 +1524,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
     die Berechtigung ist eine Tatsache (kein Timer), und der Textweg ist zu jedem Zeitpunkt
     gleichwertig.</p>
 
+  <h3>Eingang (Mikrofon)</h3>
   <div class="grid2">
     <div class="card">
       <h4>Zustände</h4>
@@ -1480,6 +1595,109 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       verweigert · kein Gerät · Gerät belegt · Netz weg während STT · TTS nicht verfügbar. Jeder Fall
       nennt den <em>Umfang</em> („Stimme", nicht „etwas"), bietet den Textweg an und fragt nicht erneut
       nach Berechtigung, bis der Nutzer selbst wieder klickt.</p>
+  </div>
+
+  <hr>
+  <h3>Ausgabe (Agenten-Stimme · S1 + S2)</h3>
+  <p class="lead">Default ist Stille (<span class="src">DD:14</span>). Die Ausgabe startet erst nach
+    ausdrücklichem Klick auf den Lautsprecher, folgt der Sprache der Antwort (Deutsch oder Englisch)
+    und bleibt durch Tippen, Stop oder <kbd>Esc</kbd> jederzeit unterbrechbar.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Zustände (<code>speech</code>)</h4>
+      <div class="table-scroll"><table class="spec">
+        <thead><tr><th>Wert</th><th>Sichtbar</th><th>Auslöser</th></tr></thead>
+        <tbody>
+          <tr><td>OFF</td><td>Lautsprecher-Icon aus, kein Ribbon</td><td>Standard &amp; Reload</td></tr>
+          <tr><td>ARMING</td><td>Icon halb, ein ruhiger Infosatz (kein Modal)</td><td>Erster Klick auf Lautsprecher</td></tr>
+          <tr><td>SPEAKING</td><td>Speech-Ribbon + Stop + echte Wort-Hervorhebung</td><td>Erster vollständiger Satz</td></tr>
+          <tr><td>PAUSED</td><td>Ribbon steht („pausiert“), Weiter per Klick</td><td>Tab verborgen / Pause</td></tr>
+          <tr><td>INTERRUPTED</td><td>Ribbon weg in ≤ 150 ms, Text bleibt</td><td>Tippen, Mikro, Esc, Stop</td></tr>
+          <tr><td>BLOCKED</td><td>Eine sachliche Zeile, Textweg bleibt</td><td>Autoplay / Stummschalter</td></tr>
+          <tr><td>UNAVAILABLE</td><td>Eine sachliche Zeile, kein Retry-Sturm</td><td>Keine Stimme / TTS-Fehler</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h4>Regeln A0–A7, Accessibility &amp; Messung T5</h4>
+      <ul class="tight small">
+        <li><strong>Opt-in (A0 / DD:14):</strong> Kein Ton beim Laden; Reload setzt immer <code>speech=OFF</code>.</li>
+        <li><strong>Text ist Untertitelung (A1–A2):</strong> Keine Information nur im Audio; Antwort bleibt vollständig sichtbar.</li>
+        <li><strong>Sprache folgt Antwort (A3):</strong> Deutsch oder Englisch je nach Besuchersprache (Owner-Entscheidung 26.11.2026).</li>
+        <li><strong>Jederzeit unterbrechbar (A4):</strong> Sichtbares Stop, <code>Esc</code>, Tippen oder Mikro stoppen ≤ 150 ms ohne Auto-Resume.</li>
+        <li><strong>Kein Fake-Karaoke (A5):</strong> Wort-Hervorhebung nur bei echten Boundary-Ereignissen; ohne bleibt der Text ruhig.</li>
+        <li><strong>Messung statt Schätzung (A6 / T5):</strong> <code>first_audio_ms</code> erst im Produktiv-Messlauf erheben; lokale Werte sind nur Prototypzeiten.</li>
+        <li><strong>Kein Echo (A7):</strong> Mikrofon und Ausgabe laufen nie gleichzeitig.</li>
+        <li><strong>Unabhängig &amp; zugänglich:</strong> <code>Pause motion</code> stoppt nur visuelle Autonomie, kein Audio; während <code>SPEAKING</code> bleibt <code>aria-live</code> optional stumm (<span class="src">A-04</span>).</li>
+        <li><strong>T5-Messgrößen:</strong> <code>first_audio_ms</code>, <code>speech_start_delay_ms</code>, <code>barge_in_ms</code>, <code>sentence_abort_rate</code>, <code>mute_rate</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4>Fehlerfälle der Ausgabe (sichtbar, je eine Zeile)</h4>
+  <div class="table-scroll"><table class="spec">
+    <thead><tr><th>Fall</th><th>Sichtbare Zeile</th><th>Zustand</th></tr></thead>
+    <tbody>
+      <tr><td>Autoplay blockiert</td><td>„Ton braucht einen Klick.“</td><td><code>BLOCKED</code> · Klick startet erneut</td></tr>
+      <tr><td>Keine passende Stimme (DE/EN)</td><td>„Für diese Sprache fehlt die lokale Ausgabe — der Text bleibt vollständig.“</td><td><code>UNAVAILABLE</code> · Text bleibt</td></tr>
+      <tr><td>Provider-/TTS-Fehler</td><td>„Die Stimme ist ausgefallen — die Antwort steht als Text.“</td><td><code>UNAVAILABLE</code> · kein Retry-Sturm</td></tr>
+      <tr><td>iOS-Stummschalter (wenn belegt)</td><td>„Ton ist am Gerät aus.“</td><td><code>BLOCKED</code></td></tr>
+      <tr><td>Netz weg mitten im Satz</td><td>Ribbon stoppt, Satz bleibt Text</td><td><code>INTERRUPTED</code></td></tr>
+      <tr><td>Nutzer tippt während Ausgabe</td><td>Sofort still (≤ 150 ms)</td><td><code>INTERRUPTED</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>Audio-Ausgabe ausprobieren (S2 · Browser-TTS)</h4>
+  <p class="small">Dieser Prototyp nutzt die lokale <strong>Web Speech API</strong> (<code>speechSynthesis</code>)
+    des Browsers — kein Cloud-Provider und keine Produktionslatenz. Standard beim Laden ist <code>speech=OFF</code>.</p>
+
+  <div class="demo" id="sDemo">
+    <div style="margin-bottom:10px">
+      <span class="badge blue">PROTOTYP · BROWSER-TTS (Web Speech API) · Default speech=OFF · kein Autoplay · keine Produktionslatenz</span>
+    </div>
+    <div class="controls">
+      <button id="sLangDe" type="button" class="chip solid" aria-pressed="true" style="cursor:pointer">Antwort DE</button>
+      <button id="sLangEn" type="button" class="chip" aria-pressed="false" style="cursor:pointer">Antwort EN</button>
+      <button id="sToggle" type="button" class="chip" aria-pressed="false" style="cursor:pointer">Lautsprecher: Aus</button>
+      <button id="sPlay" type="button" class="chip solid" style="cursor:pointer">Satzweise sprechen</button>
+      <button id="sPause" type="button" class="chip" style="cursor:pointer">Pause / Weiter</button>
+      <button id="sStop" type="button" class="chip" style="cursor:pointer">Stop</button>
+      <button id="sBlock" type="button" class="chip" style="cursor:pointer">Blockiert zeigen</button>
+      <button id="sUnavail" type="button" class="chip" style="cursor:pointer">Keine Stimme zeigen</button>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <span class="mono small" id="sState">speech=OFF · lang=de-DE</span>
+      <span class="mono small" id="sMetrics">noch nicht gemessen · lokale Browser-TTS</span>
+    </div>
+    <div class="stage" id="sStage" data-focus="text" style="--open:1;--w:.66;margin-top:12px">
+      <div class="texture"></div>
+      <div class="face"></div>
+      <div class="answer" style="top:20%">
+        <p class="q" id="sQ" style="opacity:.55">Was bist du?</p>
+        <p class="a" id="sA" aria-live="polite"></p>
+        <p class="arm-note" id="sArmNote" hidden>Die Stimme folgt deiner Sprache (Deutsch oder Englisch) — du kannst jederzeit tippen oder stoppen.</p>
+      </div>
+      <div class="speech-ribbon" id="sRibbon" hidden>
+        <span id="sRibbonTxt">Spricht · Satz 1/2 · de-DE</span>
+        <button type="button" class="s-stop" id="sRibbonStop">Stop</button>
+      </div>
+      <div class="overlay" id="sNote" hidden style="top:auto;bottom:18%">
+        <span class="ttl" id="sNoteTtl">Ton braucht einen Klick.</span>
+        <span class="txt" id="sNoteTxt">Der Text bleibt vollständig sichtbar.</span>
+      </div>
+      <div class="composer">
+        <input type="text" class="input" id="sTypeInput" placeholder="Tippen unterbricht Ausgabe sofort …" aria-label="Eingabe zum Testen der Unterbrechung">
+        <span class="icon send"></span>
+        <button type="button" class="icon mic" id="sMicIcon" aria-label="Mikrofon starten (unterbricht Ausgabe)"></button>
+        <button type="button" class="icon spk" id="sSpkIcon" data-speech-icon="off" aria-pressed="false" aria-label="Sprachausgabe umschalten"></button>
+      </div>
+      <div class="footer">
+        <button type="button" class="pause" id="sPauseMotion" aria-pressed="false">Pause motion</button>
+        <span class="legal"><span>Imprint</span><span>Privacy</span><span>Built by Samuel</span></span>
+      </div>
+    </div>
+    <p class="small" id="sSay" style="margin-bottom:0">Audio-Ausgabe ist aus (Default). Ein Klick auf den Lautsprecher oder „Satzweise sprechen“ startet erst nach deiner Handlung.</p>
   </div>
 </div></section>
 
@@ -1569,7 +1787,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
         <li><strong>Typewriter:</strong> Rate, Wortlängen-Einfluss, Puffer-Stillstand.</li>
         <li><strong>Regler:</strong> Achse ziehen, Undo, Beispieltext wechselt mit.</li>
         <li><strong>Fast/Slow:</strong> A/B umschalten, simulierten Job starten.</li>
-        <li><strong>Voice:</strong> echter Mikro-Test nach Klick, simulierter Pegel, Verweigerung.</li>
+        <li><strong>Voice:</strong> echter Mikro-Test nach Klick, simulierter Pegel, Verweigerung sowie opt-in Browser-TTS-Ausgabe (DE/EN, satzweise, Pause/Stop, Unterbrechung).</li>
       </ul>
     </div>
     <div class="card">
@@ -1578,7 +1796,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
         <li>Agentenantworten sind feste Beispieltexte, kein Modell.</li>
         <li>Hintergrundjob ist ein Timer, kein Sub-Agent.</li>
         <li>Tipp-Raten sind Vorschläge, keine Messung.</li>
-        <li>Latenz wird nicht gemessen; es gibt keine Latenzaussage.</li>
+        <li>Audio-Ausgabe nutzt lokale Browser-TTS (Web Speech API), keinen Cloud-Provider — gemessene Start-/Stopp-Zeiten sind Prototypwerte, keine Produktionslatenz.</li>
         <li>Der Regler ist lokal; Persistenz über Reload ist <em>nicht</em> implementiert, aber als
           Anforderung spezifiziert (<span class="src">Q2</span>).</li>
       </ul>
@@ -1597,12 +1815,13 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <tr><td>L6</td><td>Fast/Slow</td><td>Ergebnis unterbricht nicht; Front bleibt bedienbar; A und B unterscheidbar; Auto-Sprechen nicht vorhanden.</td></tr>
       <tr><td>L7</td><td>Voice</td><td>Keine Aufnahme vor Klick; Pegel nur aus echter Energie; Stop ≤ 120 ms; Textweg gleichwertig.</td></tr>
       <tr><td>L8</td><td>Fehler / Verbindung</td><td>Drei injizierte Fehler erzeugen drei verständliche, sichtbare Zustände; Entwurf bleibt.</td></tr>
-      <tr><td>L9</td><td>Pause motion</td><td>Der Knopf hält autonome Bewegung an (Caret, Balken, Blinzeln) und lässt Antwort, Regler und Fehler weiter funktionieren; <code>prefers-reduced-motion</code> startet pausiert.</td></tr>
+      <tr><td>L9</td><td>Pause motion</td><td>Der Knopf hält autonome Bewegung an (Caret, Balken, Blinzeln) und lässt Antwort, Regler, Fehler und Audio-Ausgabe weiter funktionieren; <code>prefers-reduced-motion</code> startet pausiert.</td></tr>
+      <tr><td>L10</td><td>Audio-Ausgabe (opt-in)</td><td>Beim Laden <code>speech=OFF</code> (kein Autoplay); erster Klick zeigt ruhigen Infosatz ohne Modal; Stop/Esc/Tippen bricht in ≤ 150 ms ab; Text bleibt vollständig; kein Mikrofon während <code>SPEAKING</code>.</td></tr>
     </tbody>
   </table></div>
 
   <div class="note">
-    <p><strong>Grenze zum Produktivcode.</strong> Dieses Artefakt liegt unter <code>docs/wireframe/</code>,
+    <p><strong>Grenze zum Produktivcode.</strong> Dieses Artefakt liegt unter <code>docs/wireframes/</code>,
       nicht unter <code>src/</code>. Nichts hier ist übernehmbarer Anwendungscode: es gibt keinen
       Zustandsspeicher, keinen Transport, kein Modell, keine Tests. Ein späterer Erstbau beginnt mit
       einem eigenen Run-Contract und der Upstream-First-Prüfung (<span class="src">ADR-0003</span>).</p>
@@ -1612,7 +1831,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
   <div class="table-scroll"><table class="spec">
     <thead><tr><th>Was hier entschieden ist</th><th>Wohin es im Bau gehört</th><th>Was dort noch fehlt</th></tr></thead>
     <tbody>
-      <tr><td>Sieben Dimensionswerte + Übergangstabelle</td><td>Ein Zustandsobjekt als einzige Wahrheit (<span class="src">Q2</span>)</td><td>Schema, Server-Autorität, Re-Sync-Regel</td></tr>
+      <tr><td>Neun Dimensionswerte + Übergangstabelle</td><td>Ein Zustandsobjekt als einzige Wahrheit (<span class="src">Q2</span>)</td><td>Schema, Server-Autorität, Re-Sync-Regel</td></tr>
       <tr><td>Auge-Zustände: geschlossen → offen → zurückgetreten</td><td>Mapping auf <code>EyeFace.js</code> (MIT)</td><td>Adapter-Funktion, Lizenznotiz (<span class="src">Q3</span>)</td></tr>
       <tr><td>Regler → CSS-Variablen + Prompt-Fragment</td><td>Ein Zustandsfeld, zwei Verbraucher</td><td>Prompt-Fragment, Blindtest (T3)</td></tr>
       <tr><td>Typewriter-Raten</td><td>Antwort-Renderer</td><td>Frame-Messung, Puffer-Regel bei echtem Stream</td></tr>
@@ -1634,7 +1853,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <tr><td>1</td><td>Default des ersten Reglers (<span class="src">D6</span>)</td><td>Start bei 0,62 „warm-neutral"; Achse warm↔kühl</td><td>Ein Satz von Samuel; danach ein Satz im Prototyp</td></tr>
       <tr><td>2</td><td>Beginn des Fokuswechsels</td><td>Nach vollständiger Antwort (SETTLED)</td><td>Vergleich „ab erstem Token" vs. „ab Ende" im Tryout</td></tr>
       <tr><td>3</td><td>Typewriter-Raten</td><td>Basis 38 z/s, Wortlängen-Faktoren</td><td>Drei aufgezeichnete Antworten, Frame-Auswertung (<span class="src">T2</span>)</td></tr>
-      <tr><td>4</td><td>Sprache des Textkanals (<span class="src">D5</span>)</td><td>Deutsch</td><td>Entscheidung; Voice bleibt vorerst englisch</td></tr>
+      <tr><td>4</td><td>Sprache des Textkanals (<span class="src">D5</span>) &amp; Stimme (<span class="src">A-01</span>)</td><td>Textkanal &amp; Audio-Ausgabe folgen beide der Besuchersprache (DE/EN, entschieden 26./29.11.2026)</td><td>Umsetzung im Produktiv-Prompt + Baseline (R2a)</td></tr>
       <tr><td>5</td><td>Proaktives Nachsprechen (<span class="src">T4</span>)</td><td><strong>nicht</strong> enthalten; nur A/B-Angebot</td><td>Eigener ADR + Einwilligung + Unterbrechungsregel</td></tr>
       <tr><td>6</td><td>Wiederkehr-Besuch</td><td>Erwachen erneut bei 5 s, aber ohne Pre-Glow</td><td>Messung, ob Präsenz beim zweiten Besuch noch trägt</td></tr>
       <tr><td>7</td><td>Verlaufstiefe</td><td>Zwei angeschnittene ältere Antworten</td><td>Lesetest; ADR-0002 sagt „ein Ort", nicht „kein Verlauf"</td></tr>
@@ -1644,6 +1863,10 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <tr><td>11</td><td>P-06 Sichtbarkeit der Einladung</td><td>Composer mit „…" wie live; keine sichtbare Aufforderung</td><td>Fremdtest: finden Menschen den Einstieg ohne Hinweis? (P1)</td></tr>
       <tr><td>12</td><td>P-07 Umfang von Pause motion</td><td>pausiert Autonomie, nicht Zustandswechsel</td><td>Bestätigung; WCAG-Lesart und Live-Verhalten angleichen</td></tr>
       <tr><td>13</td><td>P-08 Markenname nur für Screenreader</td><td>wie live (<code>h1.sr-only</code>)</td><td>Entscheidung: unsichtbar lassen oder sichtbar machen</td></tr>
+      <tr><td>14</td><td>A-02 Auto-Sprechen nach Mikrofon</td><td><strong>nein</strong> in V1 (erst nach S5)</td><td>Owner-Bestätigung nach Hörtest</td></tr>
+      <tr><td>15</td><td>A-03 Satzweise vs. ganze Antwort</td><td>satzweise (früherer Ton, kein Neustart)</td><td>Bestätigung in Design-Abnahme S1/S2</td></tr>
+      <tr><td>16</td><td>A-04 Screenreader-Doppelvertonung</td><td><code>aria-live</code> während <code>SPEAKING</code> stumm, Text bleibt im DOM</td><td>Accessibility-Prüfung mit Screenreader</td></tr>
+      <tr><td>17</td><td>A-05 Stimm-Persona / Provider (<span class="src">D8</span>)</td><td>Browser-TTS nur im Prototyp S2</td><td>20-Turn-Messlauf + Kostenentscheidung vor S3</td></tr>
     </tbody>
   </table></div>
 
@@ -1678,7 +1901,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
       <tr><td>Warme Papierfläche</td><td>Hintergrund ≈ <code>#f5efe6</code>, Text <code>#3d3229</code>, muted <code>#6b5b4c</code>, Akzent <code>#c17a4d</code></td><td>exakt diese Tokens als warmer Pol der Achse</td></tr>
       <tr><td>Composer unten</td><td>Formular, Input mit Placeholder „…", Senden- und Stimme-Icon, 44 px Ziele</td><td>gleiche Anatomie, plus Fokusstrich und Zustandshinweise</td></tr>
       <tr><td>Fußzeile</td><td>„Pause motion" links, Imprint · Privacy · „Built by Samuel" mittig</td><td>übernommen; Pause ist ein echter Zustand (§0)</td></tr>
-      <tr><td>Markenname unsichtbar</td><td><code>h1.sr-only</code>, 1 × 1 px — nur für Screenreader</td><td>übernommen; als offener Punkt P-06 notiert</td></tr>
+      <tr><td>Markenname unsichtbar</td><td><code>h1.sr-only</code>, 1 × 1 px — nur für Screenreader</td><td>übernommen; als offener Punkt P-08 notiert</td></tr>
       <tr><td>Keine Chat-Oberfläche</td><td>kein Verlauf, keine Blasen, keine Avatare</td><td>bestätigt ADR-0002; Antwort bleibt eine Spalte</td></tr>
     </tbody>
   </table></div>
@@ -2146,6 +2369,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
   }
   function vStop(keepNote) {
     cancelAnimationFrame(vc.raf);
+    vc.sim = 0;
     if (vc.stream) { vc.stream.getTracks().forEach(function (t) { t.stop(); }); vc.stream = null; }
     if (vc.ctx) { try { vc.ctx.close(); } catch (e) {} vc.ctx = null; }
     var lvl = $('vLevel'); if (lvl) lvl.classList.remove('show');
@@ -2163,6 +2387,7 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
   function vHideNote() { var n = $('vNote'); if (n) n.hidden = true; }
 
   if ($('vMic')) $('vMic').addEventListener('click', function () {
+    if (typeof sInterrupt === 'function') sInterrupt('Mikrofon gestartet');
     vHideNote();
     var st = $('vStage');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -2211,7 +2436,9 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
   });
 
   if ($('vSim')) $('vSim').addEventListener('click', function () {
+    if (typeof sInterrupt === 'function') sInterrupt('Mikrofon-Simulation gestartet');
     vHideNote(); vStop(true);
+    vc.sim = 1;
     var st = $('vStage'); if (st) st.setAttribute('data-ring', '1');
     var lvl = $('vLevel'); if (lvl) lvl.classList.add('show');
     if ($('vLabel')) $('vLabel').textContent = 'SIMULIERT · Prototyp (kein Audio)';
@@ -2245,6 +2472,395 @@ body.reduced .stage[data-focus="text"] .face{right:5.5%;top:13%;width:18.5cqw;he
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && (vc.stream || vc.sim)) { vStop(); vHideNote(); }
+    if (e.key === 'Escape' && typeof sp !== 'undefined' && (sp.state === 'SPEAKING' || sp.state === 'PAUSED')) {
+      sInterrupt('Escape gedrückt');
+    }
+  });
+
+  /* ---------------------------------------------------------
+     5b · Audio-Ausgabe-Demo (S2 · lokale Browser-TTS, kein Autoplay)
+     --------------------------------------------------------- */
+  var SPEECH_SAMPLES = {
+    'de-DE': {
+      q: 'Was bist du?',
+      sentences: [
+        'Ich bin die Seite selbst und passe mich im Gespräch an.',
+        'Meine Stimme folgt deiner Sprache und bleibt jederzeit unterbrechbar.'
+      ]
+    },
+    'en-US': {
+      q: 'What are you?',
+      sentences: [
+        'I am the page itself and adapt during our conversation.',
+        'My voice follows your language and stops whenever you interrupt.'
+      ]
+    }
+  };
+
+  var sp = {
+    state: 'OFF',
+    lang: 'de-DE',
+    sessionOn: false,
+    hasSpoken: false,
+    armedOnce: false,
+    runId: 0,
+    cancelling: false,
+    cancelTimer: null,
+    sentenceIdx: 0,
+    startDelayMs: null,
+    bargeInMs: null,
+    boundarySeen: false
+  };
+
+  function sRenderSample() {
+    var sample = SPEECH_SAMPLES[sp.lang] || SPEECH_SAMPLES['de-DE'];
+    if ($('sQ')) $('sQ').textContent = sample.q;
+    var host = $('sA');
+    if (!host) return;
+    host.textContent = '';
+    sample.sentences.forEach(function (sent, si) {
+      if (si > 0) host.appendChild(document.createTextNode(' '));
+      var offset = 0;
+      sent.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          host.appendChild(document.createTextNode(part));
+        } else {
+          var w = document.createElement('span');
+          w.className = 'tts-word';
+          w.setAttribute('data-s', String(si));
+          w.setAttribute('data-start', String(offset));
+          w.setAttribute('data-end', String(offset + part.length));
+          w.textContent = part;
+          host.appendChild(w);
+        }
+        offset += part.length;
+      });
+    });
+  }
+
+  function sClearHighlight() {
+    var host = $('sA');
+    if (!host) return;
+    host.querySelectorAll('.tts-word.active').forEach(function (el) { el.classList.remove('active'); });
+  }
+
+  function sHighlightAt(sentenceIndex, charIndex) {
+    var host = $('sA');
+    if (!host) return;
+    sClearHighlight();
+    var words = host.querySelectorAll('.tts-word[data-s="' + sentenceIndex + '"]');
+    for (var i = 0; i < words.length; i++) {
+      var st = parseInt(words[i].getAttribute('data-start'), 10);
+      var en = parseInt(words[i].getAttribute('data-end'), 10);
+      if (charIndex >= st && charIndex <= en) {
+        words[i].classList.add('active');
+        break;
+      }
+    }
+  }
+
+  function sSyncUI() {
+    var stage = $('sStage');
+    var ribbon = $('sRibbon');
+    var spk = $('sSpkIcon');
+    var toggle = $('sToggle');
+    var answerEl = $('sA');
+    var on = sp.state === 'SPEAKING';
+    var paused = sp.state === 'PAUSED';
+    var armed = sp.state === 'ARMING';
+    var iconActive = on || paused || (armed && sp.sessionOn);
+    var iconState = (on || paused || (armed && sp.sessionOn && sp.hasSpoken)) ? 'on' : (armed ? 'arm' : 'off');
+    if (stage) stage.setAttribute('data-speaking', on ? '1' : '0');
+    if (answerEl) answerEl.setAttribute('aria-live', on ? 'off' : 'polite');
+    if (ribbon) ribbon.hidden = !(on || paused);
+    if ($('sRibbonTxt')) {
+      $('sRibbonTxt').textContent = paused
+        ? 'Pausiert · Satz ' + (sp.sentenceIdx + 1) + '/2 · Weiter per Klick'
+        : 'Spricht · Satz ' + (sp.sentenceIdx + 1) + '/2 · ' + sp.lang;
+    }
+    if (spk) {
+      spk.setAttribute('data-speech-icon', iconState);
+      spk.setAttribute('aria-pressed', iconActive ? 'true' : 'false');
+    }
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', iconActive ? 'true' : 'false');
+      toggle.textContent = iconActive ? 'Lautsprecher: An' : 'Lautsprecher: Aus';
+    }
+    if ($('sState')) $('sState').textContent = 'speech=' + sp.state + ' · lang=' + sp.lang;
+    if ($('sMetrics')) {
+      var parts = [];
+      if (sp.startDelayMs !== null) parts.push('speech_start_delay_ms=' + sp.startDelayMs);
+      if (sp.bargeInMs !== null) parts.push('barge_in_ms=' + sp.bargeInMs);
+      parts.push('lokale Browser-TTS');
+      $('sMetrics').textContent = parts.join(' · ');
+    }
+  }
+
+  function sShowNote(ttl, txt) {
+    var n = $('sNote');
+    if (!n) return;
+    n.hidden = false;
+    if ($('sNoteTtl')) $('sNoteTtl').textContent = ttl;
+    if ($('sNoteTxt')) $('sNoteTxt').textContent = txt;
+  }
+  function sHideNote() { if ($('sNote')) $('sNote').hidden = true; }
+
+  function sShowArmOnce() {
+    var arm = $('sArmNote');
+    if (!arm || sp.armedOnce) return;
+    sp.armedOnce = true;
+    arm.hidden = false;
+    requestAnimationFrame(function () { arm.classList.add('show'); });
+  }
+
+  function sCancelSynth() {
+    sp.runId += 1;
+    if (sp.cancelTimer) { clearTimeout(sp.cancelTimer); sp.cancelTimer = null; }
+    sp.cancelling = true;
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    sp.cancelTimer = setTimeout(function () {
+      sp.cancelling = false;
+      sp.cancelTimer = null;
+    }, 40);
+  }
+
+  function sInterrupt(reason) {
+    if (sp.state !== 'SPEAKING' && sp.state !== 'PAUSED' && sp.state !== 'ARMING') return;
+    var stopTs = performance.now();
+    sCancelSynth();
+    sp.bargeInMs = Math.max(0, Math.round(performance.now() - stopTs));
+    sp.state = 'INTERRUPTED';
+    sClearHighlight();
+    sSyncUI();
+    if ($('sSay')) {
+      $('sSay').textContent = 'Unterbrochen (' + reason + ') in ' + sp.bargeInMs + ' ms. Kein Auto-Resume; der Text bleibt vollständig.';
+    }
+  }
+
+  function sSpeakQueue(runId, idx, clickTs) {
+    if (runId !== sp.runId) return;
+    var sample = SPEECH_SAMPLES[sp.lang] || SPEECH_SAMPLES['de-DE'];
+    if (idx >= sample.sentences.length) {
+      sp.state = sp.sessionOn ? 'ARMING' : 'OFF';
+      sp.sentenceIdx = 0;
+      sClearHighlight();
+      sSyncUI();
+      if ($('sSay')) {
+        $('sSay').textContent = sp.boundarySeen
+          ? 'Ausgabe beendet. Wort-Hervorhebung folgte echten Boundary-Ereignissen; Icon bleibt für die Sitzung bereit.'
+          : 'Ausgabe beendet. Browser lieferte keine Boundary-Events — Text blieb ruhig (kein Fake-Karaoke). Icon bleibt für die Sitzung bereit.';
+      }
+      return;
+    }
+
+    sp.sentenceIdx = idx;
+    var utt = new SpeechSynthesisUtterance(sample.sentences[idx]);
+    utt.lang = sp.lang;
+    var voices = window.speechSynthesis.getVoices() || [];
+    var prefix = sp.lang.slice(0, 2).toLowerCase();
+    if (voices.length > 0) {
+      var match = voices.find(function (v) { return (v.lang || '').toLowerCase().startsWith(prefix); });
+      if (!match) {
+        sp.state = 'UNAVAILABLE';
+        sClearHighlight();
+        sShowNote('Für diese Sprache fehlt die lokale Ausgabe.', 'Die Antwort bleibt vollständig als Text lesbar.');
+        sSyncUI();
+        if ($('sSay')) $('sSay').textContent = 'UNAVAILABLE: Keine lokale Stimme für ' + sp.lang + ' gefunden.';
+        return;
+      }
+      utt.voice = match;
+    }
+
+    utt.onstart = function () {
+      if (runId !== sp.runId) return;
+      if (idx === 0 && sp.startDelayMs === null) {
+        sp.startDelayMs = Math.max(0, Math.round(performance.now() - clickTs));
+      }
+      sp.hasSpoken = true;
+      sp.state = 'SPEAKING';
+      sSyncUI();
+      if ($('sSay')) {
+        $('sSay').textContent = 'Spricht Satz ' + (idx + 1) + ' von ' + sample.sentences.length + ' (' + sp.lang + '). Tippen, Stop oder Esc unterbricht sofort.';
+      }
+    };
+
+    utt.onboundary = function (ev) {
+      if (runId !== sp.runId || sp.state !== 'SPEAKING') return;
+      if (typeof ev.charIndex === 'number') {
+        sp.boundarySeen = true;
+        sHighlightAt(idx, ev.charIndex);
+      }
+    };
+
+    utt.onend = function () {
+      if (runId !== sp.runId || sp.cancelling) return;
+      sSpeakQueue(runId, idx + 1, clickTs);
+    };
+
+    utt.onerror = function (ev) {
+      if (runId !== sp.runId || sp.cancelling) return;
+      var errName = ev && ev.error ? ev.error : 'tts-error';
+      if (errName === 'canceled' || errName === 'interrupted') return;
+      if (errName === 'not-allowed') {
+        sp.state = 'BLOCKED';
+        sShowNote('Ton braucht einen Klick.', 'Browser blockiert Wiedergabe ohne gültige Nutzer-Geste. Text bleibt sichtbar.');
+      } else {
+        sp.state = 'UNAVAILABLE';
+        sShowNote('Die Stimme ist ausgefallen — die Antwort steht als Text.', 'Lokaler Browser-TTS-Fehler (' + errName + '). Kein Retry-Sturm.');
+      }
+      sClearHighlight();
+      sSyncUI();
+    };
+
+    try {
+      window.speechSynthesis.speak(utt);
+    } catch (e) {
+      sp.state = 'UNAVAILABLE';
+      sShowNote('Die Stimme ist ausgefallen — die Antwort steht als Text.', 'SpeechSynthesis konnte nicht gestartet werden.');
+      sSyncUI();
+    }
+  }
+
+  function sStart() {
+    sHideNote();
+    if (typeof vStop === 'function') vStop();
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      sp.state = 'UNAVAILABLE';
+      sShowNote('Keine Browser-TTS verfügbar.', 'Dieser Browser unterstützt Web Speech API nicht. Der Textweg bleibt vollständig.');
+      sSyncUI();
+      return;
+    }
+    sShowArmOnce();
+    sCancelSynth();
+    if (sp.cancelTimer) { clearTimeout(sp.cancelTimer); sp.cancelTimer = null; }
+    sp.cancelling = false;
+    sp.sessionOn = true;
+    sp.startDelayMs = null;
+    sp.bargeInMs = null;
+    sp.boundarySeen = false;
+    sp.sentenceIdx = 0;
+    sp.state = 'ARMING';
+    sSyncUI();
+    var clickTs = performance.now();
+    var runId = sp.runId;
+    sSpeakQueue(runId, 0, clickTs);
+  }
+
+  function sToggleArm() {
+    sHideNote();
+    if (sp.state === 'SPEAKING' || sp.state === 'PAUSED' || sp.state === 'ARMING') {
+      sCancelSynth();
+      sp.sessionOn = false;
+      sp.hasSpoken = false;
+      sp.state = 'OFF';
+      sClearHighlight();
+      sSyncUI();
+      if ($('sSay')) $('sSay').textContent = 'Audio-Ausgabe ausgeschaltet (speech=OFF).';
+      return;
+    }
+    sShowArmOnce();
+    sp.sessionOn = true;
+    sp.state = 'ARMING';
+    sSyncUI();
+    if ($('sSay')) $('sSay').textContent = 'Bereit (ARMING): Infosatz eingeblendet. Mit „Satzweise sprechen“ startet der erste vollständige Satz.';
+  }
+
+  function sSetMotionPaused(next, announce) {
+    var st = $('sStage');
+    var btn = $('sPauseMotion');
+    if (btn) {
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      btn.textContent = next ? 'Weiter bewegen' : 'Pause motion';
+    }
+    if (st) st.classList.toggle('paused', next);
+    if (announce && $('sSay')) {
+      $('sSay').textContent = next
+        ? 'Pause motion aktiv: visuelle Autonomie steht, Audio-Ausgabe läuft unabhängig weiter.'
+        : 'Pause motion aus.';
+    }
+  }
+
+  function sSetLang(nextLang) {
+    if (sp.state === 'SPEAKING' || sp.state === 'PAUSED') sInterrupt('Sprachwechsel');
+    sp.lang = nextLang;
+    sRenderSample();
+    if ($('sLangDe')) {
+      var isDe = nextLang === 'de-DE';
+      $('sLangDe').classList.toggle('solid', isDe);
+      $('sLangDe').setAttribute('aria-pressed', isDe ? 'true' : 'false');
+      if ($('sLangEn')) {
+        $('sLangEn').classList.toggle('solid', !isDe);
+        $('sLangEn').setAttribute('aria-pressed', !isDe ? 'true' : 'false');
+      }
+    }
+    sSyncUI();
+  }
+
+  if ($('sA')) {
+    sRenderSample();
+    if (reduceQuery && reduceQuery.matches) sSetMotionPaused(true, false);
+    sSyncUI();
+  }
+  if ($('sLangDe')) $('sLangDe').addEventListener('click', function () { sSetLang('de-DE'); });
+  if ($('sLangEn')) $('sLangEn').addEventListener('click', function () { sSetLang('en-US'); });
+  if ($('sToggle')) $('sToggle').addEventListener('click', sToggleArm);
+  if ($('sSpkIcon')) $('sSpkIcon').addEventListener('click', sToggleArm);
+  if ($('sMicIcon')) $('sMicIcon').addEventListener('click', function () {
+    if (sp.state === 'SPEAKING' || sp.state === 'PAUSED' || sp.state === 'ARMING') {
+      sInterrupt('Mikrofon-Icon im Composer');
+    } else if ($('sSay')) {
+      $('sSay').textContent = 'Mikrofon startet erst nach bewusstem Klick in der Mikrofon-Demo darüber (kein automatisches Permission-Popup).';
+    }
+  });
+  if ($('sPlay')) $('sPlay').addEventListener('click', sStart);
+  if ($('sPause')) $('sPause').addEventListener('click', function () {
+    if (sp.state === 'SPEAKING' && window.speechSynthesis) {
+      try { window.speechSynthesis.pause(); } catch (e) {}
+      sp.state = 'PAUSED';
+      sSyncUI();
+      if ($('sSay')) $('sSay').textContent = 'Pausiert. Kein Auto-Resume — Weiter erst per Klick.';
+    } else if (sp.state === 'PAUSED' && window.speechSynthesis) {
+      try { window.speechSynthesis.resume(); } catch (e) {}
+      sp.state = 'SPEAKING';
+      sSyncUI();
+      if ($('sSay')) $('sSay').textContent = 'Wird nach manuellem Klick fortgesetzt.';
+    }
+  });
+  if ($('sStop')) $('sStop').addEventListener('click', function () { sInterrupt('Stop-Button'); });
+  if ($('sRibbonStop')) $('sRibbonStop').addEventListener('click', function () { sInterrupt('Ribbon-Stop'); });
+  if ($('sTypeInput')) $('sTypeInput').addEventListener('input', function () {
+    if (sp.state === 'SPEAKING' || sp.state === 'PAUSED') sInterrupt('Tippen');
+  });
+  if ($('sBlock')) $('sBlock').addEventListener('click', function () {
+    sCancelSynth();
+    sp.state = 'BLOCKED';
+    sClearHighlight();
+    sShowNote('Ton braucht einen Klick.', 'Autoplay blockiert oder Stummschalter aktiv — die Antwort bleibt als Text vollständig.');
+    sSyncUI();
+    if ($('sSay')) $('sSay').textContent = 'BLOCKED demonstriert: sichtbare Erklärung, Textweg unverändert.';
+  });
+  if ($('sUnavail')) $('sUnavail').addEventListener('click', function () {
+    sCancelSynth();
+    sp.state = 'UNAVAILABLE';
+    sClearHighlight();
+    sShowNote('Für diese Sprache fehlt die lokale Ausgabe — der Text bleibt vollständig.', 'Kein Retry-Sturm; du kannst die Antwort direkt lesen.');
+    sSyncUI();
+    if ($('sSay')) $('sSay').textContent = 'UNAVAILABLE demonstriert: keine Stimme / Provider-Fehler, Textweg bleibt.';
+  });
+  if ($('sPauseMotion')) $('sPauseMotion').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') === 'true';
+    sSetMotionPaused(!on, true);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && sp.state === 'SPEAKING' && window.speechSynthesis) {
+      try { window.speechSynthesis.pause(); } catch (e) {}
+      sp.state = 'PAUSED';
+      sSyncUI();
+      if ($('sSay')) $('sSay').textContent = 'Pausiert (Tab verborgen) — Weiter per Klick (kein Auto-Resume).';
+    }
   });
 
   /* ---------------------------------------------------------

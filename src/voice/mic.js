@@ -17,9 +17,23 @@
 
 export const MIC_EVENT = 'agentfaehig:mic';
 export const MIC_STATES = Object.freeze(['idle', 'listening', 'error']);
-export const RECOGNITION_LANG = 'en-US';
+export const RECOGNITION_LANG = 'de-DE';
 export const PROVISIONAL_CLASS = 'is-interim';
-export const CONSENT_TEXT = "Voice uses your browser's speech service.";
+export const CONSENT_TEXT =
+  'Spracheingabe nutzt den Spracherkennungsdienst Ihres Browsers (z. B. Google in Chromium).';
+export const CONSENT_PRIVACY_URL =
+  'https://www.human-agent-interface.com/datenschutz/#ki-chat';
+export const CONSENT_PRIVACY_LABEL = 'Datenschutz';
+
+const BCP47_LANG_RE = /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/;
+
+/** BCP-47 tag from `navigator.language`, else German default for this site. */
+export function resolveRecognitionLang(scope = globalThis) {
+  const nav = scope?.navigator;
+  const candidate = String(nav?.language ?? nav?.languages?.[0] ?? '').trim();
+  if (candidate && BCP47_LANG_RE.test(candidate)) return candidate;
+  return RECOGNITION_LANG;
+}
 export const CONSENT_VISIBLE_MS = 6000;
 export const CONSENT_FADE_MS = 400;
 export const ERROR_VISIBLE_MS = 1800;
@@ -170,7 +184,14 @@ export function mountMic({ input, button, reducedMotion = false, scope = globalT
   const consent = doc.createElement('p');
   consent.className = 'mic-consent';
   consent.id = 'mic-consent';
-  consent.textContent = CONSENT_TEXT;
+  consent.replaceChildren();
+  consent.append(doc.createTextNode(`${CONSENT_TEXT} `));
+  const consentLink = doc.createElement('a');
+  consentLink.href = CONSENT_PRIVACY_URL;
+  consentLink.target = '_blank';
+  consentLink.rel = 'noopener noreferrer';
+  consentLink.textContent = CONSENT_PRIVACY_LABEL;
+  consent.append(consentLink);
   consent.hidden = true;
   if (reducedMotion) consent.classList.add('is-reduced-motion');
   (form && typeof form.append === 'function' ? form : input.parentNode).append(consent);
@@ -301,7 +322,7 @@ export function mountMic({ input, button, reducedMotion = false, scope = globalT
       return;
     }
 
-    rec.lang = RECOGNITION_LANG;
+    rec.lang = resolveRecognitionLang(scope);
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;

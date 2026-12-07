@@ -51,6 +51,26 @@ test('presence markup exposes both eyes and pupil containers', () => {
   }
 });
 
+test('source chip styles are linked', () => {
+  assert.match(html, /<link[^>]*href="styles\/sources\.css"/);
+});
+
+test('contact card styles are linked', () => {
+  assert.match(html, /<link[^>]*href="styles\/contact-card\.css"/);
+});
+
+test('waypoint card styles are linked', () => {
+  assert.match(html, /<link[^>]*href="styles\/waypoint-card\.css"/);
+});
+
 test('vendored license is MIT', () => {
   assert.match(license, /MIT License/);
+});
+
+test('living surface exposes a German AI transparency notice with privacy anchor', () => {
+  assert.match(html, /Du sprichst mit einer KI/);
+  assert.match(
+    html,
+    /href="https:\/\/www\.human-agent-interface\.com\/datenschutz\/#ki-chat"/,
+  );
 });
