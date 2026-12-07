@@ -199,6 +199,14 @@ export function mountConversation({ root, store, agent, eventBus = null, reduced
     const respondOptions = eventBus
       ? { signal: controller.signal, turnId, onEvent }
       : { signal: controller.signal };
+    let prefix = '';
+    function showPrefix(event) {
+      if (turn !== store.getState().turn || controller.signal.aborted) return;
+      prefix = event.detail;
+      answerEl.textContent = prefix;
+    }
+    const view = answerEl.ownerDocument?.defaultView;
+    view?.addEventListener('agent-speech-prefix', showPrefix);
 
     try {
       const result = await agent.respond(prompt, respondOptions);
@@ -208,13 +216,14 @@ export function mountConversation({ root, store, agent, eventBus = null, reduced
       store.dispatch({ type: 'RESPONSE_START', turn, dev: Boolean(result?.dev) });
 
       const { textEl, caret } = mountTypedAnswer(answerEl);
+      if (prefix && text.startsWith(prefix)) textEl.textContent = prefix;
       typewriter = createTypewriter({
         text,
         unit: 'char',
         charDelayMs: currentBehaviour().charDelayMs,
         reducedMotion,
         onUpdate(visible, meta) {
-          textEl.textContent = visible;
+          textEl.textContent = prefix.startsWith(visible) ? prefix : visible;
           if (caret) {
             const pausing = meta?.state === 'pausing';
             answerEl.classList.toggle('is-pausing', pausing);
@@ -262,6 +271,7 @@ export function mountConversation({ root, store, agent, eventBus = null, reduced
       answerEl.textContent = RESPONSE_ERROR_TEXT;
       if (live) live.textContent = RESPONSE_ERROR_TEXT;
     } finally {
+      view?.removeEventListener('agent-speech-prefix', showPrefix);
       if (aborter === controller) aborter = null;
     }
   }

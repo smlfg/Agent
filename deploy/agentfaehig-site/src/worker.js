@@ -2,6 +2,8 @@
 // (MiniMax → OpenAI-kompatibel → Workers AI als letzte, schlüsselfreie Stufe).
 // Agent endpoint code taken from DeepSeek agent D1 (tested in deploy/site/test/agent-endpoint.test.mjs).
 
+import { upgradeVoice } from './voice-socket.js';
+import { readMiniMaxText } from './minimax-stream.js';
 import { isPhoneHomePhrase, phoneHomeReply } from '../../../src/agent/phone-home.js';
 import { search } from './search.js';
 import siteConfig from './site-config.json' with { type: 'json' };
@@ -158,7 +160,7 @@ function openAiProviderLabel(env) {
   return env.OPENAI_PROVIDER || (base.includes('openrouter.ai') ? 'openrouter' : 'openai');
 }
 
-export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, config = siteConfig, liveBooking = false }) {
+export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, config = siteConfig, liveBooking = false, voice = null }) {
   const emit = (partial) => {
     if (typeof emitEvent === 'function') {
       try {
@@ -201,6 +203,11 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, con
         }
       : null,
   });
+
+  voice?.retrieved();
+  if (voice?.signal.aborted) {
+    return { ok: false, status: 499, errorPayload: { error: 'cancelled' } };
+  }
 
   if (Array.isArray(env?.AGENT_TOOLS) && env.AGENT_TOOLS.length > 0) {
     await runWorkerTools(env.AGENT_TOOLS, { retrieved, params: input.params }, emitEvent);
@@ -276,9 +283,14 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, con
       stageKey: 'minimax',
       eventProvider: 'minimax',
       resolvedModel: model,
-      call: () => callMiniMax(messages, env, stageMs()),
+      call: () => callMiniMax(messages, env, voice ? AGENT_TOTAL_BUDGET_MS - 1000 : stageMs(), voice),
     });
     if (outcome) return outcome;
+  }
+
+  // Voice uses one model attempt (MiniMax streaming); no fallback providers.
+  if (voice) {
+    return { ok: false, status: 503, errorPayload: { error: 'voice_model_unavailable' } };
   }
 
   if (env.OPENAI_API_KEY && env.OPENAI_MODEL && hasTime()) {
@@ -346,6 +358,13 @@ export function createWorkerHandler(config = siteConfig, { bookingAdapter = null
       const liveBooking = effectiveConfig.booking_slots?.enabled === true &&
         effectiveConfig.booking_slots.provider === 'calcom' &&
         Boolean(env.CALCOM_API_KEY && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY);
+      if (url.pathname === '/api/agent/voice') {
+        return upgradeVoice(request, env, {
+          allowed: isAllowedOrigin(request, url),
+          limited: () => isRateLimited(clientIp(request)),
+          answer: (payload, voice) => agentAnswer(payload, env, effectiveConfig, liveBooking, voice),
+        });
+      }
       if (url.pathname === "/api/agent") return handleAgent(request, env, ctx, effectiveConfig, liveBooking);
       if (effectiveConfig.booking_slots?.enabled === true) {
         if (url.pathname === "/api/booking/slots") {
@@ -504,6 +523,20 @@ async function handleBookingReserve(request, env, config, options) {
     bookingId: result.bookingId,
     slot: result.slot,
   }, 201);
+}
+
+async function agentAnswer(payload, env, config, liveBooking, voice) {
+  const input = normalizeAgentInput(payload, config);
+  if (!input.ok) return json({ error: input.error }, 400);
+  if (isPhoneHomePhrase(input.value.prompt) && config.contact?.approved === true) {
+    const phone = phoneHomeReply(env.PUBLIC_CONTACT_PHONE);
+    if (phone) return json(phone);
+  }
+  const outcome = await executeAgentTurn({
+    input: input.value, env, emitEvent: null, turnStartMs: Date.now(), config, liveBooking, voice,
+  });
+  if (outcome.ok) return json(outcome.payload, 200);
+  return json(outcome.errorPayload, outcome.status);
 }
 
 async function handleAgent(request, env, ctx, config = siteConfig, liveBooking = false) {
@@ -734,7 +767,7 @@ function finalizeResponse(result, provider, retrieved, contactConfig = siteConfi
   return json(buildFinalPayload(result, provider, retrieved, contactConfig, liveBooking));
 }
 
-async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS) {
+async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS, voice) {
   // MiniMax keys from Samuel's Token/Coding plan work on the Anthropic-compatible
   // endpoint (same as Hermes: https://api.minimax.io/anthropic, model MiniMax-M3.1-Flash).
   const model = env.MINIMAX_MODEL || DEFAULT_MINIMAX_MODEL;
@@ -757,10 +790,11 @@ async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS) {
         model,
         system,
         messages: turns,
+        ...(voice?.onText ? { stream: true } : {}),
         max_tokens: AGENT_MAX_TOKENS,
         temperature: AGENT_TEMPERATURE,
       }),
-      signal: controller.signal,
+      signal: voice ? AbortSignal.any([controller.signal, voice.signal]) : controller.signal,
     });
 
     if (!response.ok) {
@@ -785,6 +819,10 @@ async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS) {
       };
     }
 
+    if (voice?.onText) {
+      const streamed = stripThinking(await readMiniMaxText(response.body, voice.onText));
+      return { ok: Boolean(streamed), text: streamed, model };
+    }
     const data = await response.json();
     const text = stripThinking((data?.content || [])
       .filter((block) => block?.type === "text" && typeof block.text === "string")

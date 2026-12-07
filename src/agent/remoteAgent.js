@@ -253,30 +253,32 @@ export function createRemoteAgent(options = {}) {
       if (lastSourceIds.length) body.last_source_ids = [...lastSourceIds];
       if (turnId !== undefined) body.turn_id = turnIdFor(turnId);
 
-      const response = await fetchImpl(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'text/event-stream, application/json',
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
+      let data = options.voice ? await options.voice.ask(body, controller.signal) : null;
+      if (!data) {
+        const response = await fetchImpl(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream, application/json',
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
 
-      if (response?.ok === false || Number(response?.status) >= 400) {
-        throw statusError(Number(response?.status) || 0);
-      }
+        if (response?.ok === false || Number(response?.status) >= 400) {
+          throw statusError(Number(response?.status) || 0);
+        }
 
-      const contentType = String(response?.headers?.get?.('content-type') ?? '').toLowerCase();
-      if (contentType.includes('text/event-stream') && typeof response?.body?.getReader === 'function') {
-        return consumeSseStream(response, { signal, turnId, callOnEvent });
-      }
+        const contentType = String(response?.headers?.get?.('content-type') ?? '').toLowerCase();
+        if (contentType.includes('text/event-stream') && typeof response?.body?.getReader === 'function') {
+          return consumeSseStream(response, { signal, turnId, callOnEvent });
+        }
 
-      let data = null;
-      try {
-        data = await response.json();
-      } catch {
-        data = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
       }
       if (!data || typeof data !== 'object') {
         throw remoteError('server', 'remote agent returned an invalid payload');

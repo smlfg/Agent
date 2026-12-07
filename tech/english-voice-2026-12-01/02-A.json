@@ -1,0 +1,12 @@
+{
+  "pair": 2,
+  "variant": "A",
+  "question": "What can I do here?",
+  "physical_first_word_ms": null,
+  "source": "none",
+  "submitted_at": 1796158790483,
+  "retrieval_received_ms": 791,
+  "retrieval_worker_ms": 782,
+  "outcome": "disconnected",
+  "text": "I can't answer right now. Try again in a bit."
+}

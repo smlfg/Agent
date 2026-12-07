@@ -16,6 +16,7 @@ import { createStyledDevAgent } from './dev/styledDevAgent.js';
 import { createLocalRecorder } from './dev/localRecorder.js';
 import { buildSystemPrompt } from './agent/prompt.js';
 import { deriveStyle } from './agent/style.js';
+import { mountEnglishOutput } from './voice/english-output.js';
 import { mountMic } from './voice/mic.js';
 import { mountMetrics } from './metrics/surface.js';
 import { mountIdle } from './presence/idle.js';
@@ -48,6 +49,10 @@ devBadge.title = devAgent.DEV_LABEL;
 // Every agent goes through the fallback chain. Dev: ?fail=quota,timeout,network
 // puts simulated failing providers in front of the dev agent.
 const search = new URLSearchParams(location.search);
+const voicePreview = !isProductionHost(location.hostname) && search.has('voice-compare');
+const voice = mountEnglishOutput(document, window, {
+  variant: voicePreview && ['B','C'].includes(search.get('voice-compare')) ? search.get('voice-compare') : 'A',
+});
 function currentParams() {
   return surfaceStore.toLegacyParams();
 }
@@ -76,15 +81,15 @@ const styledDev = { id: 'dev-styled', ...createStyledDevAgent({ getParams: curre
 const CONTACT_PREVIEW_RE = /\b(termin|buchen|buchung|slot|kontakt|zusammenarbeit|book|booking|appointment|schedule|contact|call)\b/i;
 const adapters = [...parseFailureKinds(search).map((kind) => createFailingAgent(kind))];
 let localRecorder = null;
-if (isProductionHost(location.hostname)) {
+if (isProductionHost(location.hostname) || voicePreview) {
   // Production speaks only to the real endpoint. If every provider fails, the
   // surface shows an honest error instead of a canned answer that looks live.
-  adapters.push(createRemoteAgent({ getParams: currentParams }));
+  adapters.push(createRemoteAgent({ getParams: currentParams, voice }));
 } else {
   localRecorder = createLocalRecorder();
   const local = parseModelParam(search);
   if (local.enabled) {
-    const remote = createRemoteAgent({ getParams: currentParams });
+    const remote = createRemoteAgent({ getParams: currentParams, voice });
     const ollama = createOllamaAgent({ ...(local.model ? { model: local.model } : {}), getSystem });
     if (local.model) {
       ollama.warmUp?.();
@@ -136,7 +141,9 @@ const dispatchRespond = async (prompt, opts) => {
     const reply = phoneHomeReply('+12025550142');
     return { ...reply, dev: true, contact: { ...reply.contact, preview: true } };
   }
-  const result = await currentAgent.respond(prompt, opts);
+  const voiceTurn = voice.turnId;
+  const result = await currentAgent.respond(prompt, { ...opts, captureSpeechLength: voice.captureLength });
+  voice.visible(result.text, voiceTurn);
   devBadge.hidden = !result?.dev;
   if (
     !isProductionHost(location.hostname)
@@ -242,6 +249,7 @@ window.__agentfaehig = {
   embodiment,
   presence,
   observability,
+  voiceTimings: voice.timings,
   surface: surfaceStore,
   surfaceProjector,
   surfaceControls,

@@ -1,0 +1,17 @@
+{
+  "pair": 2,
+  "variant": "C",
+  "question": "What can I do here?",
+  "physical_first_word_ms": null,
+  "source": "andromeda",
+  "submitted_at": 1796158743566,
+  "retrieval_received_ms": 619,
+  "retrieval_worker_ms": 606,
+  "sentence_ms": 5132,
+  "packet_ms": 5406,
+  "scheduled_ms": 5414,
+  "answer_ms": 5744,
+  "provider": "minimax",
+  "outcome": "answered",
+  "text": "I'm a Human Agent Interface, built by Samuel Fleig: ask about HAI, his work, or the projects behind this page, and watch the surface react while we talk. One thing first: should I come across warmer or cooler, softer eyes or sharper eyes, shorter or longer answers?"
+}

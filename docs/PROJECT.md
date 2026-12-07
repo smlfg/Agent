@@ -11,6 +11,17 @@ Stand: 01.12.2026 (Nachtrag UX/Legal-Footer + Classic-CTA; zuvor Live-Deploy `fe
 
 - **Living Surface · KI-Transparenzhinweis (DSGVO / EU AI Act Art. 50):** In [`src/living-surface.html`](../src/living-surface.html) steht im `.site-footer` ein deutscher Hinweis „Du sprichst mit einer KI …“ inkl. absolutem Link `https://www.human-agent-interface.com/datenschutz/#ki-chat`; Styling in [`src/styles/footer.css`](../src/styles/footer.css) (`.site-ai-notice`). Kein Deploy in diesem Nachtrag.
 
+## English voice — local implementation · 01.12.2026
+
+A full-response path, B sentence streaming and C ten-word chunking are present
+in the isolated worktree on branch `codex/english-voice-latency`.
+The real MiniMax and Andromeda paths produced audio packets. A valid acoustic
+measurement is blocked because the app-scoped recording was silent even for
+a test tone. Two-person listening, the 20-pair comparison, reconciliation
+with the other spatial worktree and release approval remain open. The
+Workers-Free receipt expires after 24 hours. Measurements and browser checks
+are recorded in [the voice report](../tech/ENGLISH-VOICE-2026-12-01.md).
+
 ## Telefon-Easter-Egg · lokale Umsetzung
 
 „Nach Hause telefonieren“ oder „E.T. telefonieren nach Hause“ öffnet eine animierte

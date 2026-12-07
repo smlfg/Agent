@@ -611,6 +611,9 @@ export function createAdaptiveAgent({
         try { onAdapted(adaptation, surfaceStore.getState()); } catch { /* non-fatal */ }
       }
 
+      // A spoken turn commits to its visible length before the first sentence.
+      // Later surface changes still apply to the surface and subsequent turns.
+      const spokenLength = opts.captureSpeechLength?.(surfaceStore.getState().communication.responseLength);
       const result = await innerAgent.respond(prompt, opts);
       const { text: stripped, modelPatch } = extractModelSurfacePatch(result?.text ?? '');
 
@@ -632,7 +635,7 @@ export function createAdaptiveAgent({
         }
       }
 
-      const activeLength = surfaceStore.getState().communication.responseLength;
+      const activeLength = spokenLength ?? surfaceStore.getState().communication.responseLength;
       const safeVisible = stripped || (result?.text && /<\/?surface\b/i.test(result.text) ? emptyReplyFallback(prompt) : (result?.text || ''));
       const finalText = enforceResponseLength(safeVisible, activeLength);
 
