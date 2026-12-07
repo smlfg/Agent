@@ -106,7 +106,7 @@ html[data-surface-alive="true"] body::before {
 }
 
 /* Subtle background retreat while the agent is speaking. */
-.stage[data-phase="speaking"] :is(.site-footer, .motion-toggle, .surface-controls) {
+.stage[data-phase="speaking"] :is(.site-footer-line, .motion-toggle, .surface-controls) {
   opacity: 0.24;
   transition: opacity 550ms var(--ease);
 }
