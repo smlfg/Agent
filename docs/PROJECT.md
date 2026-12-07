@@ -88,7 +88,16 @@ Stand (vorheriger Konsolidierungs-Basisstand 26.11.2026): Konsolidierung von `sp
 - **Vorheriger Spatial-Depth-Stand (25.11.2026):** 5-Ebenen-Raumtiefe (`Z = -3` bis `+2`), 3D-Blickorientierung (`eye-motion-engine.js`), `data-spatial-mood` (`neutral`, `quiet`, `alive`, `focused`) über `surface-adapter.js` und `surface-projector.js`.
 - **Vorheriger Integrationsstand (25.11.2026):** Reality Sync auf dem integrierten Spatial-/Error-State-Stand. Die Produktvision bleibt gültig; diese Datei unterscheidet ab hier nachweisbaren Ist-Stand, Dokumentationswissen und offene Nachweise.
 
-## Nachtrag 26.11.2026 (aktuellster Stand)
+## Nachtrag 29.11.2026 — Link-Reparatur (deployed)
+
+Der Quellen-Chip **„Über Samuel“** verweist im Branch
+`integration/spatial-depth-error-state` seit Commit `1ea92e5` auf
+`https://www.samuelfleig.com/`. Version
+`f0e6d9f4-d91d-4750-9096-d30bc4893a4f` ist produktiv. `verify-live.sh` und
+der Abruf von `/knowledge/chunks.json` waren grün; der ausgelieferte Link ist
+`https://www.samuelfleig.com/`. Die Tests liefen mit 318/318 grün.
+
+## Nachtrag 26.11.2026 (bisheriger Stand)
 
 Die Abschnitte darunter bleiben der Stand vom 25.11.; wo sie abweichen, gilt
 dieser Nachtrag.

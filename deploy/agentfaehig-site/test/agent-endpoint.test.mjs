@@ -209,7 +209,7 @@ test('worker validates citations, drops forged markers, and forwards retrieval f
   const body = await res.json();
   assert.equal(body.coverage, 'GIVEN');
   assert.equal(body.text, 'Samuel');
-  assert.deepEqual(body.sources, [{ id: 'about-samuel', title: 'Über Samuel', link: null }]);
+  assert.deepEqual(body.sources, [{ id: 'about-samuel', title: 'Über Samuel', link: 'https://www.samuelfleig.com/' }]);
 });
 
 test('worker clamps whitelisted params and ignores unknown params', async () => {
