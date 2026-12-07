@@ -1,6 +1,11 @@
 # Projektstand — Agentfähig
 
-Stand: 30.11.2026 (Live-Deploy `fecec98c` — 140 Vektor-Embeddings, `R2b` `Reinlesen` & `Kontakt`, `ADR-0007`-Prüfbericht, Basis `1d084af`).
+Stand: 01.12.2026 (Nachtrag UX/Legal-Footer + Classic-CTA; zuvor Live-Deploy `fecec98c` — 140 Vektor-Embeddings, `R2b` `Reinlesen` & `Kontakt`, `ADR-0007`-Prüfbericht, Basis `1d084af`).
+
+## Nachtrag 01.12.2026
+
+- **Living Surface · Fußzeile:** Rechtliche Labels auf Deutsch (`Impressum · Datenschutz · Gebaut von Samuel` in [`src/living-surface.html`](../src/living-surface.html)); hrefs unverändert (`/impressum/`, `/datenschutz/`).
+- **Classic `/classic/`:** Defekten `/api/explain/`-Erklär-Agent in [`deploy/agentfaehig-site/classic-source/agentfaehig-classic-2026-10-08.html`](../deploy/agentfaehig-site/classic-source/agentfaehig-classic-2026-10-08.html) entfernt; stattdessen fester Link „Zum Live-Agenten“ nach `/`. Kein Deploy in diesem Änderungsblock.
 
 ## Nachtrag 01.12.2026
 
