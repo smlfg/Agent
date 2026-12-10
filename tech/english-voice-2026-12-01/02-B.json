@@ -1,0 +1,17 @@
+{
+  "pair": 2,
+  "variant": "B",
+  "question": "What can I do here?",
+  "physical_first_word_ms": null,
+  "source": "andromeda",
+  "submitted_at": 1796158772063,
+  "retrieval_received_ms": 586,
+  "retrieval_worker_ms": 576,
+  "sentence_ms": 4129,
+  "answer_ms": 4252,
+  "provider": "minimax",
+  "outcome": "answered",
+  "packet_ms": 4493,
+  "scheduled_ms": 4501,
+  "text": "Explore an example of agentic work with visible intent, verification, and human control. Should I look warmer or cooler, softer eyes or sharper eyes, shorter or longer answers?"
+}

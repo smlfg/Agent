@@ -38,12 +38,16 @@ Die Fragestellungen stammen aus der
 | Slider (19.11.) | Erste Version mit genau einem Regler. Die Belegung entsteht im Gespräch: der Agent erfragt sein Aussehen. Ausbaupfad wie in der Skizze: 1 → 2/3 → max 3. |
 | Backend-Aufrufe (19.11.) | Der Front-Agent ist ein schneller echter Duplex-Sprachagent; dahinter laufen echte schlaue Agenten (Analysing, Looking-up) statt Simulationen. Ergebnisse erscheinen still über State-Sync. |
 | Prüfung (19.11.) | Messlauf als Gate vor dem Erstbau: `examples/voice-agent` lokal, Auswertung von `first_audio_ms` und Stage-Timings. Benötigt Plan-Modus und Owner-Freigabe. Laufsprache: 20 englische Wechsel (2. Runde, 19.11.; ursprünglich deutsch geplant). Freigabe erteilt — Lauf vorbehaltlich des Plan-Validators. |
-| Voice-Sprache (19.11., 2. Runde) | Die Voice-Pipeline (STT/TTS) läuft auf Englisch; die englischsprachigen Default-Bausteine (`flux`, `aura-1`) sind damit bewusst gewählt. Deutsch bleibt **wünschbares Feature** (Samuel: „schönes Feature, aber wenn es nicht geht, dann halt Englisch") — geparkt, erreichbar über externen TTS (Samuel nennt ElevenLabs, weitere Anbieter; Kostenrecherche läuft). Messlauf dadurch entzerrt: 20 englische Wechsel statt deutsche Pipeline. |
+| Voice-Sprache (19.11., 2. Runde) | Die Voice-Pipeline (STT/TTS) läuft auf Englisch; die englischsprachigen Default-Bausteine (`flux`, `aura-1`) sind damit bewusst gewählt. Deutsch bleibt **wünschbares Feature** (Samuel: „schönes Feature, aber wenn es nicht geht, dann halt Englisch") — geparkt, erreichbar über externen TTS (Samuel nennt ElevenLabs, weitere Anbieter; Kostenrecherche läuft). Messlauf dadurch entzerrt: 20 englische Wechsel statt deutsche Pipeline. *(Hinweis 26./29.11.: für Audio-Ausgabe und Text-Kanal durch DE/EN-Antwortsprache abgelöst.)* |
 | Regler-Belegung (19.11., Abend) | Der Mensch stellt den Agenten ein: der Bediener zieht den Regler. Zusätzlich wirkt die H2A-Interaktion selbst auf Werdegang und Gestalt. Beides schreibt in denselben Zustand; die Oberfläche ist dessen Projektion. |
 | Erster Regler (19.11., Abend) | **warm ↔ cold** — beantwortet die bisher offene Default-Belegung. Einziger Regler, der in der Skizze zweimal vorkommt und direkt auf einen Token-Vertrag abbildbar ist (Farbtemperatur, Radius, Textur) mit messbarer Kontrastprüfung. |
 | Ausbaupfad der Regler (19.11., Abend) | Fünf geplant, max. drei gleichzeitig sichtbar (Skizze „2 more when this / maybe 5 options but only show 3"). Sichtbar: 1 warm↔cold, 2 Präsenz (ruhig ↔ ausdrucksstark), 3 Tiefe (knapp ↔ forschend). Tempo ist **kein** Regler — bereits durch den Segmentvertrag bestimmt. |
 | Tiefe wirkt doppelt (19.11., Abend) | Tiefe ist **Gestalt und Werdegang**: Anzeige springt sofort um, der Agenten-Aufwand folgt nachgelagert. Im ersten Ablauf ist nur die Gestalt-Hälfte sichtbar. |
+| Audio-Ausgabe (Stimme) (26.11.) | Opt-in (Default stumm nach DD:14); **Sprache der Stimme folgt der Sprache der Antwort** (Deutsch oder Englisch je nach Besucher). Einstieg als Konzept/Wireframe (S1/S2), noch kein Produktivcode. |
 | Projektion der Gestalt (19.11., Abend) | Feste, deterministische Regel zuerst (Ereignis → Gestalt). Eine Modell-Abbildung folgt später und nur als Vorschlag. |
+| Text-Sprache (29.11.) | Der Text-Agent folgt der Sprache des Besuchers (Deutsch oder Englisch, konsistent mit der Audio-Ausgabe). |
+| Persona & Identitätskern (29.11.) | `src/agent/persona.json` wird um den festen Identitätskern geschärft und von `DRAFT` freigegeben (Umsetzung in `R2a`). |
+| Gesamtplan, R2-Sequenz & Gates (29.11.) | Rebaseline-Plan (`EXECUTION_PLAN-M0-M5.md`) als einziger Gesamtplan ratifiziert (`PROJECT_CONTRACT.md` & `M1-MESSLAUF` historisch); Sequenz **`R2a`** (K1-Stabilität + Identität/Sprache) → **`R2b`** (Geführte Pfade V1: `Reinlesen` + `Kontakt`); Fremdtest-Gate verbindlich vor Stable (`R3`); Voice S3–S5 & DPPM geparkt in `R4`. |
 
 ## Hypothese und technische Abhängigkeiten
 
@@ -103,8 +107,10 @@ Punkte bleiben offen:
   erfinden.
 - Unklare Skizzenbegriffe `⟨Backup⟩`, `⟨Pay⟩`, `⟨Opp M⟩`, `⟨Moltdegect⟩` und das
   Stichwort „clear word“ bleiben unsichere Lesarten.
-- Sprache des Text-Kanals: Voice läuft auf Englisch; ob Typewriter-Antworten
-  (Text) Deutsch bleiben oder ebenfalls Englisch werden, ist nicht entschieden.
+- ~~Sprache des Text-Kanals: Voice lief nach Stand 19.11. auf Englisch; für die
+  **Audio-Ausgabe** am 26.11.2026 aktualisiert (folgt der Sprache der Antwort, DE/EN).
+  Die Text-Sprache für `agentfähig.de` (Default Deutsch vs. Englisch) bleibt offen.~~
+  **Entschieden 29.11.2026:** Auch der Text-Kanal folgt der Sprache des Besuchers (Deutsch oder Englisch).
 
 ## Ergänzung aus dem übertragenen Gespräch
 

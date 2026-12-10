@@ -47,11 +47,11 @@
   --eye-catchlight-opacity: 0.9;
 
   /* Warm skin, sampled from base.css and nudged a little redder so the lids
-     read as flesh without introducing a face. */
-  --skin-hi: #F1E5D4;
-  --skin: #E6D4BB;
-  --skin-shade: #D6BE9F;
-  --skin-deep: #C6AC8B;
+     read as flesh without introducing a face; overridable by adaptive surfaces. */
+  --skin-hi: var(--surface-skin-hi, #F1E5D4);
+  --skin: var(--surface-skin, #E6D4BB);
+  --skin-shade: var(--surface-skin-shade, #D6BE9F);
+  --skin-deep: var(--surface-skin-deep, #C6AC8B);
   --lash: rgba(58, 39, 27, 0.4);
 }
 
@@ -141,7 +141,7 @@
 
 .presence .eye .eyelid-bottom {
   bottom: -31%;
-  background: linear-gradient(0deg, #EADAC3 0%, var(--skin) 52%, var(--skin-shade) 100%);
+  background: linear-gradient(0deg, var(--skin-hi) 0%, var(--skin) 52%, var(--skin-shade) 100%);
   border-radius: 50% 50% 0 0 / 9% 9% 0 0;
   box-shadow:
     0 -9px 15px -10px rgba(63, 43, 29, 0.42),

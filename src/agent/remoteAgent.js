@@ -7,6 +7,8 @@ import { createSseParser, sanitizeAgentEvent, turnIdFor } from '../state/agent-e
 // Endpoint URLs are resolved against the page origin so a <base href="/surface/">
 // on the deployed page cannot redirect the API call.
 
+import { stripSurfaceTags } from '../surface/surface-adapter.js';
+
 const ADAPTER_ID = 'remote';
 const DEFAULT_TIMEOUT_MS = 10000;
 const DEFAULT_HISTORY_TURNS = 3;
@@ -105,7 +107,7 @@ export function createRemoteAgent(options = {}) {
   function remember(prompt, answer) {
     if (historyTurns === 0) return;
     history.push({ role: 'user', content: prompt });
-    history.push({ role: 'assistant', content: answer });
+    history.push({ role: 'assistant', content: stripSurfaceTags(answer) });
     const limit = historyTurns * 2;
     while (history.length > limit) history.shift();
   }
@@ -127,6 +129,9 @@ export function createRemoteAgent(options = {}) {
       model: data.model ?? null,
       sources: Array.isArray(data.sources) ? data.sources : [],
       contact_card: Boolean(data.contact_card),
+      ...(data.contact && typeof data.contact === 'object' ? { contact: data.contact } : {}),
+      waypoint_card: Boolean(data.waypoint_card),
+      ...(data.waypoint && typeof data.waypoint === 'object' ? { waypoint: data.waypoint } : {}),
       coverage: data.coverage ?? null,
     };
   }
@@ -248,30 +253,32 @@ export function createRemoteAgent(options = {}) {
       if (lastSourceIds.length) body.last_source_ids = [...lastSourceIds];
       if (turnId !== undefined) body.turn_id = turnIdFor(turnId);
 
-      const response = await fetchImpl(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'text/event-stream, application/json',
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
+      let data = options.voice ? await options.voice.ask(body, controller.signal) : null;
+      if (!data) {
+        const response = await fetchImpl(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream, application/json',
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
 
-      if (response?.ok === false || Number(response?.status) >= 400) {
-        throw statusError(Number(response?.status) || 0);
-      }
+        if (response?.ok === false || Number(response?.status) >= 400) {
+          throw statusError(Number(response?.status) || 0);
+        }
 
-      const contentType = String(response?.headers?.get?.('content-type') ?? '').toLowerCase();
-      if (contentType.includes('text/event-stream') && typeof response?.body?.getReader === 'function') {
-        return consumeSseStream(response, { signal, turnId, callOnEvent });
-      }
+        const contentType = String(response?.headers?.get?.('content-type') ?? '').toLowerCase();
+        if (contentType.includes('text/event-stream') && typeof response?.body?.getReader === 'function') {
+          return consumeSseStream(response, { signal, turnId, callOnEvent });
+        }
 
-      let data = null;
-      try {
-        data = await response.json();
-      } catch {
-        data = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
       }
       if (!data || typeof data !== 'object') {
         throw remoteError('server', 'remote agent returned an invalid payload');

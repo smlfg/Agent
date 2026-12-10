@@ -1,4 +1,5 @@
 // Integration point (owned by Claude Code). Wires store, presence and conversation.
+import { isPhoneHomePhrase, phoneHomeReply } from './agent/phone-home.js';
 import { createStore } from './state/store.js';
 import { createAgentEventBus } from './state/agent-events.js';
 import { mountEmbodiment } from './presence/embodiment.js';
@@ -12,8 +13,10 @@ import { createAgentChain } from './agent/chain.js';
 import { createRemoteAgent, isProductionHost } from './agent/remoteAgent.js';
 import { createOllamaAgent, parseModelParam } from './agent/ollamaAgent.js';
 import { createStyledDevAgent } from './dev/styledDevAgent.js';
+import { createLocalRecorder } from './dev/localRecorder.js';
 import { buildSystemPrompt } from './agent/prompt.js';
 import { deriveStyle } from './agent/style.js';
+import { mountEnglishOutput } from './voice/english-output.js';
 import { mountMic } from './voice/mic.js';
 import { mountMetrics } from './metrics/surface.js';
 import { mountIdle } from './presence/idle.js';
@@ -46,6 +49,10 @@ devBadge.title = devAgent.DEV_LABEL;
 // Every agent goes through the fallback chain. Dev: ?fail=quota,timeout,network
 // puts simulated failing providers in front of the dev agent.
 const search = new URLSearchParams(location.search);
+const voicePreview = !isProductionHost(location.hostname) && search.has('voice-compare');
+const voice = mountEnglishOutput(document, window, {
+  variant: voicePreview && ['B','C'].includes(search.get('voice-compare')) ? search.get('voice-compare') : 'A',
+});
 function currentParams() {
   return surfaceStore.toLegacyParams();
 }
@@ -71,17 +78,25 @@ const getSystem = () => {
 
 // Last resort everywhere: styled development answers (marked dev:true).
 const styledDev = { id: 'dev-styled', ...createStyledDevAgent({ getParams: currentParams }) };
+const CONTACT_PREVIEW_RE = /\b(termin|buchen|buchung|slot|kontakt|zusammenarbeit|book|booking|appointment|schedule|contact|call)\b/i;
 const adapters = [...parseFailureKinds(search).map((kind) => createFailingAgent(kind))];
-if (isProductionHost(location.hostname)) {
+let localRecorder = null;
+if (isProductionHost(location.hostname) || voicePreview) {
   // Production speaks only to the real endpoint. If every provider fails, the
   // surface shows an honest error instead of a canned answer that looks live.
-  adapters.push(createRemoteAgent({ getParams: currentParams }));
+  adapters.push(createRemoteAgent({ getParams: currentParams, voice }));
 } else {
+  localRecorder = createLocalRecorder();
   const local = parseModelParam(search);
   if (local.enabled) {
+    const remote = createRemoteAgent({ getParams: currentParams, voice });
     const ollama = createOllamaAgent({ ...(local.model ? { model: local.model } : {}), getSystem });
-    ollama.warmUp?.();
-    adapters.push(ollama);
+    if (local.model) {
+      ollama.warmUp?.();
+      adapters.push(ollama, remote);
+    } else {
+      adapters.push(remote, ollama);
+    }
   }
   adapters.push(styledDev);
 }
@@ -120,12 +135,54 @@ const baseAgent = createAdaptiveAgent({
 });
 let currentAgent = baseAgent;
 // The DEV DATA badge shows only while answers actually come from dev data.
+const dispatchRespond = async (prompt, opts) => {
+  if (!isProductionHost(location.hostname) && search.has('preview-phone') && isPhoneHomePhrase(prompt)) {
+    devBadge.hidden = false;
+    const reply = phoneHomeReply('+12025550142');
+    return { ...reply, dev: true, contact: { ...reply.contact, preview: true } };
+  }
+  const voiceTurn = voice.turnId;
+  const result = await currentAgent.respond(prompt, { ...opts, captureSpeechLength: voice.captureLength });
+  voice.visible(result.text, voiceTurn);
+  devBadge.hidden = !result?.dev;
+  if (
+    !isProductionHost(location.hostname)
+    && search.has('preview-contact')
+    && !result?.contact_card
+    && CONTACT_PREVIEW_RE.test(String(prompt ?? ''))
+  ) {
+    return {
+      ...result,
+      contact_card: true,
+      contact: {
+        booking_url: 'https://example.invalid/samuel-termin-vorschau',
+        email: 'preview@example.invalid',
+        preview: true,
+      },
+    };
+  }
+  if (
+    !isProductionHost(location.hostname)
+    && search.has('preview-waypoint')
+    && !result?.contact_card
+    && !result?.waypoint_card
+  ) {
+    return {
+      ...result,
+      waypoint_card: true,
+      waypoint: {
+        kind: 'read_more',
+        id: 'gh-agent',
+        waypoint: 'what-this-is',
+        title: 'Agentfähig — Living Surface & HAI',
+        url: 'https://github.com/smlfg/Agent',
+      },
+    };
+  }
+  return result;
+};
 const agent = {
-  respond: async (prompt, opts) => {
-    const result = await currentAgent.respond(prompt, opts);
-    devBadge.hidden = !result?.dev;
-    return result;
-  },
+  respond: localRecorder ? localRecorder.wrapRespond(dispatchRespond) : dispatchRespond,
 };
 function setAgent(next) {
   currentAgent = next ?? baseAgent;
@@ -192,6 +249,7 @@ window.__agentfaehig = {
   embodiment,
   presence,
   observability,
+  voiceTimings: voice.timings,
   surface: surfaceStore,
   surfaceProjector,
   surfaceControls,
@@ -207,6 +265,7 @@ window.__agentfaehig = {
   },
   setAgent,
   devAgent,
+  transcript: localRecorder,
   reducedMotion,
 };
 

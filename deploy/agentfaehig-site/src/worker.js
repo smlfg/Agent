@@ -2,11 +2,26 @@
 // (MiniMax → OpenAI-kompatibel → Workers AI als letzte, schlüsselfreie Stufe).
 // Agent endpoint code taken from DeepSeek agent D1 (tested in deploy/site/test/agent-endpoint.test.mjs).
 
+import { upgradeVoice } from './voice-socket.js';
+import { readMiniMaxText } from './minimax-stream.js';
+import { isPhoneHomePhrase, phoneHomeReply } from '../../../src/agent/phone-home.js';
 import { search } from './search.js';
 import siteConfig from './site-config.json' with { type: 'json' };
 import persona from '../../../src/agent/persona.json' with { type: 'json' };
 import { buildServerPrompt } from '../../../src/agent/prompt.js';
 import { createAgentEvent, formatSseFrame, turnIdFor } from '../../../src/state/agent-events.js';
+import {
+  assertBookingAdapter,
+  isValidEmail,
+  safeHttpUrl,
+  validateBookingRequest,
+  validateListSlotsInput,
+} from './booking/booking-contract.js';
+import {
+  BookingProviderNotConfiguredError,
+  createBookingAdapter,
+} from './booking/booking-registry.js';
+import { hasColorIntent } from '../../../src/surface/color-lexicon.js';
 
 const MINIMAX_BASE_URL = "https://api.minimax.io/v1";
 const MINIMAX_ANTHROPIC_BASE_URL = "https://api.minimax.io/anthropic";
@@ -21,12 +36,11 @@ const AGENT_SYSTEM_DEFAULT = "You are the presence on agentfähig.de, the public
 const AGENT_TIMEOUT_MS = 4000; // pro Anbieter; Responsiveness-Vorgabe: Gesamtzeit klein halten
 const AGENT_TOTAL_BUDGET_MS = 9000; // Gesamtbudget aller Stufen; Client bricht bei 10 s ab
 const AGENT_MIN_STAGE_MS = 1500;
-const AGENT_MAX_TOKENS = 900; // M3.1-Flash always reasons; reasoning tokens count against this budget
+const AGENT_MAX_TOKENS = 2048; // M3.1-Flash always reasons; 2048 prevents max_tokens truncation before final text
 const AGENT_TEMPERATURE = 0.8;
 const AGENT_PROMPT_MAX = 600;
 const AGENT_HISTORY_MAX = 6;
 const AGENT_HISTORY_ITEM_MAX = 600;
-const AGENT_SYSTEM_MAX = 4000;
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -36,15 +50,6 @@ const ALLOWED_ORIGIN_HOSTS = new Set([
 ]);
 
 const agentRateBuckets = new Map();
-
-export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (url.pathname === "/api/agent") return handleAgent(request, env, ctx);
-    if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
-    return env.ASSETS.fetch(request);
-  },
-};
 
 export function wantsEventStream(request, payload) {
   if (Boolean(payload?.stream)) return true;
@@ -117,7 +122,7 @@ export async function runWorkerTools(tools, context, emitEvent) {
   await Promise.all(tools.map((tool, idx) => runOne(tool, idx)));
 }
 
-function buildFinalPayload(result, provider, retrieved) {
+function buildFinalPayload(result, provider, retrieved, contactConfig = siteConfig.contact, liveBooking = false) {
   const raw = String(result.text || '');
   const markers = [...raw.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => match[1]);
   const allowed = new Map(retrieved.hits.map((hit) => [hit.id, hit]));
@@ -128,10 +133,15 @@ function buildFinalPayload(result, provider, retrieved) {
   if (coverage === 'GIVEN' && !validIds.length) {
     console.warn('agent_uncited', JSON.stringify({ coverage, hit_count: retrieved.hits.length }));
   }
+  const contact = retrieved.business ? buildContactPayload(contactConfig) : null;
+  const waypoint = !contact ? buildWaypointPayload(retrieved, validIds) : null;
   return {
     text,
     sources,
-    contact_card: Boolean(retrieved.business && siteConfig.contact?.approved),
+    contact_card: Boolean(contact),
+    ...(contact ? { contact: liveBooking ? { ...contact, live_slots: true } : contact } : {}),
+    waypoint_card: Boolean(waypoint),
+    ...(waypoint ? { waypoint } : {}),
     coverage,
     ...(coverage === 'GIVEN' && !validIds.length ? { uncited: true } : {}),
     provider,
@@ -150,7 +160,7 @@ function openAiProviderLabel(env) {
   return env.OPENAI_PROVIDER || (base.includes('openrouter.ai') ? 'openrouter' : 'openai');
 }
 
-export async function executeAgentTurn({ input, env, emitEvent, turnStartMs }) {
+export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, config = siteConfig, liveBooking = false, voice = null }) {
   const emit = (partial) => {
     if (typeof emitEvent === 'function') {
       try {
@@ -194,6 +204,11 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs }) {
       : null,
   });
 
+  voice?.retrieved();
+  if (voice?.signal.aborted) {
+    return { ok: false, status: 499, errorPayload: { error: 'cancelled' } };
+  }
+
   if (Array.isArray(env?.AGENT_TOOLS) && env.AGENT_TOOLS.length > 0) {
     await runWorkerTools(env.AGENT_TOOLS, { retrieved, params: input.params }, emitEvent);
   }
@@ -234,7 +249,7 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs }) {
 
     if (result.ok) {
       const finalProviderName = result.provider || eventProvider;
-      const payload = buildFinalPayload(result, finalProviderName, retrieved);
+      const payload = buildFinalPayload(result, finalProviderName, retrieved, config.contact, liveBooking);
       emit({
         type: 'generation.completed',
         action_id: `gen-${attempted.length}`,
@@ -268,9 +283,14 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs }) {
       stageKey: 'minimax',
       eventProvider: 'minimax',
       resolvedModel: model,
-      call: () => callMiniMax(messages, env, stageMs()),
+      call: () => callMiniMax(messages, env, voice ? AGENT_TOTAL_BUDGET_MS - 1000 : stageMs(), voice),
     });
     if (outcome) return outcome;
+  }
+
+  // Voice uses one model attempt (MiniMax streaming); no fallback providers.
+  if (voice) {
+    return { ok: false, status: 503, errorPayload: { error: 'voice_model_unavailable' } };
   }
 
   if (env.OPENAI_API_KEY && env.OPENAI_MODEL && hasTime()) {
@@ -312,7 +332,214 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs }) {
   };
 }
 
-async function handleAgent(request, env, ctx) {
+export function buildContactPayload(contactConfig) {
+  if (!contactConfig || contactConfig.approved !== true) return null;
+  const bookingUrl = safeHttpUrl(contactConfig.booking_url);
+  const email = isValidEmail(contactConfig.email) ? contactConfig.email.trim() : null;
+  if (!bookingUrl && !email) return null;
+  return {
+    ...(bookingUrl ? { booking_url: bookingUrl } : {}),
+    ...(email ? { email } : {}),
+  };
+}
+
+export function createWorkerHandler(config = siteConfig, { bookingAdapter = null, now = null } = {}) {
+  const effectiveConfig = config && typeof config === "object" ? config : siteConfig;
+  let cachedBookingAdapter = bookingAdapter ? assertBookingAdapter(bookingAdapter) : null;
+  const adapterResolver = (env) => {
+    if (!cachedBookingAdapter) {
+      cachedBookingAdapter = createBookingAdapter(effectiveConfig.booking_slots, env, { now });
+    }
+    return cachedBookingAdapter;
+  };
+  return {
+    async fetch(request, env, ctx) {
+      const url = new URL(request.url);
+      const liveBooking = effectiveConfig.booking_slots?.enabled === true &&
+        effectiveConfig.booking_slots.provider === 'calcom' &&
+        Boolean(env.CALCOM_API_KEY && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY);
+      if (url.pathname === '/api/agent/voice') {
+        return upgradeVoice(request, env, {
+          allowed: isAllowedOrigin(request, url),
+          limited: () => isRateLimited(clientIp(request)),
+          answer: (payload, voice) => agentAnswer(payload, env, effectiveConfig, liveBooking, voice),
+        });
+      }
+      if (url.pathname === "/api/agent") return handleAgent(request, env, ctx, effectiveConfig, liveBooking);
+      if (effectiveConfig.booking_slots?.enabled === true) {
+        if (url.pathname === "/api/booking/slots") {
+          return handleBookingSlots(request, env, effectiveConfig, { resolveAdapter: adapterResolver, now });
+        }
+        if (url.pathname === "/api/booking/reserve") {
+          return handleBookingReserve(request, env, effectiveConfig, { resolveAdapter: adapterResolver, now });
+        }
+      }
+      if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
+      return env.ASSETS.fetch(request);
+    },
+  };
+}
+
+export default createWorkerHandler();
+
+function resolveBookingAdapter(config, env, options) {
+  if (typeof options.resolveAdapter === "function") return options.resolveAdapter(env);
+  if (options.bookingAdapter) return assertBookingAdapter(options.bookingAdapter);
+  return createBookingAdapter(config.booking_slots, env, { now: options.now });
+}
+
+async function handleBookingSlots(request, env, config, options) {
+  if (request.method !== "GET") {
+    return json({ error: "Only GET requests are accepted." }, 405, { Allow: "GET" });
+  }
+
+  const url = new URL(request.url);
+  if (!isAllowedOrigin(request, url)) {
+    return json({ error: "Origin not allowed." }, 403);
+  }
+
+  if (isRateLimited(clientIp(request))) {
+    return json({ error: "Too many requests." }, 429);
+  }
+
+  const queryInput = {
+    from: url.searchParams.get("from"),
+    to: url.searchParams.get("to"),
+    timezone: url.searchParams.get("timezone"),
+    duration_minutes: url.searchParams.get("duration_minutes"),
+  };
+  const validated = validateListSlotsInput(queryInput, config.booking_slots, { now: options.now });
+  if (!validated.ok) {
+    return json({ error: validated.error }, 400);
+  }
+
+  if (config.booking_slots.provider === 'calcom' &&
+      !(env.CALCOM_API_KEY && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY)) {
+    return json({ error: 'booking_provider_unavailable' }, 503);
+  }
+
+  let adapter;
+  try {
+    adapter = resolveBookingAdapter(config, env, options);
+  } catch (error) {
+    if (error instanceof BookingProviderNotConfiguredError) {
+      return json({ error: "booking_provider_unavailable" }, 503);
+    }
+    throw error;
+  }
+
+  const result = await adapter.listSlots(validated.value);
+  if (!result?.ok) {
+    return json({ error: result?.error || "booking_slots_failed" }, result?.code === "invalid_request" ? 400 : 502);
+  }
+
+  return json({
+    enabled: true,
+    ...(result.mode === "live" ? { siteKey: env.TURNSTILE_SITE_KEY } : {}),
+    provider: result.provider,
+    mode: result.mode ?? "preview",
+    timezone: result.timezone,
+    slots: Array.isArray(result.slots) ? result.slots : [],
+  });
+}
+
+async function handleBookingReserve(request, env, config, options) {
+  if (request.method !== "POST") {
+    return json({ error: "Only POST requests are accepted." }, 405, { Allow: "POST" });
+  }
+
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return json({ error: "Requests must be JSON." }, 415);
+  }
+
+  const url = new URL(request.url);
+  if (!isAllowedOrigin(request, url)) {
+    return json({ error: "Origin not allowed." }, 403);
+  }
+
+  if (isRateLimited(clientIp(request))) {
+    return json({ error: "Too many requests." }, 429);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "JSON could not be read." }, 400);
+  }
+
+  const validated = validateBookingRequest(payload);
+  if (!validated.ok) {
+    return json({ error: validated.error }, 400);
+  }
+
+  if (config.booking_slots.provider === 'calcom' &&
+      !(env.CALCOM_API_KEY && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY)) {
+    return json({ error: 'booking_provider_unavailable' }, 503);
+  }
+
+  let adapter;
+  try {
+    adapter = resolveBookingAdapter(config, env, options);
+  } catch (error) {
+    if (error instanceof BookingProviderNotConfiguredError) {
+      return json({ error: "booking_provider_unavailable" }, 503);
+    }
+    throw error;
+  }
+
+  if (adapter.id === 'calcom') {
+    const token = payload.botToken;
+    if (typeof token !== 'string' || !token || token.length > 2048) return json({ error: 'challenge_required' }, 403);
+    try {
+      const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST', signal: AbortSignal.timeout(5000),
+        body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token }),
+      });
+      const check = response.ok && await response.json();
+      if (!check.success || check.action !== 'booking' || check.hostname !== url.hostname) {
+        return json({ error: 'challenge_failed' }, 403);
+      }
+    } catch { return json({ error: 'challenge_unavailable' }, 503); }
+  }
+  const result = await adapter.createBooking(validated.value);
+  if (!result?.ok) {
+    const status = result?.code === "slot_unavailable"
+      ? 409
+      : result?.code === "slot_not_found"
+        ? 404
+        : result?.code === "invalid_request"
+          ? 400
+          : 502;
+    return json({ error: result?.code || "booking_failed", message: result?.error || "Booking failed." }, status);
+  }
+
+  return json({
+    ok: true,
+    provider: result.provider,
+    mode: result.mode ?? "preview",
+    status: result.status,
+    bookingId: result.bookingId,
+    slot: result.slot,
+  }, 201);
+}
+
+async function agentAnswer(payload, env, config, liveBooking, voice) {
+  const input = normalizeAgentInput(payload, config);
+  if (!input.ok) return json({ error: input.error }, 400);
+  if (isPhoneHomePhrase(input.value.prompt) && config.contact?.approved === true) {
+    const phone = phoneHomeReply(env.PUBLIC_CONTACT_PHONE);
+    if (phone) return json(phone);
+  }
+  const outcome = await executeAgentTurn({
+    input: input.value, env, emitEvent: null, turnStartMs: Date.now(), config, liveBooking, voice,
+  });
+  if (outcome.ok) return json(outcome.payload, 200);
+  return json(outcome.errorPayload, outcome.status);
+}
+
+async function handleAgent(request, env, ctx, config = siteConfig, liveBooking = false) {
   if (request.method !== "POST") {
     return json({ error: "Only POST requests are accepted." }, 405, { Allow: "POST" });
   }
@@ -338,9 +565,14 @@ async function handleAgent(request, env, ctx) {
     return json({ error: "JSON could not be read." }, 400);
   }
 
-  const input = normalizeAgentInput(payload);
+  const input = normalizeAgentInput(payload, config);
   if (!input.ok) {
     return json({ error: input.error }, 400);
+  }
+
+  if (isPhoneHomePhrase(input.value.prompt) && config.contact?.approved === true) {
+    const phone = phoneHomeReply(env.PUBLIC_CONTACT_PHONE);
+    if (phone) return json(phone);
   }
 
   const turnStartMs = Date.now();
@@ -352,6 +584,8 @@ async function handleAgent(request, env, ctx) {
       env,
       emitEvent: null,
       turnStartMs,
+      config,
+      liveBooking,
     });
     if (outcome.ok) return json(outcome.payload, 200);
     return json(outcome.errorPayload, outcome.status);
@@ -381,6 +615,8 @@ async function handleAgent(request, env, ctx) {
         env,
         emitEvent,
         turnStartMs,
+        config,
+        liveBooking,
       });
 
       if (outcome.ok) {
@@ -439,7 +675,7 @@ async function handleAgent(request, env, ctx) {
   });
 }
 
-function normalizeAgentInput(payload) {
+function normalizeAgentInput(payload, config = siteConfig) {
   const prompt = trimMax(payload?.prompt, AGENT_PROMPT_MAX);
   if (!prompt) {
     return { ok: false, error: "A prompt is required." };
@@ -448,7 +684,7 @@ function normalizeAgentInput(payload) {
   let history = [];
   if (Array.isArray(payload?.history)) {
     history = payload.history
-      .slice(0, AGENT_HISTORY_MAX)
+      .slice(-AGENT_HISTORY_MAX)
       .map((item) => ({
         role: item?.role === "assistant" ? "assistant" : "user",
         content: trimMax(item?.content, AGENT_HISTORY_ITEM_MAX),
@@ -456,7 +692,7 @@ function normalizeAgentInput(payload) {
       .filter((item) => item.content);
   }
 
-  const params = clampParams(payload?.params);
+  const params = clampParams(payload?.params, config);
   const lastSourceIds = Array.isArray(payload?.last_source_ids)
     ? payload.last_source_ids.filter((id) => typeof id === 'string').slice(0, 5)
     : [];
@@ -465,10 +701,10 @@ function normalizeAgentInput(payload) {
   return { ok: true, value: { prompt, history, params, lastSourceIds, turnId, stream } };
 }
 
-function clampParams(value) {
+function clampParams(value, config = siteConfig) {
   const out = {};
   if (!value || typeof value !== 'object') return out;
-  for (const [key, spec] of Object.entries(siteConfig.persona_params || {})) {
+  for (const [key, spec] of Object.entries(config?.persona_params || {})) {
     if (!Number.isFinite(Number(value[key]))) continue;
     const number = Number(value[key]);
     out[key] = Math.min(Number(spec.max), Math.max(Number(spec.min), number));
@@ -478,7 +714,11 @@ function clampParams(value) {
 
 function buildAgentMessages({ prompt, history, params }, retrieved) {
   const messages = [];
-  messages.push({ role: "system", content: buildServerPrompt({ persona, params, retrieved, fallback: FALLBACK_DE }) });
+  const hasEarlierReply = history.some((item) => item.role === 'assistant');
+  const visitorSetsLook = /\b(warmer|cooler|softer|sharper|shorter|longer|wärmer|kühler|weicher|schärfer|kürzer|ausführlicher)\b/i.test(prompt)
+    || /(?<![\p{L}\p{N}_])bunt(?:er|es|e)?(?![\p{L}\p{N}_])/iu.test(prompt)
+    || hasColorIntent(prompt);
+  messages.push({ role: "system", content: buildServerPrompt({ persona, params, retrieved, fallback: FALLBACK_DE, hasEarlierReply: hasEarlierReply || visitorSetsLook }) });
   for (const item of history) {
     messages.push({ role: item.role, content: item.content });
   }
@@ -488,11 +728,46 @@ function buildAgentMessages({ prompt, history, params }, retrieved) {
 
 const FALLBACK_DE = 'Dazu habe ich nichts Belegtes. Ich kann dir erklären, was HAI ist, woran Samuel arbeitet oder wie diese Seite funktioniert.';
 
-function finalizeResponse(result, provider, retrieved) {
-  return json(buildFinalPayload(result, provider, retrieved));
+function buildWaypointPayload(retrieved, validIds = []) {
+  if (retrieved?.coverage !== 'GIVEN' || !Array.isArray(retrieved?.hits)) return null;
+  const byId = new Map(retrieved.hits.map((hit) => [hit.id, hit]));
+  const ordered = [];
+  const seen = new Set();
+  for (const id of validIds) {
+    if (byId.has(id) && !seen.has(id)) {
+      seen.add(id);
+      ordered.push(byId.get(id));
+    }
+  }
+  for (const hit of retrieved.hits) {
+    if (hit && !seen.has(hit.id)) {
+      seen.add(hit.id);
+      ordered.push(hit);
+    }
+  }
+  for (const hit of ordered) {
+    const url = safeHttpUrl(hit.link);
+    if (!url) continue;
+    const waypoint = Array.isArray(hit.waypoints)
+      ? hit.waypoints.find((w) => typeof w === 'string' && w.trim() && w.trim() !== '*')
+      : null;
+    if (!waypoint) continue;
+    return {
+      kind: 'read_more',
+      id: hit.id,
+      waypoint: waypoint.trim(),
+      title: String(hit.title || hit.id || '').trim(),
+      url,
+    };
+  }
+  return null;
 }
 
-async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS) {
+function finalizeResponse(result, provider, retrieved, contactConfig = siteConfig.contact, liveBooking = false) {
+  return json(buildFinalPayload(result, provider, retrieved, contactConfig, liveBooking));
+}
+
+async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS, voice) {
   // MiniMax keys from Samuel's Token/Coding plan work on the Anthropic-compatible
   // endpoint (same as Hermes: https://api.minimax.io/anthropic, model MiniMax-M3.1-Flash).
   const model = env.MINIMAX_MODEL || DEFAULT_MINIMAX_MODEL;
@@ -515,10 +790,11 @@ async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS) {
         model,
         system,
         messages: turns,
+        ...(voice?.onText ? { stream: true } : {}),
         max_tokens: AGENT_MAX_TOKENS,
         temperature: AGENT_TEMPERATURE,
       }),
-      signal: controller.signal,
+      signal: voice ? AbortSignal.any([controller.signal, voice.signal]) : controller.signal,
     });
 
     if (!response.ok) {
@@ -543,6 +819,10 @@ async function callMiniMax(messages, env, timeoutMs = AGENT_TIMEOUT_MS) {
       };
     }
 
+    if (voice?.onText) {
+      const streamed = stripThinking(await readMiniMaxText(response.body, voice.onText));
+      return { ok: Boolean(streamed), text: streamed, model };
+    }
     const data = await response.json();
     const text = stripThinking((data?.content || [])
       .filter((block) => block?.type === "text" && typeof block.text === "string")
@@ -673,7 +953,11 @@ function withTimeout(promise, ms) {
 }
 
 function stripThinking(text) {
-  return String(text || "").replace(/<think[\s\S]*?<\/think>/gi, "").trim();
+  return String(text || "")
+    .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, " ")
+    .replace(/<think\b[^>]*>[\s\S]*$/gi, " ")
+    .replace(/<\/?think\b[^>]*>/gi, " ")
+    .trim();
 }
 
 function isAllowedOrigin(request, url) {

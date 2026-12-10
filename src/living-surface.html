@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="styles/conversation.css" />
   <link rel="stylesheet" href="styles/typewriter.css" />
   <link rel="stylesheet" href="styles/dissolve.css" />
+  <link rel="stylesheet" href="styles/sources.css" />
+  <link rel="stylesheet" href="styles/contact-card.css" />
+  <link rel="stylesheet" href="styles/waypoint-card.css" />
   <link rel="stylesheet" href="styles/adaptive-surface.css" />
   <link rel="stylesheet" href="styles/footer.css" />
   <link rel="stylesheet" href="styles/bones/bones-light.css" />
@@ -72,6 +75,10 @@
           <path d="M10 16.5V3.5M4.8 8.7 10 3.5l5.2 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
+      <button id="voice-output" class="mic-toggle" type="button" aria-label="Read English answers aloud" title="Read English answers aloud" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M15 8a6 6 0 0 1 0 8 M18 5a10 10 0 0 1 0 14"/></svg>
+      </button>
+      <button id="voice-stop" type="button" class="voice-stop" hidden>Stop audio</button>
       <button id="mic-toggle" class="mic-toggle" type="button" aria-pressed="false" aria-label="Speak instead of typing" hidden>
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
           <path d="M10 2.9a2.7 2.7 0 0 1 2.7 2.7v4.9a2.7 2.7 0 0 1-5.4 0V5.6A2.7 2.7 0 0 1 10 2.9Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -81,6 +88,7 @@
     </form>
 
     <!-- C-13 LiveRegion — written by conversation (Agent B). -->
+    <span id="voice-notice" class="sr-only" role="status"></span>
     <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
     <!-- C-15 MotionToggle — wired by presence (Agent A). WCAG 2.2.2. -->
@@ -90,12 +98,17 @@
     <p id="dev-badge" class="dev-badge" hidden>DEV DATA</p>
 
     <footer class="site-footer">
+      <p class="site-ai-notice" lang="de">
+        <strong>Du sprichst mit einer KI.</strong>
+        Sie antwortet nur aus den Inhalten dieser Seite und kann sich irren. Deine Nachrichten werden über Cloudflare verarbeitet, bitte gib keine persönlichen Daten ein.
+        <a href="https://www.human-agent-interface.com/datenschutz/#ki-chat">Datenschutz</a>
+      </p>
       <p class="site-footer-line">
-        <a href="/impressum/">Imprint</a>
+        <a href="/impressum/">Impressum</a>
         <span class="site-footer-sep" aria-hidden="true">·</span>
-        <a href="/datenschutz/">Privacy</a>
+        <a href="/datenschutz/">Datenschutz</a>
         <span class="site-footer-sep" aria-hidden="true">·</span>
-        <span class="site-footer-credit">Built by Samuel</span>
+        <span class="site-footer-credit">Gebaut von Samuel</span>
       </p>
     </footer>
   </main>

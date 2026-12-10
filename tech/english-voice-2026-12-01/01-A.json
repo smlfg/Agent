@@ -1,0 +1,17 @@
+{
+  "pair": 1,
+  "variant": "A",
+  "question": "Who built this site?",
+  "physical_first_word_ms": null,
+  "source": "andromeda",
+  "submitted_at": 1796150931235,
+  "retrieval_received_ms": 946,
+  "retrieval_worker_ms": 934,
+  "answer_ms": 3549,
+  "provider": "minimax",
+  "outcome": "answered",
+  "sentence_ms": 3557,
+  "packet_ms": 4171,
+  "scheduled_ms": 4179,
+  "text": "Samuel Fleig built this site as a living Human-Agent Interface, rather than a static page with a chat widget. Should I appear warmer or cooler, softer eyes or sharper eyes, shorter or longer answers?"
+}

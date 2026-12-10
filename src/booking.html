@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Check · Agentfähig</title>
+<link rel="stylesheet" href="./styles/base.css"><link rel="stylesheet" href="./styles/contact-card.css">
+<main class="booking-direct"><h1>Agent-Check</h1><section class="booking-panel"></section>
+<a class="contact-card-action" href="https://cal.com/human-agent-interface/agent-check">Cal.com</a></main>
+<script type="module">
+import { mountBooking } from './booking.js';
+const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'de';
+document.documentElement.lang = lang;
+mountBooking(document.querySelector('.booking-panel'), lang);
+</script></html>

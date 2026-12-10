@@ -7,13 +7,24 @@
   margin: 0 auto;
   padding: 0 0.25rem;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
   justify-content: center;
   text-align: center;
   font-family: var(--font);
   font-size: 0.75rem;
   line-height: 1.6;
   letter-spacing: 0.03em;
-  color: #6B5C4E; /* >= 4.5:1 on the warm background */
+  color: var(--muted, #6B5C4E); /* >= 4.5:1 on light and adaptive dark backgrounds */
+}
+
+/* DSGVO / EU AI Act Art. 50 — visible before and while using the composer. */
+.site-ai-notice {
+  margin: 0;
+  width: 100%;
+  max-width: 36rem;
+  text-wrap: pretty;
 }
 
 .site-footer-line {

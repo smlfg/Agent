@@ -1,0 +1,178 @@
+/* Calm Stage 1 contact & booking card below the answer (src/conversation/contact-card.js). */
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 252, 247, 0.45);
+  background: color-mix(in srgb, var(--bg-start) 68%, transparent);
+  font-family: var(--font);
+  color: var(--text);
+  animation: contact-card-in 320ms var(--ease) both;
+}
+
+.contact-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.contact-card-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.contact-card-badge {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  padding: 0.15rem 0.45rem;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.contact-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.contact-card-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.86rem;
+  line-height: 1.3;
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 180ms var(--ease),
+    background-color 180ms var(--ease);
+}
+
+.contact-card-action--primary {
+  border-color: var(--accent);
+  background: rgba(193, 122, 77, 0.12);
+  font-weight: 500;
+}
+
+.contact-card-action:hover {
+  border-color: var(--accent);
+  background: rgba(193, 122, 77, 0.08);
+}
+
+.contact-card-action--primary:hover {
+  background: rgba(193, 122, 77, 0.2);
+}
+
+.contact-card-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.contact-card-note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+@keyframes contact-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Dissolve only animates prompt and answer; the card leaves with them. */
+.pair .pair-entry.is-dissolving .contact-card {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+@media (max-width: 40rem) {
+  .contact-card {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .contact-card-action {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .contact-card,
+  .contact-card-action {
+    border-color: var(--text);
+  }
+
+  .contact-card-action {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-card,
+  .contact-card-action,
+  .pair .pair-entry.is-dissolving .contact-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+.booking-panel {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: .75rem;
+}
+.booking-panel :is(form, fieldset, label) { display: grid; gap: .55rem; min-width: 0; }
+.booking-panel fieldset { border: 0; padding: 0; margin: .5rem 0 0; gap: .85rem; }
+.booking-panel[hidden], .booking-panel [hidden], .booking-panel [role=status]:empty { display: none; }
+.booking-panel label { font: .8rem/1.4 var(--font); color: var(--muted); }
+.booking-panel :is(input, select) {
+  width: 100%; min-width: 0; padding: .55rem .2rem;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: transparent; color: var(--text); font: 1.06rem/1.4 var(--font-reading);
+}
+.booking-panel option { background: var(--bg-start); color: var(--text); }
+.booking-person { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .85rem; }
+.booking-panel a { color: inherit; }
+.booking-panel [role=status] { font-family: var(--font-reading); margin: .25rem 0; }
+.contact-card button, .booking-panel button { cursor: pointer; font-family: inherit; }
+.booking-panel button { justify-self: start; }
+.booking-panel button:disabled { opacity: .55; cursor: default; }
+.booking-direct { max-width: 38rem; margin: 12vh auto; padding: 1rem; }
+.booking-direct h1 { font: 2rem var(--font-reading); }
+.booking-direct > a { margin-top: 1rem; }
+
+.phone-home { align-self: flex-start; padding: 0; }
+.phone-home-call {
+  display: flex; align-items: center; gap: .85rem; padding: .65rem 1rem;
+  color: var(--text); text-decoration: none; border-radius: inherit;
+}
+.phone-home-handset {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--accent);
+  font-size: 1.45rem;
+}
+.phone-home-number { display: block; font: 1.15rem/1.35 var(--font-reading); }
+@media (prefers-reduced-motion: no-preference) {
+  .phone-home-handset { animation: phone-home-ring .48s ease-in-out 3; }
+}
+@keyframes phone-home-ring {
+  0%, 100% { transform: rotate(0); }
+  22%, 62% { transform: rotate(-13deg); }
+  42%, 80% { transform: rotate(10deg); }
+}

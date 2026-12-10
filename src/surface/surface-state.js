@@ -2,6 +2,8 @@
 // Single source of truth across Embodiment, Motion, Atmosphere, and Communication.
 // Pure ES module with zero DOM dependencies.
 
+import { parseHex, rgbToHsl } from './color-lexicon.js';
+
 export const SURFACE_DIMENSIONS = Object.freeze([
   'embodiment',
   'motion',
@@ -10,7 +12,7 @@ export const SURFACE_DIMENSIONS = Object.freeze([
 ]);
 
 export const EYE_SHAPES = Object.freeze(['soft', 'neutral', 'sharp', 'wide']);
-export const BACKGROUNDS = Object.freeze(['paper', 'warm', 'cool', 'dusk', 'vivid', 'minimal']);
+export const BACKGROUNDS = Object.freeze(['paper', 'warm', 'cool', 'dusk', 'vivid', 'minimal', 'custom']);
 export const RESPONSE_LENGTHS = Object.freeze(['brief', 'balanced', 'detailed']);
 export const TONES = Object.freeze(['calm', 'warm', 'direct', 'playful', 'reserved', 'curious']);
 
@@ -379,6 +381,18 @@ export function toLegacyParams(surfaceState = DEFAULT_SURFACE_STATE) {
   else if (atmosphere.background === 'dusk') warmth = 0.66;
   else if (atmosphere.background === 'vivid') warmth = 0.72;
   else if (atmosphere.background === 'minimal') warmth = 0.44;
+  else if (atmosphere.background === 'custom') {
+    const rgb = parseHex(atmosphere.primaryColor);
+    if (rgb) {
+      const { h, s } = rgbToHsl(rgb);
+      if (s < 0.12) warmth = 0.5;
+      else if (h <= 65 || h >= 300) warmth = 0.68;
+      else if (h >= 140 && h <= 275) warmth = 0.32;
+      else warmth = 0.5;
+    } else {
+      warmth = 0.5;
+    }
+  }
 
   let calm = 1 - motion.energy * 0.72 + (1 - motion.ambientMovement) * 0.14;
   let energy = motion.energy;

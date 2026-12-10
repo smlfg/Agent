@@ -1,12 +1,20 @@
 {
   "contact": {
-    "booking_url": null,
-    "email": null,
-    "approved": false
+    "booking_url": "https://cal.com/human-agent-interface/agent-check",
+    "email": "hallo@samuelfleig.com",
+    "approved": true
   },
   "pricing": {
     "stance": null,
     "approved": false
+  },
+  "booking_slots": {
+    "enabled": true,
+    "provider": "calcom",
+    "timezone": "Europe/Berlin",
+    "duration_minutes": 30,
+    "horizon_days": 14,
+    "requires_confirmation": true
   },
   "persona_params": {
     "tempo": { "min": 0.2, "max": 0.85, "default": 0.45 },
