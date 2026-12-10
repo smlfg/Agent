@@ -190,6 +190,15 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, con
     },
   });
 
+  const directContact = directContactPayload(input.prompt, config, liveBooking);
+  if (directContact) {
+    voice?.retrieved();
+    if (voice?.signal.aborted) {
+      return { ok: false, status: 499, errorPayload: { error: 'cancelled' } };
+    }
+    return { ok: true, payload: directContact };
+  }
+
   const retrieved = await search({
     query: input.prompt,
     history: input.history,
@@ -340,6 +349,25 @@ export function buildContactPayload(contactConfig) {
   return {
     ...(bookingUrl ? { booking_url: bookingUrl } : {}),
     ...(email ? { email } : {}),
+  };
+}
+
+function directContactPayload(prompt, config = siteConfig, liveBooking = false) {
+  const question = String(prompt || '').toLowerCase().trim().replace(/[.!?]+$/, '').trim();
+  const asksForContact = /^(?:kontakt(?:weg(?:e)?|daten|möglichkeit(?:en)?)?|wie (?:kann ich samuel (?:erreichen|kontaktieren)|erreiche ich samuel))$/.test(question);
+  if (!asksForContact) return null;
+  const contact = buildContactPayload(config?.contact);
+  if (!contact) return null;
+  const options = [contact.email && 'per E-Mail', contact.booking_url && 'über den Buchungslink'].filter(Boolean);
+  return {
+    text: 'Du erreichst Samuel ' + options.join(' oder ') + '.',
+    sources: [],
+    contact_card: true,
+    contact: liveBooking ? { ...contact, live_slots: true } : contact,
+    waypoint_card: false,
+    coverage: 'GIVEN',
+    provider: 'contact',
+    model: null,
   };
 }
 

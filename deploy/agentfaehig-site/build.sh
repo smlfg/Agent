@@ -11,6 +11,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/classic"
 rsync -a \
   --exclude README.md \
+  --exclude 'lab/' \
   --exclude 'agent/knowledge/' \
   --exclude 'agent/orchestrator.js' \
   --exclude 'voice/README.md' \

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import worker, { buildContactPayload, createWorkerHandler } from '../src/worker.js';
+import { createSseParser } from '../../../src/state/agent-events.js';
 
 const ORIGIN = 'https://www.xn--agentfhig-02a.de';
 const ASSETS = { fetch: () => new Response('asset', { status: 200 }) };
@@ -256,4 +257,70 @@ test('phone-home returns the configured number only for the current trigger', as
     const data = await (await worker.fetch(agentRequest(prompt), settings)).json();
     assert.equal(data.contact?.phone, undefined);
   }
+});
+
+test('Kontaktweg returns matching approved contact actions without a model', async () => {
+  for (const prompt of ['kontaktweg', 'Kontakt', 'Wie erreiche ich Samuel?']) {
+    const res = await worker.fetch(agentRequest(prompt), { ASSETS });
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.contact_card, true);
+    assert.equal(body.text, 'Du erreichst Samuel per E-Mail oder über den Buchungslink.');
+    assert.equal(body.contact.email, 'hallo@samuelfleig.com');
+    assert.ok(body.contact.booking_url);
+    assert.equal(body.contact.phone, undefined);
+  }
+});
+
+test('Kontaktweg supports SSE streaming with live_slots and respects approved=false', async () => {
+  const sseRes = await worker.fetch(new Request(`${ORIGIN}/api/agent`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: ORIGIN,
+      Accept: 'text/event-stream, application/json',
+      'CF-Connecting-IP': '198.51.100.42',
+    },
+    body: JSON.stringify({ prompt: 'kontaktweg', turn_id: 4 }),
+  }), {
+    ASSETS,
+    CALCOM_API_KEY: 'synthetic',
+    TURNSTILE_SECRET_KEY: 'synthetic',
+    TURNSTILE_SITE_KEY: 'synthetic',
+  });
+  assert.equal(sseRes.status, 200);
+  assert.match(sseRes.headers.get('content-type') || '', /text\/event-stream/);
+  const frames = [];
+  const parser = createSseParser({ onFrame: (frame) => frames.push(frame) });
+  parser.push(await sseRes.text());
+  parser.flush();
+  const resultFrame = frames.find((f) => f.event === 'agent.result');
+  const completedFrame = frames.find((f) => f.event === 'agent.event' && f.data?.type === 'turn.completed');
+  assert.ok(resultFrame);
+  assert.ok(completedFrame);
+  assert.equal(resultFrame.data.provider, 'contact');
+  assert.equal(resultFrame.data.contact_card, true);
+  assert.equal(resultFrame.data.waypoint_card, false);
+  assert.equal(resultFrame.data.contact.live_slots, true);
+  assert.deepEqual(resultFrame.data.sources, []);
+
+  const unapproved = createWorkerHandler({
+    contact: { approved: false, booking_url: 'https://cal.example/sam', email: 'sam@example.org' },
+    booking_slots: { enabled: false },
+  });
+  const unapprovedRes = await unapproved.fetch(new Request(`${ORIGIN}/api/agent`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: ORIGIN,
+      'CF-Connecting-IP': '198.51.100.43',
+    },
+    body: JSON.stringify({ prompt: 'kontaktweg' }),
+  }), {
+    ASSETS,
+    AI: { run: async () => ({ response: 'Kein Kontakt.' }) },
+  });
+  assert.equal(unapprovedRes.status, 200);
+  const unapprovedBody = await unapprovedRes.json();
+  assert.equal(unapprovedBody.contact_card, false);
 });
