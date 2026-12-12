@@ -2,7 +2,7 @@
 
 ## Ziel und Quellen
 
-Agentfähig soll ein interaktives Embodiment des Human-Agent Interface werden.
+Agentfähig ist eine laufende Living Surface mit Cloudflare-Worker.
 Samuel entscheidet über Produkt, Design und Freigaben.
 
 Vor Projektarbeit zuerst `README.md` und `docs/PROJECT.md` lesen. Für konkrete
@@ -11,12 +11,29 @@ Designarbeit die relevante Stelle in `sketches/2026-11-12-agentfaehig.md` lesen.
 ist Inspiration, keine verbindliche Produktspezifikation. Unsichere Lesarten
 der Skizze bleiben offen, bis Samuel sie klärt.
 
+## Start und Übergabe
+
+1. [Stand und Nebenarbeiten](docs/PROJECT.md) prüfen. GitHub `main` ist die
+   Produktbasis. Vor dem Schreiben `git status -sb`, `git worktree list`,
+   `git stash list`, `git rev-parse HEAD origin/main` und `git ls-remote origin refs/heads/main`
+   vergleichen. Offline bleibt der Remote-Stand ungeprüft. Bei Divergenz
+   eigene Arbeit isolieren. Keine fremden Rebases, Stashes oder Checkouts anfassen.
+2. Bestehende HAI-Mission und [Gesamtplan](docs/EXECUTION_PLAN-M0-M5.md)
+   abgleichen. Pro Aufgabe genau einen Schreibbereich und Prüfnachweis
+   festlegen. Bei neuer Arbeit Herkunfts-SHA, Zweck und Zielbranch festhalten.
+3. Bei Übergabe nur den betroffenen Eintrag in `docs/PROJECT.md` aktualisieren.
+   Branch, SHA, lokale Abweichungen, Ergebnis und offene Entscheidung nennen.
+   Historische Berichte bleiben Belege. Keine konkurrierende Statusseite anlegen.
+4. Produktion ausschließlich über `bash deploy/agentfaehig-site/deploy.sh --prod`
+   mit Freigabe und Pflichtkarte gemäß README. Nach dem Deploy Worker-Version, Traffic, Build-Basis und
+   Funktionsprüfung gemeinsam protokollieren. Ohne Abgleich bleibt die
+   Zuordnung offen. Frühere Nachweise datieren und erhalten.
+
 ## Arbeitsweise
 
 - Conserve ist Default: ein begrenzter Arbeitsstrang, keine automatische
   Breitenrecherche oder Subagents ohne expliziten Auftrag.
-- Reihenfolge: planen → zeichnen → strukturieren → bauen. Dieser Stand ist
-  ein Projektgerüst, noch keine implementierte Anwendung.
+- Reihenfolge: planen → zeichnen → strukturieren → bauen.
 - **Skills:** Die versionierten Projektkopien in [`skills/`](skills/README.md)
   gelten. Je nach Aufgabe werden passende geladen — `systematic-debugging` bei
   Fehlern, `verification-before-completion` und `task-closure` bei jedem
@@ -24,9 +41,7 @@ der Skizze bleiben offen, bis Samuel sie klärt.
   `workers-development` / `durable-objects` für Cloudflare-Fragen.
 - **Ein Writer pro Integrationsstelle.** Während eines Arbeitsabschnitts
   schreibt genau eine Session an Klon, Browser-Tab, laufenden Server und
-  Protokolldatei. Weitere Harnesses bleiben lesend. Grund: derselbe
-  Browser-Tab teilt sich eine Durable-Object-Konversation, fremde Turns
-  kontaminieren den Messlauf.
+  Protokolldatei. Weitere Harnesses bleiben lesend. Fremde Turns im selben Tab verfälschen den Messlauf.
 - Vor Änderungen Dateien lesen und Git-Status prüfen. Fremde und ungetrackte
   Arbeit erhalten; Quellen und Rohdaten nicht beiläufig umschreiben.
 - Vor Rückfragen die kleinste relevante lokale Quelle prüfen. Verbleibende
@@ -42,9 +57,7 @@ der Skizze bleiben offen, bis Samuel sie klärt.
 
 ## Ablage und Verifikation
 
-`docs/` enthält Projektstand und Entscheidungen, `research/` gezielte Recherche,
-`src/` spätere Implementierung, `tests/` Verhaltenstests und `scripts/` Checks.
-Originalskizzen bleiben unter `sketches/`.
+Ablage gemäß [README](README.md#struktur). Originalskizzen bleiben unter `sketches/`.
 
 Vor Abschluss `bash scripts/validate.sh` ausführen. Sobald Code existiert,
 zusätzlich passende Tests beziehungsweise Smoke-Checks ausführen. Nur tatsächlich

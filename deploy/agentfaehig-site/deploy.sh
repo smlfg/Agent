@@ -19,16 +19,11 @@ fi
 ( cd "$ROOT" && npm test >/dev/null ) || { echo "ABBRUCH: npm test rot." >&2; exit 3; }
 node --check src/worker.js
 bash "$HERE/build.sh"
-"$W" deploy --dry-run --outdir "$(mktemp -d)" >/dev/null
+out="$(mktemp -d)"
+"$W" deploy --dry-run --outdir "$out" >/dev/null
 
 if [ "${1:-}" != "--prod" ]; then
   echo "Dry-Run ok. Produktiv nur mit: bash deploy/agentfaehig-site/deploy.sh --prod"; exit 0
 fi
 
-before="$("$W" deployments list --name agentfaehig 2>/dev/null | grep -o '(100%) [0-9a-f-]*' | tail -1)"
-echo "Vorher live: $before"
-"$W" deploy --name agentfaehig
-after="$("$W" deployments list --name agentfaehig 2>/dev/null | grep -o '(100%) [0-9a-f-]*' | tail -1)"
-echo "Jetzt live:  $after   (Rücksprung: wrangler rollback ${before#(100%) } --name agentfaehig)"
-sleep 3
-bash "$HERE/verify-live.sh"
+exec python3 "$HERE/deploy-card.py" "$W" "$out/worker.js" --prod

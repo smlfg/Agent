@@ -1,5 +1,7 @@
 # Projektpfade — was liegt wo
 
+> Historische Pfadübersicht. Für Einstieg und aktuelle Arbeitsstände gilt [PROJECT.md](docs/PROJECT.md).
+
 Stand: 19.11.2026. Zweck: alles, was zu Agentfähig gehört, ist von hier aus
 auffindbar. Wer eine Datei außerhalb dieses Ordners sucht, findet sie in
 Abschnitt 3 mit Zweck und Grund.

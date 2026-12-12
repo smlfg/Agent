@@ -1,15 +1,14 @@
 # Agentfähig
 
-Ein Human-Agent Interface, bei dem die Website selbst als Agent erlebbar wird.
-Die **Living Surface** läuft lokal und ist live unter
-[agentfähig.de](https://www.xn--agentfhig-02a.de/) erreichbar: erwachende Augen,
-Texteingabe, Typewriter-Antwort, Unterbrechen, konversationsgesteuerte
-Oberflächenanpassung, räumliche 2.5D-Tiefe und ein echter Fehlerzustand.
-Der Live-Betrieb nutzt den Worker `agentfaehig` mit `POST /api/agent`
-(MiniMax M3.1 Flash, OpenRouter- und Workers-AI-Fallback). Voice-Ausgabe ist
-noch nicht freigeschaltet.
+Die [Living Surface](https://www.xn--agentfhig-02a.de/) ist selbst der Agent.
+Besucher verändern im Gespräch die Oberfläche, erkunden Samuels Arbeit und
+können Kontakt aufnehmen. Die Seite reagiert mit Augen, Text, Reglern und räumlicher Tiefe.
 
-Stand: 25.11.2026 (Reality Sync).
+**Basis ist GitHub `smlfg/Agent` → `main`.** Ein lokaler Branchname oder ein Merge
+belegt keinen Deploy. [Projektstand](docs/PROJECT.md) zeigt den geprüften
+Live-Stand, Nebenarbeiten, Risiken und den nächsten erlaubten Schritt.
+[AGENTS.md](AGENTS.md) regelt die Übergabe. Der [Gesamtplan](docs/EXECUTION_PLAN-M0-M5.md)
+ordnet die Arbeit in R2 bis R4 ein.
 
 ## Schnellstart
 
@@ -17,7 +16,7 @@ Voraussetzungen: Node.js 22+ und Python 3.
 
 ```bash
 npm run dev       # http://127.0.0.1:5173/living-surface.html
-npm test          # Strukturcheck + 279 Verhaltenstests
+npm test          # Strukturcheck + Verhaltenstests
 npm run validate  # nur der Strukturcheck
 ```
 
@@ -25,23 +24,27 @@ Live: [https://www.agentfähig.de](https://www.xn--agentfhig-02a.de/) — die
 Living Surface als Startseite, die frühere Seite bleibt unter
 [/classic/](https://www.xn--agentfhig-02a.de/classic/) erreichbar.
 
-`npm run dev` serviert `src/` mit Pythons `http.server`; es gibt keinen Build
-und keine Laufzeit-Abhängigkeiten. Lokal antwortet standardmäßig
+`npm run dev` serviert `src/` über [den Node-Server](scripts/dev-server.mjs).
+Er kann lokale Gesprächsprotokolle unter `sessions/raw/` speichern und
+API-Anfragen an einen separat gestarteten Worker auf Port 8787 weitergeben. Lokal antwortet standardmäßig
 [`src/dev/devAgent.js`](src/dev/devAgent.js) (deterministische `DEV DATA`),
-nicht ein Modell; produktiv geht der Aufruf an `POST /api/agent`. Abschluss und
-Grenzen von M1:
+ohne Modellaufruf. Produktiv geht die Eingabe an `POST /api/agent`.
+Abschluss und Grenzen von M1 im
 [`M1-Bericht`](docs/missions/M-20261119T220518-4585e9fd-M1-BERICHT.md).
 
-## Einstieg
+## Quellen und frühere Planungen
+
+<details>
+<summary>Vision, Entscheidungen, Nachweise und historische Entwürfe</summary>
 
 **Produkt und Entscheidungen**
 
 - [Projektstand und nächste Entscheidungen](docs/PROJECT.md)
 - [Was ich vorhabe — in meinen Worten](docs/VISION-samuel.md)
 - [Bestätigte Designentscheidungen](docs/DESIGN-DECISIONS.md)
-- [Projektvertrag — Erfolgsdefinition, Scope, offene Owner-Entscheidungen](docs/PROJECT_CONTRACT.md)
-- [Offene Produkt- und Planungsentscheidungen](docs/UNSOLVED-PLANUNG.md)
-- [Offene Technikentscheidungen](docs/UNSOLVED-TECHNIK.md)
+- [Historischer Vertragsentwurf](docs/PROJECT_CONTRACT.md)
+- [Frühere Planungsfragen](docs/UNSOLVED-PLANUNG.md)
+- [Frühere Technikfragen](docs/UNSOLVED-TECHNIK.md)
 - [Entscheidungsgrundlagen (ADRs)](docs/adr/)
 - [UX und Informationsarchitektur](docs/UX-INFORMATIONSARCHITEKTUR.md)
 - [Low-Fidelity-Wireframes V1 (Vorschlag)](docs/wireframes/README.md)
@@ -77,6 +80,8 @@ Grenzen von M1:
 - [Graphify-Upstream-Suche — Wissensgraph über das Repo](UPSTREAM-SEARCH-graphify.md)
 - [Anweisungen für Coding-Agents](AGENTS.md)
 
+</details>
+
 ## Struktur
 
 ```text
@@ -86,7 +91,7 @@ Agentfähig/           Designinspiration, keine Anforderung
 docs/                 Stand, Verträge, ADRs, UX, Wireframes, Missionsberichte
 research/             Prior Art, Embodiment-Muster, Scout-Synthese
 tech/                 Machbarkeit, Messlauf, Protokoll und Belege
-src/                  Lauffähige M1-Oberfläche (HTML/CSS/JS)
+src/                  Living Surface (HTML/CSS/JS)
 tests/                Verhaltenstests für `node --test`
 scripts/              `validate.sh`, `check-names.sh`
 deploy/agentfaehig-site/  Worker und Assets für agentfähig.de (`public/` generiert)
@@ -135,19 +140,45 @@ wendet die Namensregel aus [`docs/DATEINAMEN.md`](docs/DATEINAMEN.md) an.
 Verweise in allen anderen Dokumenten prüft er nicht. Er ist kein
 Funktionsnachweis für die Anwendung.
 
-`npm test` ruft denselben Check auf und führt danach die 279 Verhaltenstests
-unter `tests/` aus.
+`npm test` ruft denselben Check auf und führt danach die Verhaltenstests
+unter `tests/` und `deploy/agentfaehig-site/test/` aus.
+
+## Vom Gespräch zur Antwort
+
+`src/main.js` verbindet Gespräch, Präsenz und Oberfläche. `src/agent/remoteAgent.js`
+sendet die Eingabe an `POST /api/agent`. Unter `deploy/agentfaehig-site/src/`
+koordiniert `worker.js` Suche (`search.js`), Modellaufruf und Antwort als JSON
+oder Ereignisstrom. `src/agent/prompt.js` setzt den Kontext zusammen.
+`src/surface/` steuert die Darstellung, `src/conversation/contact-card.js`
+den Kontakt. [Quellcode-Übersicht](src/README.md) · [Tests](tests/README.md)
 
 ## Deployment
 
-Der Live-Stand wird aus `src/` gebaut; `public/` ist generiert und nicht die
-Quelle. Der Worker heißt `agentfaehig`, die Custom Domains bleiben im
+**Nur mit Samuels Freigabe über deploy.sh.** Vor dem Upload muss
+[deploy-card.py](deploy/agentfaehig-site/deploy-card.py) eine vorläufige Markdown-Karte
+unter `~/.local/state/agentfaehig/deployments/` schreiben. Sie gilt für den
+jeweiligen Rechner und bleibt außerhalb der Website. Den letzten Lauf findest du
+mit `ls -t ~/.local/state/agentfaehig/deployments/*.md | head -1`.
+Ein Dry-Run veröffentlicht nichts und erzeugt keine Live-Karte.
+
+Vor dem Upload stehen GitHub main, lokaler Commit, Abweichungen, Wissensumfang,
+Build-Fingerabdrücke und die bisher aktive Version in der Karte.
+Danach aktualisiert das Skript dieselbe Datei mit der beobachteten Version
+und dem Ergebnis der Live-Prüfung. Der Cloudflare-Tag
+verbindet Lauf und Version. Bei unklarem Traffic, fremdem Tag oder Fehler
+den Status lesen und vor einem erneuten Versuch Cloudflare prüfen.
+Ein Rücksprung zur vorherigen Version braucht eine gesonderte Freigabe. Direkte Wrangler-Aufrufe, Dashboard und
+Bindungsänderungen umgehen das lokale Skript. In solchen Fällen eine
+nachträgliche Zuordnung im [Projektstand](docs/PROJECT.md) festhalten.
+
+Der Build erzeugt `public/` aus `src/` und aktualisiert den Zeitstempel im Wissensindex.
+Auch ein Dry-Run braucht deshalb einen isolierten Checkout. Der Worker heißt `agentfaehig`, die Custom Domains bleiben im
 Cloudflare-Dashboard.
 
 ```bash
 bash deploy/agentfaehig-site/deploy.sh          # Tests, Build und Dry-Run
 bash deploy/agentfaehig-site/deploy.sh --prod   # nur mit Owner-Freigabe
-bash deploy/agentfaehig-site/verify-live.sh     # prüft Seiten und /api/agent
+bash deploy/agentfaehig-site/verify-live.sh     # löst auch einen Modellaufruf aus
 ```
 
 Konfiguration und Ablauf stehen in
@@ -155,17 +186,3 @@ Konfiguration und Ablauf stehen in
 [`build.sh`](deploy/agentfaehig-site/build.sh),
 [`deploy.sh`](deploy/agentfaehig-site/deploy.sh) und
 [`verify-live.sh`](deploy/agentfaehig-site/verify-live.sh).
-
-## Stand und Grenzen
-
-- Die Living Surface ist lokal bedienbar und live unter
-  [agentfähig.de](https://www.xn--agentfhig-02a.de/); 279 Node-Tests grün
-  auf dem integrierten Spatial-/Error-Stand (Reality Sync 25.11.2026).
-- Produktiv beantwortet `POST /api/agent` Anfragen über MiniMax M3.1 Flash,
-  mit OpenRouter- und Workers-AI-Fallback; ohne erreichbaren Provider antwortet
-  der Endpoint mit einem ehrlichen Fehler. Beim Reality Sync antwortete die
-  öffentliche UI sichtbar mit echtem `PONG` vom Provider `minimax` und ohne
-  `DEV-DATA`-Badge.
-- Mikrofon-Eingabe erfolgt nur nach bewusstem Klick. Voice-Ausgabe, der
-  20-Turn-Latenzmesslauf und Fremdtests stehen weiterhin aus und sind nicht
-  als bestanden dokumentiert.

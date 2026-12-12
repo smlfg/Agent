@@ -1,5 +1,7 @@
 # Verhaltenstests
 
+> Den jüngsten geprüften Lauf mit Revision findest du in [PROJECT.md](../docs/PROJECT.md).
+
 Die Suite enthält echte Node-Verhaltenstests für Gesprächszustand, Typewriter,
 Provider-Fallbacks, Augenbewegung, adaptive Oberfläche, räumliche Tiefe,
 Metriken, Mikrofon und Worker-Verhalten.

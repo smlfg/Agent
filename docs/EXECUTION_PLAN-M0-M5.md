@@ -1,5 +1,7 @@
 # EXECUTION_PLAN — Agentfähig
 
+> Die Reihenfolge gilt als Planung. Alle Versions-, Live- und Testangaben hier sind historische Ausgangswerte. Aktueller Befund in [PROJECT.md](PROJECT.md).
+
 Stand: 29.11.2026 (Ratifizierung auf Basis Reality Sync 25.11. + Konsolidierung 26./29.11.) ·
 Status: **RATIFIZIERT durch Samuel (Owner, 29.11.2026) — einziger Gesamtplan für den aktuellen Produktstand.**
 Vertragshistorie: [`PROJECT_CONTRACT.md`](PROJECT_CONTRACT.md) bleibt ein
@@ -23,7 +25,12 @@ rückwirkend als genehmigt behandelt.
 - Slice A ist in `a6a8a00` umgesetzt und durch den kanonischen ACCEPT-Report
   sowie einen zusätzlichen unabhängigen mcode-Validator bestätigt.
 
-## 1 · Einziger ratifizierter Ausführungspfad
+## 1 · Ratifikation und aktuelle Priorität
+
+**Nachtrag vom 12.12.2026** · Samuel zieht die technische Voice-Untersuchung
+und Planung vor R3. Die folgende Tabelle dokumentiert die frühere Reihenfolge.
+Die Implementierung bleibt gesperrt. DPPM und Conversion sind ausgenommen.
+Für die aktuelle Freigabe gilt [PROJECT.md](PROJECT.md).
 
 | Stufe | Ergebnis | Aktueller Status / Austritt |
 | --- | --- | --- |
