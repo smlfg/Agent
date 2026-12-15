@@ -22,6 +22,8 @@ import {
   createBookingAdapter,
 } from './booking/booking-registry.js';
 import { hasColorIntent } from '../../../src/surface/color-lexicon.js';
+import { detectContactIntent, mentionsContactCard, stripCardReferences } from '../../../src/agent/contact-intent.js';
+import { isEnglish } from '../../../src/voice/speech-text.js';
 
 const MINIMAX_BASE_URL = "https://api.minimax.io/v1";
 const MINIMAX_ANTHROPIC_BASE_URL = "https://api.minimax.io/anthropic";
@@ -127,15 +129,24 @@ function buildFinalPayload(result, provider, retrieved, contactConfig = siteConf
   const markers = [...raw.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => match[1]);
   const allowed = new Map(retrieved.hits.map((hit) => [hit.id, hit]));
   const validIds = [...new Set(markers.filter((id) => allowed.has(id)))];
-  const text = raw.replace(/\[\[[^\]]+\]\]/g, '').replace(/\s{2,}/g, ' ').trim();
+  let text = raw.replace(/\[\[[^\]]+\]\]/g, '').replace(/\s{2,}/g, ' ').trim();
   const sources = validIds.map((id) => ({ id, title: allowed.get(id).title, link: allowed.get(id).link ?? null }));
   const coverage = retrieved.coverage;
   if (coverage === 'GIVEN' && !validIds.length) {
     console.warn('agent_uncited', JSON.stringify({ coverage, hit_count: retrieved.hits.length }));
   }
-  const contact = retrieved.business ? buildContactPayload(contactConfig) : null;
+  let contact = retrieved.business ? buildContactPayload(contactConfig) : null;
+  let contactReason = contact ? (retrieved.contactReason || 'keyword') : null;
+  // Nie auf eine Karte verweisen, die nicht angezeigt wird: Verweist das Modell
+  // trotzdem darauf, erscheint der Kontakt-Zustand; ohne freigegebenen Kontakt
+  // wird der Verweis-Satz entfernt.
+  if (!contact && mentionsContactCard(text)) {
+    contact = buildContactPayload(contactConfig);
+    if (contact) contactReason = 'card_reference';
+    else text = stripCardReferences(text);
+  }
   const waypoint = !contact ? buildWaypointPayload(retrieved, validIds) : null;
-  return {
+  const payload = {
     text,
     sources,
     contact_card: Boolean(contact),
@@ -147,6 +158,13 @@ function buildFinalPayload(result, provider, retrieved, contactConfig = siteConf
     provider,
     model: result.model,
   };
+  return withFunnelMeta(payload, { contactReason });
+}
+
+// Interne Funnel-Metadaten: nicht aufzählbar, gehen also nie ins JSON an den Browser.
+function withFunnelMeta(payload, meta) {
+  Object.defineProperty(payload, 'funnelMeta', { value: meta, enumerable: false });
+  return payload;
 }
 
 function providerFailureReason(error, response) {
@@ -190,7 +208,7 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, con
     },
   });
 
-  const retrieved = await search({
+  const searched = await search({
     query: input.prompt,
     history: input.history,
     lastSourceIds: input.lastSourceIds,
@@ -204,6 +222,16 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, con
       : null,
   });
 
+  // Intent-Flag aus der Konversation ergänzt die Stichwortliste aus search.js.
+  const intent = detectContactIntent({ text: input.prompt, history: input.history });
+  const business = Boolean(searched.business) || intent.business;
+  const retrieved = {
+    ...searched,
+    business,
+    contactReason: searched.business ? 'keyword' : intent.reason,
+  };
+  const contactShown = business && Boolean(buildContactPayload(config.contact));
+
   voice?.retrieved();
   if (voice?.signal.aborted) {
     return { ok: false, status: 499, errorPayload: { error: 'cancelled' } };
@@ -213,7 +241,10 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, con
     await runWorkerTools(env.AGENT_TOOLS, { retrieved, params: input.params }, emitEvent);
   }
 
-  const messages = buildAgentMessages(input, retrieved);
+  const messages = buildAgentMessages(input, retrieved, {
+    shown: contactShown,
+    offer: contactOfferText(config.contact, input.prompt),
+  });
   const attempted = [];
   const startedAt = Date.now();
   const stageMs = () => Math.min(AGENT_TIMEOUT_MS, AGENT_TOTAL_BUDGET_MS - (Date.now() - startedAt));
@@ -712,13 +743,20 @@ function clampParams(value, config = siteConfig) {
   return out;
 }
 
-function buildAgentMessages({ prompt, history, params }, retrieved) {
+function contactOfferText(contactConfig, prompt) {
+  if (!contactConfig || contactConfig.approved !== true) return '';
+  const offer = contactConfig.offer;
+  if (!offer || typeof offer !== 'object') return '';
+  return String((isEnglish(String(prompt ?? '')) ? offer.en : offer.de) || offer.de || '').trim();
+}
+
+function buildAgentMessages({ prompt, history, params }, retrieved, contact = null) {
   const messages = [];
   const hasEarlierReply = history.some((item) => item.role === 'assistant');
   const visitorSetsLook = /\b(warmer|cooler|softer|sharper|shorter|longer|wärmer|kühler|weicher|schärfer|kürzer|ausführlicher)\b/i.test(prompt)
     || /(?<![\p{L}\p{N}_])bunt(?:er|es|e)?(?![\p{L}\p{N}_])/iu.test(prompt)
     || hasColorIntent(prompt);
-  messages.push({ role: "system", content: buildServerPrompt({ persona, params, retrieved, fallback: FALLBACK_DE, hasEarlierReply: hasEarlierReply || visitorSetsLook }) });
+  messages.push({ role: "system", content: buildServerPrompt({ persona, params, retrieved, fallback: FALLBACK_DE, hasEarlierReply: hasEarlierReply || visitorSetsLook, contact }) });
   for (const item of history) {
     messages.push({ role: item.role, content: item.content });
   }

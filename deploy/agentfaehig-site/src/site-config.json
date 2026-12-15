@@ -2,7 +2,12 @@
   "contact": {
     "booking_url": "https://cal.com/human-agent-interface/agent-check",
     "email": "hallo@samuelfleig.com",
-    "approved": true
+    "approved": true,
+    "offer": {
+      "de": "ein kostenloser 20-Minuten-HAI-Fit-Call mit Samuel",
+      "en": "a free 20-minute HAI fit call with Samuel",
+      "duration_minutes": 20
+    }
   },
   "pricing": {
     "stance": null,
@@ -12,7 +17,7 @@
     "enabled": true,
     "provider": "calcom",
     "timezone": "Europe/Berlin",
-    "duration_minutes": 30,
+    "duration_minutes": 20,
     "horizon_days": 14,
     "requires_confirmation": true
   },

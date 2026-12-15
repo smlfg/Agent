@@ -32,14 +32,14 @@ const COPY = Object.freeze({
     ariaLabel: 'Kontakt',
     label: 'Direkt zu Samuel',
     previewBadge: 'Vorschau',
-    bookAction: 'Termin wählen',
+    bookAction: 'Kostenloser Fit-Call · 20 Min',
     previewNote: 'Lokale Vorschau — noch kein echter Buchungslink aktiv.',
   },
   en: {
     ariaLabel: 'Contact',
     label: 'Reach Samuel directly',
     previewBadge: 'Preview',
-    bookAction: 'Choose a time',
+    bookAction: 'Free fit call · 20 min',
     previewNote: 'Local preview — no live booking link configured yet.',
   },
 });

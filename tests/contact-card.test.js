@@ -80,7 +80,7 @@ test('renderContactCard builds links safely using textContent and no innerHTML',
   assert.equal(actions[0].attributes.href, 'https://example.org/book');
   assert.equal(actions[0].attributes.target, '_blank');
   assert.equal(actions[0].attributes.rel, 'noopener noreferrer');
-  assert.equal(actions[0].textContent, 'Termin wählen');
+  assert.equal(actions[0].textContent, 'Kostenloser Fit-Call · 20 Min');
 
   assert.equal(actions[1].tag, 'a');
   assert.equal(actions[1].attributes.href, 'mailto:samuel@example.org');
