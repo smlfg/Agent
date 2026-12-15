@@ -91,3 +91,15 @@ test('contactRules: Angebot und Kartenzustand werden eindeutig formuliert', () =
   assert.match(shown, /appears below your answer/);
   assert.match(contactRules({ shown: false }).join(' '), /Never mention a contact card/);
 });
+
+test('Fallback: Englisch bei englischer Frage, ohne Kontaktfreigabe kein Kartenverweis', async () => {
+  const { buildFallbackPayload } = await import('../src/worker.js');
+  const en = buildFallbackPayload({ prompt: 'What can you do for my team?', reason: 'providers_unavailable', attempts: ['minimax'] });
+  assert.match(en.text, /language model isn't responding/);
+  assert.equal(en.contact_card, true);
+  const plain = buildFallbackPayload({ prompt: 'Hallo', contactConfig: { approved: false }, reason: 'no_provider' });
+  assert.equal(plain.contact_card, false);
+  assert.equal('contact' in plain, false);
+  assert.doesNotMatch(plain.text, /unter dieser Antwort|below/);
+});
+

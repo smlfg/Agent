@@ -270,7 +270,7 @@ test('provider fallback emits switch events then openrouter success', async () =
   });
 });
 
-test('all providers fail: system.error and agent.error 503', async () => {
+test('all providers fail: system.error event, then fallback agent.result instead of 503', async () => {
   await withFetch(async (url) => {
     return String(url).includes('minimax') ? minimax429() : new Response('', { status: 500 });
   }, async () => {
@@ -286,8 +286,10 @@ test('all providers fail: system.error and agent.error 503', async () => {
     );
     const out = await streamSse(res);
     assert.ok(out.agentEvents.some((e) => e.type === 'system.error'));
-    assert.equal(out.error?.status, 503);
-    assert.equal(out.error?.error, 'providers_unavailable');
+    assert.equal(out.error, null);
+    assert.equal(out.result?.fallback, true);
+    assert.equal(out.result?.fallback_reason, 'providers_unavailable');
+    assert.equal(out.result?.contact_card, true);
   });
 });
 

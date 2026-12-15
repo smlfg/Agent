@@ -1,6 +1,6 @@
 // Verhalten von POST /api/agent ohne Netzwerk: fetch wird ersetzt.
 // Prüft die Anbieter-Reihenfolge (MiniMax → OpenAI-kompatibel → Workers AI),
-// die ehrliche 503-Antwort ohne Anbieter und die Origin-Sperre.
+// die feste Fallback-Antwort mit Kontakt-Zustand ohne Anbieter (statt 503) und die Origin-Sperre.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -91,7 +91,7 @@ test('MiniMax 429: fällt auf den OpenAI-kompatiblen Anbieter zurück', async ()
   assert.match(calls[1], /^https:\/\/openrouter\.ai\/api\/v1\/chat\/completions$/);
 });
 
-test('Kein Anbieter erreichbar: ehrliche 503 statt erfundener Antwort', async () => {
+test('Kein Anbieter erreichbar: feste Fallback-Antwort mit Kontakt-Zustand statt 503', async () => {
   await withFetch(async (url) => (String(url).includes('minimax') ? minimax429() : new Response('', { status: 500 })), async () => {
     const res = await worker.fetch(request(), {
       ASSETS,
@@ -100,11 +100,16 @@ test('Kein Anbieter erreichbar: ehrliche 503 statt erfundener Antwort', async ()
       OPENAI_BASE_URL: 'https://openrouter.ai/api/v1',
       OPENAI_MODEL: 'model',
     });
-    assert.equal(res.status, 503);
-    assert.deepEqual(await res.json(), {
-      error: 'providers_unavailable',
-      attempts: ['minimax', 'openai'],
-    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.fallback, true);
+    assert.equal(body.fallback_reason, 'providers_unavailable');
+    assert.deepEqual(body.attempts, ['minimax', 'openai']);
+    assert.equal(body.provider, 'fallback');
+    assert.equal(body.contact_card, true);
+    assert.equal(body.contact.booking_url, 'https://cal.com/human-agent-interface/agent-check');
+    assert.match(body.text, /Sprachmodell antwortet gerade nicht/);
+    assert.match(body.text, /20-Minuten-Fit-Call/);
   });
 });
 
@@ -147,7 +152,7 @@ test('Workers AI: choices-Form wird gelesen, Modell aus der Umgebung gilt', asyn
   });
 });
 
-test('Alle drei Anbieter scheitern: providers_unavailable mit Versuchsliste', async () => {
+test('Alle drei Anbieter scheitern: Fallback mit Versuchsliste statt 503', async () => {
   await withFetch(async (url) => (String(url).includes('minimax') ? minimax429() : new Response('', { status: 500 })), async () => {
     const res = await worker.fetch(request(), {
       ASSETS,
@@ -156,18 +161,21 @@ test('Alle drei Anbieter scheitern: providers_unavailable mit Versuchsliste', as
       OPENAI_MODEL: 'model',
       AI: { run: async () => { throw new Error('quota'); } },
     });
-    assert.equal(res.status, 503);
-    assert.deepEqual(await res.json(), {
-      error: 'providers_unavailable',
-      attempts: ['minimax', 'openai', 'workers-ai'],
-    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.fallback, true);
+    assert.deepEqual(body.attempts, ['minimax', 'openai', 'workers-ai']);
   });
 });
 
-test('Ohne Schlüssel: keine erfundene Antwort', async () => {
+test('Ohne Schlüssel: keine erfundene Antwort, sondern fester Fallback (no_provider)', async () => {
   const res = await worker.fetch(request(), { ASSETS });
-  assert.equal(res.status, 503);
-  assert.deepEqual(await res.json(), { error: 'no_provider' });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.fallback, true);
+  assert.equal(body.fallback_reason, 'no_provider');
+  assert.equal('attempts' in body, false);
+  assert.deepEqual(body.sources, []);
 });
 
 test('Fremde Origin wird abgelehnt', async () => {

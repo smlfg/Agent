@@ -354,13 +354,52 @@ export async function executeAgentTurn({ input, env, emitEvent, turnStartMs, con
     metadata: { code: errCode, attempts_count: attempted.length, attempts: attempted },
   });
 
+  // Statt 503: feste, ehrliche Antwort (kein erfundener Inhalt) mit Kontakt-Zustand.
   return {
-    ok: false,
-    status: 503,
-    errorPayload: !attempted.length
-      ? { error: 'no_provider' }
-      : { error: 'providers_unavailable', attempts: attempted },
+    ok: true,
+    payload: buildFallbackPayload({
+      prompt: input.prompt,
+      contactConfig: config.contact,
+      liveBooking,
+      reason: errCode,
+      attempts: attempted,
+    }),
   };
+}
+
+const FALLBACK_TEXT = Object.freeze({
+  de: {
+    contact: 'Mein Sprachmodell antwortet gerade nicht, deshalb kann ich dir jetzt keine inhaltliche Antwort geben. Wenn du mit Samuel über ein Vorhaben sprechen willst: Direkt unter dieser Antwort geht es zum kostenlosen 20-Minuten-Fit-Call.',
+    plain: 'Mein Sprachmodell antwortet gerade nicht. Versuch es gleich noch einmal.',
+  },
+  en: {
+    contact: "My language model isn't responding right now, so I can't give you a real answer. If you'd like to talk to Samuel about a project: the free 20-minute fit call is right below this answer.",
+    plain: "My language model isn't responding right now. Please try again in a moment.",
+  },
+});
+
+/**
+ * Feste Antwort, wenn kein Modell antwortet (alle Stufen gescheitert, kein Anbieter
+ * konfiguriert oder Zeitbudget aufgebraucht). Deutsch, außer der Besucher schreibt
+ * erkennbar Englisch. Schließt den Kontakt-Zustand ein, sofern freigegeben.
+ */
+export function buildFallbackPayload({ prompt = '', contactConfig = siteConfig.contact, liveBooking = false, reason = 'providers_unavailable', attempts = [] } = {}) {
+  const copy = isEnglish(String(prompt)) ? FALLBACK_TEXT.en : FALLBACK_TEXT.de;
+  const contact = buildContactPayload(contactConfig);
+  const payload = {
+    text: contact ? copy.contact : copy.plain,
+    sources: [],
+    contact_card: Boolean(contact),
+    ...(contact ? { contact: liveBooking ? { ...contact, live_slots: true } : contact } : {}),
+    waypoint_card: false,
+    coverage: 'NOT_COVERED',
+    fallback: true,
+    fallback_reason: reason,
+    ...(attempts.length ? { attempts: [...attempts] } : {}),
+    provider: 'fallback',
+    model: null,
+  };
+  return withFunnelMeta(payload, { contactReason: contact ? 'fallback' : null, fallback: reason });
 }
 
 export function buildContactPayload(contactConfig) {
