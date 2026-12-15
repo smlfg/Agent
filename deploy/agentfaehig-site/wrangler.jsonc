@@ -13,6 +13,9 @@
     "run_worker_first": ["/api/*"]
   },
   "ai": { "binding": "AI" },
+  // Funnel-Zähler (src/funnel-events.js): nur Ereignis, Verkehrsart, Grund, Sprache.
+  // Workers Free: 100.000 Data Points/Tag inklusive; laut Cloudflare-Doku derzeit ohne Abrechnung.
+  "analytics_engine_datasets": [{ "binding": "FUNNEL_EVENTS", "dataset": "agentfaehig_funnel" }],
   "vars": {
     "MINIMAX_MODEL": "MiniMax-M3.1-Flash",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",

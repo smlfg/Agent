@@ -67,10 +67,14 @@ test('disabled worker keeps booking routes 404 and exposes approved Stage 1 cont
   assert.equal(agentRes.status, 200);
   const body = await agentRes.json();
   assert.equal(body.contact_card, true);
+  // contact.track_clicks: der Link läuft über den zählenden Weiterleitungs-Endpunkt.
   assert.deepEqual(body.contact, {
-    booking_url: 'https://cal.com/human-agent-interface/agent-check',
+    booking_url: 'https://www.xn--agentfhig-02a.de/api/go/fit-call',
     email: 'hallo@samuelfleig.com',
   });
+  const go = await worker.fetch(new Request(body.contact.booking_url), { ASSETS: { fetch: () => new Response('asset') } });
+  assert.equal(go.status, 302);
+  assert.equal(go.headers.get('location'), 'https://cal.com/human-agent-interface/agent-check');
 
   const nonBusinessRes = await worker.fetch(agentRequest('Hallo'), {
     ASSETS,

@@ -107,7 +107,7 @@ test('Kein Anbieter erreichbar: feste Fallback-Antwort mit Kontakt-Zustand statt
     assert.deepEqual(body.attempts, ['minimax', 'openai']);
     assert.equal(body.provider, 'fallback');
     assert.equal(body.contact_card, true);
-    assert.equal(body.contact.booking_url, 'https://cal.com/human-agent-interface/agent-check');
+    assert.equal(body.contact.booking_url, 'https://www.xn--agentfhig-02a.de/api/go/fit-call');
     assert.match(body.text, /Sprachmodell antwortet gerade nicht/);
     assert.match(body.text, /20-Minuten-Fit-Call/);
   });
