@@ -25,7 +25,9 @@ const index = new MiniSearch({
 });
 index.addAll(chunks);
 
-const businessWords = /\b(preis|preise|kostet|kosten|angebot|angebote|termin|buchen|buchung|zusammenarbeit|beauftragen|hire|price|prices|cost|costs|quote|book|booking|collaborat|commission|contact)\b/i;
+// Kontakt-Bedarf (Stichworte). Ergänzt durch das Intent-Flag aus src/agent/contact-intent.js.
+// "Gespräch" zählt nur mit Kontext (mit/vereinbaren/führen), sonst löst "Merkst du dir das Gespräch?" aus.
+const businessWords = /\b(preis|preise|kostet|kosten|angebot|angebote|termin|termine|buchen|buchung|zusammenarbeit|zusammenarbeiten|beauftragen|erstgespr(?:ä|ae)ch|gespr(?:ä|ae)ch\s+(?:mit|vereinbaren|f(?:ü|ue)hren)|kontakt|kontaktieren|anfrage|beratung|vereinbaren|call|hire|price|prices|cost|costs|quote|book|booking|collaborat\w*|commission\w*|contact)\b/i;
 
 function cosine(a, b) {
   if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || !a.length) return -1;
