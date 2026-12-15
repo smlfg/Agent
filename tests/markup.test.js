@@ -12,8 +12,12 @@ function tagWith(pattern, source = html) {
   return match[0];
 }
 
-test('document declares English', () => {
-  assert.match(html, /<html[^>]*\blang="en"/i);
+test('document declares German (Hauptmarkt), with an invisible meta description', () => {
+  assert.match(html, /<html[^>]*\blang="de"/i);
+  const meta = tagWith('name="description"');
+  assert.ok(meta.toLowerCase().startsWith('<meta'), 'description lives in a meta tag, not on the surface');
+  const content = meta.match(/content="([^"]+)"/)?.[1] || '';
+  assert.ok(content.length >= 50 && content.length <= 160, 'description length ' + content.length);
 });
 
 test('document has a main landmark and an sr-only h1', () => {
