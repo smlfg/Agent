@@ -23,6 +23,7 @@ import {
 } from './booking/booking-registry.js';
 import { hasColorIntent } from '../../../src/surface/color-lexicon.js';
 import { detectContactIntent, mentionsContactCard, stripCardReferences } from '../../../src/agent/contact-intent.js';
+import { FIT_CALL_PATH, classifyTraffic, recordAgentTurn, recordFunnelEvent, trackedContact } from './funnel-events.js';
 import { isEnglish } from '../../../src/voice/speech-text.js';
 
 const MINIMAX_BASE_URL = "https://api.minimax.io/v1";
@@ -432,9 +433,10 @@ export function createWorkerHandler(config = siteConfig, { bookingAdapter = null
         return upgradeVoice(request, env, {
           allowed: isAllowedOrigin(request, url),
           limited: () => isRateLimited(clientIp(request)),
-          answer: (payload, voice) => agentAnswer(payload, env, effectiveConfig, liveBooking, voice),
+          answer: (payload, voice) => agentAnswer(payload, env, effectiveConfig, liveBooking, voice, { request, url }),
         });
       }
+      if (url.pathname === FIT_CALL_PATH) return handleFitCallRedirect(request, url, env, effectiveConfig);
       if (url.pathname === "/api/agent") return handleAgent(request, env, ctx, effectiveConfig, liveBooking);
       if (effectiveConfig.booking_slots?.enabled === true) {
         if (url.pathname === "/api/booking/slots") {
@@ -595,7 +597,38 @@ async function handleBookingReserve(request, env, config, options) {
   }, 201);
 }
 
-async function agentAnswer(payload, env, config, liveBooking, voice) {
+// Kontakt-Link (optional über den Zähl-Endpunkt) und Funnel-Ereignisse eines fertigen Zuges.
+function finishTurn(outcomePayload, env, config, { request, url, prompt }) {
+  const traffic = classifyTraffic({ request, url, prompt });
+  const lang = isEnglish(String(prompt || '')) ? 'en' : 'de';
+  trackedContact(outcomePayload, { origin: url?.origin, traffic, contactConfig: config.contact });
+  recordAgentTurn(env, outcomePayload, { traffic, lang });
+  return outcomePayload;
+}
+
+// GET /api/go/fit-call: zählt den Klick (ohne Cookies, ohne personenbezogene Daten)
+// und leitet auf den freigegebenen Buchungslink weiter.
+function handleFitCallRedirect(request, url, env, config) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return json({ error: 'Only GET requests are accepted.' }, 405, { Allow: 'GET, HEAD' });
+  }
+  const target = buildContactPayload(config.contact)?.booking_url;
+  if (!target) return json({ error: 'not_found' }, 404);
+  if (request.method === 'GET') {
+    recordFunnelEvent(env, 'fit_call_click', { traffic: classifyTraffic({ request, url }), reason: 'redirect' });
+  }
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: target,
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  });
+}
+
+async function agentAnswer(payload, env, config, liveBooking, voice, visit = {}) {
   const input = normalizeAgentInput(payload, config);
   if (!input.ok) return json({ error: input.error }, 400);
   if (isPhoneHomePhrase(input.value.prompt) && config.contact?.approved === true) {
@@ -605,7 +638,9 @@ async function agentAnswer(payload, env, config, liveBooking, voice) {
   const outcome = await executeAgentTurn({
     input: input.value, env, emitEvent: null, turnStartMs: Date.now(), config, liveBooking, voice,
   });
-  if (outcome.ok) return json(outcome.payload, 200);
+  if (outcome.ok) {
+    return json(finishTurn(outcome.payload, env, config, { ...visit, prompt: input.value.prompt }), 200);
+  }
   return json(outcome.errorPayload, outcome.status);
 }
 
@@ -657,7 +692,7 @@ async function handleAgent(request, env, ctx, config = siteConfig, liveBooking =
       config,
       liveBooking,
     });
-    if (outcome.ok) return json(outcome.payload, 200);
+    if (outcome.ok) return json(finishTurn(outcome.payload, env, config, { request, url, prompt: input.value.prompt }), 200);
     return json(outcome.errorPayload, outcome.status);
   }
 
@@ -690,6 +725,7 @@ async function handleAgent(request, env, ctx, config = siteConfig, liveBooking =
       });
 
       if (outcome.ok) {
+        finishTurn(outcome.payload, env, config, { request, url, prompt: input.value.prompt });
         writeChain = writeChain
           .then(() => writer.write(encoder.encode(formatSseFrame('agent.result', outcome.payload))))
           .catch(() => {});

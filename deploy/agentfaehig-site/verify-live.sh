@@ -24,10 +24,11 @@ if grep -q 'id="composer-input"' <<<"$(curl -s -m 20 "$HAI/")"; then echo "FAIL 
 check "HAI /datenschutz/"                      "$HAI/datenschutz/"          200 '-'
 check "HAI /impressum/"                        "$HAI/impressum/"            200 '-'
 # /api/agent muss JSON liefern (Antwort oder ehrlicher Fehler), nie HTML.
-api="$(curl -s -m 30 -X POST "$AF/api/agent" -H 'Content-Type: application/json' -H "Origin: $AF" -d '{"prompt":"ping from verify-live"}' -w '\n%{http_code}')"
+api="$(curl -s -m 30 -X POST "$AF/api/agent" -H 'Content-Type: application/json' -H "Origin: $AF" -H 'x-agentfaehig-traffic: test' -d '{"prompt":"ping from verify-live"}' -w '\n%{http_code}')"
 code="${api##*$'\n'}"; json="${api%$'\n'*}"
-# Grün nur mit echter Agentenantwort. {"error":"no_provider"} ist JSON, aber keine Antwort.
-if printf '%s' "$json" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{try{const j=JSON.parse(d);process.exit(typeof j.text==="string"&&j.text.trim()?0:2)}catch{process.exit(1)}})' 2>/dev/null; then
+# Grün nur mit echter Agentenantwort. {"error":"no_provider"} ist JSON, aber keine Antwort;
+# die feste Fallback-Antwort (fallback:true) ist ebenfalls keine Modellantwort.
+if printf '%s' "$json" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{try{const j=JSON.parse(d);process.exit(typeof j.text==="string"&&j.text.trim()&&j.fallback!==true?0:2)}catch{process.exit(1)}})' 2>/dev/null; then
   echo "ok   agentfähig /api/agent antwortet mit text (HTTP $code): $(printf '%s' "$json" | head -c 120)"
 else
   echo "FAIL agentfähig /api/agent: HTTP $code, keine Agentenantwort — $(printf '%s' "$json" | head -c 140)"

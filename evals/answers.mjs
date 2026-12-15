@@ -38,14 +38,16 @@ async function ask(prompt, history, lastSourceIds) {
   n += 1;
   const req = new Request('https://www.xn--agentfhig-02a.de/api/agent', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin: 'https://www.xn--agentfhig-02a.de', 'cf-connecting-ip': `10.0.0.${n}` },
+    headers: { 'content-type': 'application/json', origin: 'https://www.xn--agentfhig-02a.de', 'x-agentfaehig-traffic': 'synthetic', 'cf-connecting-ip': `10.0.0.${n}` },
     body: JSON.stringify({ prompt, history, last_source_ids: lastSourceIds, params: {} }),
   });
   const res = liveUrl
-    ? await fetch(`${liveUrl}/api/agent`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://www.xn--agentfhig-02a.de' }, body: await req.text() })
+    ? await fetch(`${liveUrl}/api/agent`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://www.xn--agentfhig-02a.de', 'x-agentfaehig-traffic': 'synthetic' }, body: await req.text() })
     : await worker.fetch(req, env);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) body.text = body.text ?? '', body.error = body.error ?? `HTTP ${res.status}`;
+  // Die feste Fallback-Antwort ist keine Modellantwort.
+  if (body.fallback === true) body.error = body.error ?? `fallback: ${body.fallback_reason}`;
   return body;
 }
 

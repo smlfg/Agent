@@ -82,7 +82,7 @@ export default class MiniMaxConversationProvider {
       const response = await worker.fetch(new Request('http://localhost/api/agent', {
         method: 'POST',
         // A fresh address per conversation keeps the Worker's rate limit out of the way.
-        headers: { 'content-type': 'application/json', 'cf-connecting-ip': `eval-${process.pid}-${conversation}` },
+        headers: { 'content-type': 'application/json', 'x-agentfaehig-traffic': 'synthetic', 'cf-connecting-ip': `eval-${process.pid}-${conversation}` },
         body: JSON.stringify({ prompt: visitor, history: history.slice(-6), params: surface.toLegacyParams(), last_source_ids: lastSourceIds }),
       }), env);
       const data = await response.json();
