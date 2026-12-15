@@ -270,6 +270,20 @@ async function handleAgent(request, env, config = siteConfig, liveBooking = fals
     if (phone) return json(phone);
   }
 
+  const question = input.value.prompt.toLowerCase().trim().replace(/[.!?]+$/, '').trim();
+  const asksForContact = /^(?:kontakt(?:weg(?:e)?|daten|möglichkeit(?:en)?)?|wie (?:kann ich samuel (?:erreichen|kontaktieren)|erreiche ich samuel))$/.test(question);
+  if (asksForContact) {
+    const contact = buildContactPayload(config.contact);
+    if (contact) {
+      const options = [contact.email && 'per E-Mail', contact.booking_url && 'über den Buchungslink'].filter(Boolean);
+      return json({
+        text: 'Du erreichst Samuel ' + options.join(' oder ') + '.',
+        provider: 'contact', contact_card: true,
+        contact: liveBooking ? { ...contact, live_slots: true } : contact,
+      });
+    }
+  }
+
   const retrieved = await search({
     query: input.value.prompt,
     history: input.value.history,

@@ -11,6 +11,14 @@ Stand: 01.12.2026 (Nachtrag UX/Legal-Footer + Classic-CTA; zuvor Live-Deploy `fe
 
 - **Living Surface · KI-Transparenzhinweis (DSGVO / EU AI Act Art. 50):** In [`src/living-surface.html`](../src/living-surface.html) steht im `.site-footer` ein deutscher Hinweis „Du sprichst mit einer KI …“ inkl. absolutem Link `https://www.human-agent-interface.com/datenschutz/#ki-chat`; Styling in [`src/styles/footer.css`](../src/styles/footer.css) (`.site-ai-notice`). Kein Deploy in diesem Nachtrag.
 
+## Kontaktweg · Korrektur nach Live-Test
+
+Der lokale Worker reproduzierte für „kontaktweg“ HTTP 200 mit
+`contact_card: false`. Direkte deutsche Kontaktfragen liefert er jetzt aus
+der freigegebenen Kontaktkonfiguration mit passender Antwort und Karte.
+Der Regressionstest steht in `deploy/agentfaehig-site/test/booking-adapter.test.mjs`.
+Die Korrektur ist lokal geprüft, die Live-Verifikation steht aus.
+
 ## Telefon-Easter-Egg · lokale Umsetzung
 
 „Nach Hause telefonieren“ oder „E.T. telefonieren nach Hause“ öffnet eine animierte

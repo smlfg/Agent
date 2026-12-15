@@ -257,3 +257,16 @@ test('phone-home returns the configured number only for the current trigger', as
     assert.equal(data.contact?.phone, undefined);
   }
 });
+
+test('Kontaktweg returns matching approved contact actions without a model', async () => {
+  for (const prompt of ['kontaktweg', 'Kontakt', 'Wie erreiche ich Samuel?']) {
+    const res = await worker.fetch(agentRequest(prompt), { ASSETS });
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.contact_card, true);
+    assert.equal(body.text, 'Du erreichst Samuel per E-Mail oder über den Buchungslink.');
+    assert.equal(body.contact.email, 'hallo@samuelfleig.com');
+    assert.ok(body.contact.booking_url);
+    assert.equal(body.contact.phone, undefined);
+  }
+});
