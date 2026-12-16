@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "built_at": "2026-12-07T19:23:56.619Z",
+  "built_at": "2026-12-16T09:38:41.890Z",
   "chunks": [
     {
       "id": "about-samuel",
@@ -2385,6 +2385,30 @@
       "link": null,
       "source_kind": "manual",
       "hash": "sha256:51a67096f9186d1648a498db2ad6110b78efed27d74d683f195e1bd082acdcc2"
+    },
+    {
+      "id": "kj-contact-fit-call",
+      "title": "Kostenloser 20-Minuten-HAI-Fit-Call",
+      "text": "Wer mit Samuel über ein Vorhaben sprechen will, bucht einen kostenlosen 20-minütigen HAI-Fit-Call über Cal.com. Im Gespräch klärt Samuel, ob und wie Human Agent Interface zum Vorhaben passt. Termine werden nicht im Chat vereinbart, und im Chat werden keine Preise genannt; ein Angebot entsteht erst, wenn der Bedarf bekannt ist.",
+      "topics": [
+        "Kontakt",
+        "Termin",
+        "Fit-Call",
+        "Erstgespräch"
+      ],
+      "aliases": [
+        "Termin mit Samuel",
+        "Erstgespräch",
+        "Fit-Call",
+        "mit Samuel sprechen",
+        "Kontakt aufnehmen"
+      ],
+      "waypoints": [
+        "*"
+      ],
+      "link": "https://cal.com/human-agent-interface/agent-check",
+      "source_kind": "manual",
+      "hash": "sha256:1343ed1d14bbbce72de02d3629af52a0044f7de721ab015fc3d6038423d70b50"
     },
     {
       "id": "kj-faq-0",
