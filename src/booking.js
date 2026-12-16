@@ -42,7 +42,7 @@ export function mountBooking(panel, lang = 'de') {
       <fieldset hidden>
         <div class="booking-person"><label>Name<input data-name required minlength="2" maxlength="120" autocomplete="name"></label>
         <label>E-Mail<input data-email type="email" required maxlength="254" autocomplete="email"></label></div>
-        <p class="contact-card-note"><span data-notice></span> <a data-privacy href="https://www.human-agent-interface.com/datenschutz/" target="_blank" rel="noopener noreferrer"></a></p>
+        <p class="contact-card-note"><span data-notice></span> <a data-privacy href="/datenschutz/" target="_blank" rel="noopener noreferrer"></a></p>
         <div data-challenge></div><button class="contact-card-action contact-card-action--primary" disabled></button>
       </fieldset>
     </form>`;

@@ -31,6 +31,13 @@ else
   echo "FAIL agentfähig KI-Hinweis zeigt nicht auf /datenschutz/#ki-chat"; fail=1
 fi
 if grep -qF 'href="/datenschutz/"' <<<"$af_home"; then echo "ok   agentfähig Footer-Datenschutz zeigt auf /datenschutz/"; else echo "FAIL agentfähig Footer-Datenschutz zeigt nicht auf /datenschutz/"; fail=1; fi
+af_classic="$(curl -s -m 20 "$AF/classic/")"
+if grep -qF 'href="/datenschutz/">Datenschutz' <<<"$af_classic" && ! grep -qF 'human-agent-interface.com/datenschutz' <<<"$af_classic"; then
+  echo "ok   agentfähig /classic/ Datenschutz zeigt auf /datenschutz/"
+else
+  echo "FAIL agentfähig /classic/ Datenschutz zeigt nicht auf /datenschutz/"; fail=1
+fi
+if curl -s -m 20 "$AF/datenschutz/" | grep -qF 'id="spracheingabe"'; then echo "ok   agentfähig /datenschutz/ Anker spracheingabe"; else echo "FAIL agentfähig /datenschutz/ ohne Anker spracheingabe"; fail=1; fi
 check "HAI /datenschutz/"                      "$HAI/datenschutz/"          200 '-'
 check "HAI /impressum/"                        "$HAI/impressum/"            200 '-'
 # /api/agent muss JSON liefern (Antwort oder ehrlicher Fehler), nie HTML.

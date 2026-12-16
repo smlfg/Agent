@@ -202,18 +202,12 @@
         color: var(--ink);
       }
 
-      @media (max-width: 620px) {
-        .brand span:not(.brand-mark) {
-          display: none;
-        }
-      }
     </style>
 </head>
   <body>
     <header class="page-head">
       <div class="wrap">
         <a class="brand" href="/" aria-label="agentfähig Startseite">
-          <span class="brand-mark">af</span>
           <span>agentfähig</span>
         </a>
       </div>
@@ -244,7 +238,7 @@
 
       <h2>2. Hosting und Auslieferung über Cloudflare</h2>
       <p>
-        Alle oben genannten Websites werden über Cloudflare ausgeliefert. Sie laufen als Cloudflare Workers mit statischen
+        Diese Website wird über Cloudflare ausgeliefert. Sie läuft als Cloudflare Workers mit statischen
         Dateien. Anbieter ist die Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA.
       </p>
       <p>Beim Aufruf verarbeitet Cloudflare technisch notwendige Verbindungsdaten. Dazu gehören insbesondere:</p>
@@ -260,7 +254,7 @@
         erforderlich.
       </p>
       <p>
-        Für alle oben genannten Websites sind zusätzlich Cloudflare-Worker-Protokolle (Workers Logs) aktiviert. Sie erfassen zu
+        Für diese Website sind zusätzlich Cloudflare-Worker-Protokolle (Workers Logs) aktiviert. Sie erfassen zu
         jedem Aufruf die genannten Daten einschließlich der Anfrage-Header. Cloudflare löscht diese Protokolle automatisch nach
         spätestens 7 Tagen.
       </p>
@@ -277,7 +271,7 @@
 
       <h2>3. Cloudflare Web Analytics</h2>
       <p>
-        Cloudflare kann auf einzelnen der oben genannten Websites Web Analytics aktivieren. Ist das Beacon eingeschaltet, fügt Cloudflare
+        Cloudflare kann auf dieser Website Web Analytics aktivieren. Ist das Beacon eingeschaltet, fügt Cloudflare
         ein Skript unter <code>/cdn-cgi/rum</code> ein, das aggregierte Nutzungsdaten erhebt (zum Beispiel aufgerufene Seite, Ladezeiten,
         Herkunftsland, verweisende Seite). Nach Angaben von Cloudflare arbeitet dieses Verfahren ohne Cookies und ohne websiteübergreifende
         Wiedererkennung. Die Aktivierung ist domainbezogen: Das Beacon wird nicht automatisch auf jeder genannten Domain eingebunden. Cloudflare Web Analytics (Browser-Skript) ist auf agentfähig.de nicht aktiv. Es gibt nur die unten beschriebene serverseitige Zählung ohne Cookies.
@@ -398,7 +392,7 @@
         Anbietern angebotene Garantien nach Art. 46 DSGVO (Standardvertragsklauseln), soweit verfügbar, sowie — soweit anwendbar — auf
         Angemessenheitsbeschlüsse. Es findet <strong>keine</strong> automatisierte Entscheidung im Sinne von Art. 22 DSGVO statt.
       </p>
-      <p><strong>Spracheingabe im Browser (Web Speech API)</strong></p>
+      <p id="spracheingabe"><strong>Spracheingabe im Browser (Web Speech API)</strong></p>
       <p>
         Optional können Sie auf agentfähig.de Text per Mikrofon eingeben. Dafür nutzt die Seite die im Browser verfügbare Web Speech API
         (<code>SpeechRecognition</code> bzw. <code>webkitSpeechRecognition</code> in <code>voice/mic.js</code>). Es gibt <strong>keinen
@@ -479,7 +473,7 @@
           Standardvertragsklauseln, die der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB) anerkannt hat.
         </li>
         <li>
-          <strong>Weltweit:</strong> Cloudflare liefert die Websites über ein weltweites Netz aus; technische Verbindungsdaten können
+          <strong>Weltweit:</strong> Cloudflare liefert die Website über ein weltweites Netz aus; technische Verbindungsdaten können
           dabei in dem Rechenzentrum bearbeitet werden, das Ihrem Standort am nächsten liegt.
         </li>
       </ul>

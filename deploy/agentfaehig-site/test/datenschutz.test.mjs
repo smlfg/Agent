@@ -28,3 +28,16 @@ test('KI-Hinweis der Living Surface zeigt auf die eigene Datenschutzseite', () =
   assert.match(html, /href="\/datenschutz\/#ki-chat"/);
   assert.doesNotMatch(html, /human-agent-interface\.com\/datenschutz/);
 });
+
+test('Mikrofon-Hinweis, Kontaktkarte und /classic/ verlinken die eigene Datenschutzseite', () => {
+  const mic = read('../../../src/voice/mic.js');
+  assert.match(mic, /CONSENT_PRIVACY_URL =\s*'\/datenschutz\/#spracheingabe'/);
+  const page = read('../../../src/datenschutz-agentfaehig.html');
+  assert.match(page, /id="spracheingabe"/);
+  const booking = read('../../../src/booking.js');
+  assert.match(booking, /data-privacy href="\/datenschutz\/"/);
+  const classic = read('../classic-source/agentfaehig-classic-2026-10-08.html');
+  assert.match(classic, /href="\/datenschutz\/">Datenschutz/);
+  assert.match(classic, /href="https:\/\/www\.human-agent-interface\.com\/impressum\/">Impressum/);
+  for (const src of [mic, booking, classic]) assert.doesNotMatch(src, /human-agent-interface\.com\/datenschutz/);
+});

@@ -34,7 +34,7 @@ test('speech constants stay stable for the surface', () => {
   assert.match(CONSENT_TEXT, /Spracherkennungsdienst/);
   assert.equal(
     CONSENT_PRIVACY_URL,
-    'https://www.human-agent-interface.com/datenschutz/#ki-chat',
+    '/datenschutz/#spracheingabe',
   );
   assert.equal(CONSENT_PRIVACY_LABEL, 'Datenschutz');
   assert.equal(CONSENT_VISIBLE_MS, 6000);

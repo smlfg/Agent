@@ -22,7 +22,7 @@ export const PROVISIONAL_CLASS = 'is-interim';
 export const CONSENT_TEXT =
   'Spracheingabe nutzt den Spracherkennungsdienst Ihres Browsers (z. B. Google in Chromium).';
 export const CONSENT_PRIVACY_URL =
-  'https://www.human-agent-interface.com/datenschutz/#ki-chat';
+  '/datenschutz/#spracheingabe';
 export const CONSENT_PRIVACY_LABEL = 'Datenschutz';
 
 const BCP47_LANG_RE = /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/;
