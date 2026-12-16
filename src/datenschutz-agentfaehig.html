@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#090a08">
+    <title>Datenschutzerklärung — agentfähig.de</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f7f1df;
+        --muted: #b7ad97;
+        --dim: #756d5e;
+        --void: #090a08;
+        --panel: rgba(247, 241, 223, 0.065);
+        --panel-strong: rgba(247, 241, 223, 0.13);
+        --line: rgba(247, 241, 223, 0.18);
+        --line-soft: rgba(247, 241, 223, 0.1);
+        --signal: #a7ff4f;
+        --copper: #ff9f5f;
+        --red: #ff4d4d;
+        --cyan: #7dd8ff;
+        --max: 1160px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 20% 10%, rgba(167, 255, 79, 0.12), transparent 26rem),
+          radial-gradient(circle at 80% 18%, rgba(255, 159, 95, 0.1), transparent 22rem),
+          linear-gradient(180deg, #090a08 0%, #11100d 48%, #070806 100%);
+        font-family: "Aptos", "Segoe UI", "Helvetica Neue", sans-serif;
+        line-height: 1.5;
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 72ch;
+        margin: 0 auto;
+        padding: 0 clamp(18px, 4vw, 40px);
+      }
+
+      .page-head {
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        background: rgba(247, 241, 223, 0.04);
+        color: var(--signal);
+      }
+
+      .brand:hover,
+      .brand:focus-visible {
+        color: var(--ink);
+      }
+
+      main {
+        padding: 40px 0 64px;
+      }
+
+      .notice {
+        margin: 0 0 36px;
+        padding: 14px 16px;
+        border-left: 3px solid var(--copper);
+        background: rgba(255, 159, 95, 0.1);
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+
+      h1 {
+        margin: 0 0 18px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 500;
+        font-size: clamp(2rem, 5vw, 3rem);
+        line-height: 1.02;
+      }
+
+      h2 {
+        scroll-margin-top: 16px;
+        margin: 40px 0 10px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 500;
+        font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+        line-height: 1.15;
+      }
+
+      p,
+      li {
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      p {
+        margin: 0 0 14px;
+      }
+
+      ul {
+        margin: 0 0 14px;
+        padding-left: 1.2em;
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      strong {
+        color: var(--ink);
+      }
+
+      code {
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 0.86em;
+        color: var(--ink);
+        background: var(--panel);
+        padding: 0.05em 0.3em;
+      }
+
+      main a {
+        color: var(--cyan);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        word-break: break-word;
+      }
+
+      .todo {
+        background: #ffd400;
+        color: #1a1400;
+        font-weight: 700;
+        padding: 0 0.22em;
+        border-radius: 2px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+
+      .meta {
+        margin: 0 0 14px;
+      }
+
+      footer {
+        padding: 28px 0;
+        border-top: 1px solid var(--line-soft);
+        color: var(--dim);
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+      }
+
+      footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .footer-links {
+        display: inline-flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .footer-links a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .footer-links a:hover,
+      .footer-links a:focus-visible {
+        color: var(--ink);
+      }
+
+      @media (max-width: 620px) {
+        .brand span:not(.brand-mark) {
+          display: none;
+        }
+      }
+    </style>
+</head>
+  <body>
+    <header class="page-head">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="agentfähig Startseite">
+          <span class="brand-mark">af</span>
+          <span>agentfähig</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h1>Datenschutzerklärung</h1>
+      <p>
+        Diese Erklärung informiert Sie nach Art. 13 DSGVO und, für Personen in der Schweiz, nach Art. 19 DSG (siehe Abschnitt 12) darüber, welche personenbezogenen Daten beim Besuch meiner Website agentfähig.de und
+        bei der Nutzung ihrer Funktionen verarbeitet werden. Sie gilt für:
+      </p>
+      <ul>
+        <li>agentfähig.de (xn--agentfhig-02a.de)</li>
+      </ul>
+      <p>
+        Die Angaben wurden aus dem tatsächlichen technischen Aufbau abgeleitet.
+      </p>
+
+      <h2>1. Verantwortlicher</h2>
+      <p>Verantwortlich für die Datenverarbeitung auf dieser Website ist:</p>
+      <p>
+        Samuel David Fleig<br>
+        Ahornweg 8<br>
+        69256 Mauer<br>
+        Deutschland<br>
+        E-Mail: <a href="mailto:hallo@samuelfleig.com">hallo@samuelfleig.com</a>
+      </p>
+
+      <h2>2. Hosting und Auslieferung über Cloudflare</h2>
+      <p>
+        Alle oben genannten Websites werden über Cloudflare ausgeliefert. Sie laufen als Cloudflare Workers mit statischen
+        Dateien. Anbieter ist die Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA.
+      </p>
+      <p>Beim Aufruf verarbeitet Cloudflare technisch notwendige Verbindungsdaten. Dazu gehören insbesondere:</p>
+      <ul>
+        <li>IP-Adresse des zugreifenden Geräts,</li>
+        <li>Datum und Uhrzeit des Zugriffs,</li>
+        <li>angeforderte URL und HTTP-Statuscode,</li>
+        <li>übertragene Datenmenge,</li>
+        <li>Browser- und Geräteangaben (User-Agent).</li>
+      </ul>
+      <p>
+        Diese Verarbeitung ist zur Auslieferung der Inhalte, zum sicheren und stabilen Betrieb und zur Abwehr von Angriffen
+        erforderlich.
+      </p>
+      <p>
+        Für alle oben genannten Websites sind zusätzlich Cloudflare-Worker-Protokolle (Workers Logs) aktiviert. Sie erfassen zu
+        jedem Aufruf die genannten Daten einschließlich der Anfrage-Header. Cloudflare löscht diese Protokolle automatisch nach
+        spätestens 7 Tagen.
+      </p>
+      <p class="meta">
+        <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an sicherem, stabilem und
+        performantem Betrieb).<br>
+        <strong>Empfänger:</strong> Cloudflare, Inc., als Auftragsverarbeiter nach Art. 28 DSGVO (Cloudflare Data Processing
+        Addendum).<br>
+        <strong>Drittland:</strong> Cloudflare betreibt ein weltweites Netz. Eine Verarbeitung außerhalb der EU, insbesondere in
+        den USA, ist möglich. Grundlage ist das EU-U.S. Data Privacy Framework (Art. 45 DSGVO), hilfsweise sind es die
+        EU-Standardvertragsklauseln (Art. 46 DSGVO).<br>
+        <strong>Speicherdauer:</strong> Worker-Protokolle werden nach spätestens 7 Tagen automatisch gelöscht.
+      </p>
+
+      <h2>3. Cloudflare Web Analytics</h2>
+      <p>
+        Cloudflare kann auf einzelnen der oben genannten Websites Web Analytics aktivieren. Ist das Beacon eingeschaltet, fügt Cloudflare
+        ein Skript unter <code>/cdn-cgi/rum</code> ein, das aggregierte Nutzungsdaten erhebt (zum Beispiel aufgerufene Seite, Ladezeiten,
+        Herkunftsland, verweisende Seite). Nach Angaben von Cloudflare arbeitet dieses Verfahren ohne Cookies und ohne websiteübergreifende
+        Wiedererkennung. Die Aktivierung ist domainbezogen: Das Beacon wird nicht automatisch auf jeder genannten Domain eingebunden. Cloudflare Web Analytics (Browser-Skript) ist auf agentfähig.de nicht aktiv. Es gibt nur die unten beschriebene serverseitige Zählung ohne Cookies.
+      </p>
+      <p class="meta">
+        <strong>Zweck:</strong> Reichweitenmessung und Verbesserung der Website — nur dort, wo das Beacon aktiv ist.<br>
+        <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO.<br>
+        <strong>Empfänger:</strong> Cloudflare, Inc.<br>
+        <strong>Drittland:</strong> Übermittlung in die USA, gestützt auf das EU-U.S. Data Privacy Framework — nur bei aktivem Beacon.<br>
+        <strong>Speicherdauer:</strong> Cloudflare hält die Rohdaten 7 Tage vor. Danach werden sie zusammengefasst (Stichprobe).
+        Ich kann die Auswertungen höchstens für die letzten 6 Monate einsehen.
+      </p>
+
+      <h2>3a. Serverseitige Zählung auf agentfähig.de</h2>
+      <p>
+        Wenn Sie dem Agenten auf agentfähig.de schreiben, zählt unser Server einzelne Ereignisse: eine Anfrage ging ein; ein Gesprächsbedarf wurde erkannt; der Weg zum Fit-Call wurde angezeigt; der Fit-Call-Link wurde geöffnet; der Agent musste eine Ausweichantwort geben, weil kein Sprachmodell antwortete.
+      </p>
+      <p>
+        Zu jedem Ereignis speichern wir nur seinen Namen, ob es ein echter, ein Test- oder ein automatisierter Aufruf war, einen technischen Grund (zum Beispiel welcher Modellanbieter geantwortet hat) und die Antwortsprache. <strong>Nicht</strong> gespeichert werden der Inhalt Ihrer Nachrichten, Ihre IP-Adresse, Ihre Browserkennung oder andere Kennungen. Wir setzen dafür keine Cookies und lesen nichts aus Ihrem Gerät aus. Einzelne Besuche lassen sich daraus nicht zurückverfolgen.
+      </p>
+      <p>
+        Die Zähldaten liegen bei Cloudflare (Workers Analytics Engine) und werden nach Cloudflare-Vorgabe nach drei Monaten gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse: zu verstehen, ob die Seite Besuchern weiterhilft und ob der Agent zuverlässig antwortet.
+      </p>
+      <p class="meta">
+        <strong>Speicherdauer:</strong> Zähldaten ohne Personenbezug, 3 Monate.
+      </p>
+
+      <h2>5. Kontakt per E-Mail</h2>
+      <p>
+        Wenn Sie mich per E-Mail kontaktieren (<a href="mailto:hallo@samuelfleig.com">hallo@samuelfleig.com</a>), verarbeite ich die von Ihnen übermittelten Angaben (E-Mail-Adresse, Name, Inhalt der Nachricht) zur Beantwortung der
+        Anfrage.
+      </p>
+      <p class="meta">
+        <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen);
+        soweit die Anfrage auf den Abschluss eines Vertrags gerichtet ist, Art. 6 Abs. 1 lit. b DSGVO.<br>
+        <strong>Empfänger:</strong> Cloudflare, Inc. (Cloudflare Email Routing), das eingehende Nachrichten weiterleitet, ohne ihren
+        Inhalt zu speichern, und Google (Gmail), das das Postfach betreibt, in dem die Nachrichten eingehen.<br>
+        <strong>Drittland:</strong> Eine Übermittlung in die USA ist möglich. Grundlage ist das EU-U.S. Data Privacy Framework
+        (Art. 45 DSGVO).<br>
+        <strong>Speicherdauer:</strong> Anfragen werden so lange gespeichert, wie es zur Bearbeitung und zur Erfüllung gesetzlicher Aufbewahrungsfristen (in der Regel bis zu 10 Jahre für Geschäftsbriefe nach § 257 HGB / § 147 AO) erforderlich ist; gesetzliche Aufbewahrungsfristen bleiben unberührt.
+      </p>
+
+      <h2>6. Terminbuchung über Cal.com</h2>
+      <p>
+        Für einen Fit-Call können Sie alternativ zur E-Mail einen Termin über den Buchungsdienst Cal.com vereinbaren. Anbieter ist
+        die Cal.com, Inc., USA. Die Buchungsseite ist nur verlinkt und nicht in diese Website eingebettet: Beim bloßen Besuch dieser
+        Website werden keine Daten an Cal.com übertragen. Erst wenn Sie den Link „Fit-Call buchen“ anklicken, gelangen Sie auf die
+        Seite von Cal.com, für die deren eigene Datenschutzhinweise gelten
+        (<a href="https://cal.com/privacy">cal.com/privacy</a>).
+      </p>
+      <p>
+        Der Link zum kostenlosen 20-Minuten-HAI-Fit-Call führt zuerst über agentfaehig.de (/api/go/fit-call). Dabei wird nur gezählt, dass der Link geöffnet wurde (siehe „Serverseitige Zählung“), dann werden Sie zu Cal.com weitergeleitet. Ab dort gilt die Datenschutzerklärung von Cal.com.
+      </p>
+      <p>
+        Bei einer Buchung verarbeiten Cal.com und ich die von Ihnen eingegebenen Angaben (Name, E-Mail-Adresse, gewählter Termin,
+        optionale Notizen) zur Vereinbarung und Durchführung des Gesprächs. Der Termin wird in meinen Kalender (Google Calendar)
+        übernommen; für das Gespräch wird ein Videokonferenz-Link des im Termin angegebenen Dienstes erzeugt.
+      </p>
+      <p class="meta">
+        <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Durchführung vorvertraglicher Maßnahmen auf Ihre Anfrage)
+        sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer einfachen Terminvereinbarung).<br>
+        <strong>Empfänger:</strong> Cal.com, Inc. (Buchung), Google Ireland Limited / Google LLC (Kalender und ggf. Videokonferenz).
+        Dabei kann eine Übermittlung in die USA stattfinden; sie erfolgt auf Grundlage der von den Anbietern eingesetzten
+        Garantien nach Art. 44 ff. DSGVO (EU-US Data Privacy Framework bzw. EU-Standardvertragsklauseln).<br>
+        <strong>Speicherdauer:</strong> Buchungsdaten werden gelöscht, sobald sie für die Terminabwicklung und eine etwaige
+        Zusammenarbeit nicht mehr erforderlich sind; gesetzliche Aufbewahrungsfristen bleiben unberührt.
+      </p>
+
+      <h2 id="ki-chat">9. KI-Chat auf den Websites</h2>
+      <p>
+        Auf agentfähig.de können Sie freiwillig einem KI-Chat Fragen stellen. <strong>Sie sprechen dabei mit einer
+        KI, nicht mit einem Menschen.</strong> Die Antworten werden automatisch erzeugt und können falsch sein. Verbindlich sind nur die
+        Angaben auf der Website und meine eigenen Aussagen. Ohne dass Sie den Chat selbst öffnen und nutzen, werden keine Chat-Inhalte
+        verarbeitet.
+      </p>
+      <p><strong>Living-Surface-Chat auf agentfähig.de (xn--agentfhig-02a.de)</strong></p>
+      <p>
+        Auf der Startseite von agentfähig.de können Sie mir über einen KI-Chat Fragen stellen. Der Chat wird vom gleichen
+        Cloudflare-Worker wie die Seite bedient und sendet Ihre Nachrichten per <code>POST /api/agent</code> an meinen Server.
+        Es wird dabei <strong>kein</strong> Cookie <code>explain_session</code> gesetzt.
+      </p>
+      <p><strong>Welche Daten verarbeitet werden</strong></p>
+      <ul>
+        <li>
+          <strong>Ihre Fragen und die Antworten des Chats</strong>, die Sie im Eingabefeld senden, sowie der bisherige Verlauf dieser
+          Unterhaltung in der Oberfläche, soweit er für die nächste Antwort benötigt wird.
+        </li>
+        <li>
+          <strong>Seiten- und Kontextangaben</strong>, die der Worker der Anfrage beifügt (zum Beispiel Inhalte der Startseite),
+          damit die KI sachlich antworten kann.
+        </li>
+        <li><strong>Technische Verbindungsdaten</strong>, wie bei jedem Seitenaufruf (siehe Abschnitt 2).</li>
+      </ul>
+      <p>
+        Ich frage weder Ihren Namen noch ein Konto ab. <strong>Geben Sie im Chat keine personenbezogenen Daten, keine besonderen
+        Kategorien personenbezogener Daten nach Art. 9 DSGVO und keine vertraulichen Geschäfts- oder Zugangsdaten ein</strong> (zum
+        Beispiel Passwörter, API-Schlüssel, Gesundheits- oder Finanzdaten). Nachrichten mit solchen Mustern können abgelehnt werden.
+      </p>
+      <p><strong>Anbieterkette für die KI-Antwort (Art. 13 DSGVO)</strong></p>
+      <p>
+        Zur Antwortgenerierung ruft mein Worker nacheinander externe Sprachmodelle auf. Primär wird MiniMax
+        (<code>MiniMax-M3.1-Flash</code>, Schnittstelle <code>api.minimax.io</code>) genutzt. Scheitert das, folgt OpenRouter
+        (<code>deepseek/deepseek-v4.1-flash</code>, Schnittstelle <code>https://openrouter.ai/api/v1</code>). Als letzte Stufe kann
+        Cloudflare Workers AI (<code>@cf/zai-org/glm-4.7-flash</code>) zum Einsatz kommen. Welches Modell tatsächlich antwortet, hängt
+        von Verfügbarkeit und Fehlerfall ab; an alle genannten Stufen gehen Ihre Frage und der für die Antwort nötige Verlauf.
+      </p>
+      <ul>
+        <li><strong>MiniMax</strong> (u. a. China / Singapur / USA je nach Infrastruktur des Anbieters): eigenständiger Empfänger.</li>
+        <li><strong>OpenRouter</strong> (OpenRouter, Inc., USA, kann Anfragen an verbundene Modellanbieter weiterleiten): eigenständiger Empfänger.</li>
+        <li>
+          <strong>Cloudflare Workers AI</strong> (Cloudflare, Inc., USA): Auftragsverarbeitung nach Art. 28 DSGVO; der Modellhersteller
+          erhält über diese Schnittstelle nach meiner Konfiguration keine direkten Kundenzugänge.
+        </li>
+      </ul>
+      <p>
+        Eine Übermittlung in Drittländer (insbesondere USA, möglicherweise auch andere Staaten bei MiniMax und OpenRouter) ist möglich.
+        Für Cloudflare, Inc. gilt das EU-U.S. Data Privacy Framework. Für MiniMax und OpenRouter stütze ich die Übermittlung auf von den
+        Anbietern angebotene Garantien nach Art. 46 DSGVO (Standardvertragsklauseln), soweit verfügbar, sowie — soweit anwendbar — auf
+        Angemessenheitsbeschlüsse. Es findet <strong>keine</strong> automatisierte Entscheidung im Sinne von Art. 22 DSGVO statt.
+      </p>
+      <p><strong>Spracheingabe im Browser (Web Speech API)</strong></p>
+      <p>
+        Optional können Sie auf agentfähig.de Text per Mikrofon eingeben. Dafür nutzt die Seite die im Browser verfügbare Web Speech API
+        (<code>SpeechRecognition</code> bzw. <code>webkitSpeechRecognition</code> in <code>voice/mic.js</code>). Es gibt <strong>keinen
+        eigenen Spracherkennungs-Server</strong> von mir: Die Aufnahme und Umwandlung in Text erfolgt durch den Browser und ggf. den
+        Sprachdienst des Browserherstellers (in Chromium häufig Google). Das passiert nur, wenn Sie das Mikrofon aktivieren. Dabei können
+        Audiodaten oder Transkripte an den Anbieter des Browsers übermittelt werden, auch in Drittländer. <strong>Diktieren Sie keine
+        sensiblen personenbezogenen Daten.</strong>
+      </p>
+      <p class="meta">
+        <strong>Rechtsgrundlage Chat und Spracheingabe:</strong> Art. 6 Abs. 1 lit. f DSGVO (freiwillige Nutzung zur Information und
+        Kontaktanbahnung). Soweit Ihre Frage der Anbahnung eines Auftrags dient, Art. 6 Abs. 1 lit. b DSGVO.<br>
+        <strong>Empfänger:</strong> MiniMax, OpenRouter, Inc., Cloudflare, Inc. (Workers AI und Hosting); beim Mikrofon zusätzlich der
+        Browser- bzw. Sprachdienstanbieter Ihres Geräts.<br>
+        <strong>Drittland:</strong> USA und ggf. weitere Staaten (siehe oben).<br>
+        <strong>Speicherdauer:</strong> Verbindungs- und Worker-Protokolle nach Abschnitt 2 (spätestens 7 Tage). Chat-Inhalte halte ich
+        nicht dauerhaft in eigener Datenbank vor; sie werden zur jeweiligen Antwort an die aktive Modell-API übermittelt. Die Anbieter
+        können nach ihren eigenen Richtlinien kurzfristig protokollieren.
+      </p>
+
+      <h2>10. Cookies, lokale Speicherung und externe Ressourcen</h2>
+      <p>
+        Es werden <strong>keine Cookies zu Werbe- oder websiteübergreifenden Tracking-Zwecken</strong> gesetzt. Der Living-Surface-Chat auf agentfähig.de setzt kein
+        <code>explain_session</code>-Cookie (siehe Abschnitt 9).
+      </p>
+      <p>
+        Die Seite lädt <strong>keine externen Schriftarten, Schriftbibliotheken oder Skripte von Drittanbietern</strong>
+        (ausgenommen die in Abschnitt 9 genannten KI- und ggf. Browser-Sprachdienste beim Mikrofon auf agentfähig.de). Wo Cloudflare
+        Web Analytics aktiv ist, kann serverseitig das Analytics-Beacon <code>/cdn-cgi/rum</code> eingefügt werden (siehe Abschnitt 3);
+        auf Websites ohne aktives Beacon — etwa agentfähig.de — trifft das nicht zu.
+      </p>
+
+      <h2>11. Ihre Rechte</h2>
+      <p>Sie haben mir gegenüber folgende Rechte hinsichtlich Ihrer personenbezogenen Daten:</p>
+      <ul>
+        <li>Recht auf Auskunft (Art. 15 DSGVO),</li>
+        <li>Recht auf Berichtigung (Art. 16 DSGVO),</li>
+        <li>Recht auf Löschung (Art. 17 DSGVO),</li>
+        <li>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+        <li>Recht auf Datenübertragbarkeit (Art. 20 DSGVO),</li>
+        <li>Recht auf Widerspruch gegen die Verarbeitung (Art. 21 DSGVO),</li>
+        <li>Recht auf Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).</li>
+      </ul>
+      <p>
+        Zur Ausübung Ihrer Rechte genügt eine Nachricht an
+        <a href="mailto:hallo@samuelfleig.com">hallo@samuelfleig.com</a>.
+      </p>
+      <p>
+        Außerdem haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Zuständig ist
+        der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg (LfDI BW),
+        Postfach 10 29 32, 70025 Stuttgart, <a href="https://www.baden-wuerttemberg.datenschutz.de">baden-wuerttemberg.datenschutz.de</a>.
+      </p>
+
+      <h2 id="schweiz">12. Hinweise für Personen in der Schweiz (revDSG)</h2>
+      <p>
+        Soweit ich Personendaten von Personen in der Schweiz bearbeite, gilt ergänzend das Schweizer Bundesgesetz über den Datenschutz (DSG) in der seit
+        1. September 2023 geltenden Fassung. Die in dieser Erklärung beschriebenen Bearbeitungen, Zwecke, Empfänger und
+        Speicherdauern gelten unverändert; dieser Abschnitt ergänzt die Angaben, die das DSG zusätzlich verlangt.
+      </p>
+      <p>
+        <strong>Verantwortlicher:</strong> Samuel David Fleig (siehe Abschnitt 1). Einen Vertreter in der Schweiz nach Art. 14 DSG
+        habe ich nicht bestellt, da die Voraussetzungen dafür (unter anderem umfangreiche Bearbeitung mit hohem Risiko) nicht
+        vorliegen.
+      </p>
+      <p>
+        <strong>Bekanntgabe ins Ausland (Art. 16 und 19 DSG):</strong> Personendaten werden in folgende Staaten bekanntgegeben:
+      </p>
+      <ul>
+        <li>
+          <strong>Deutschland und EU:</strong> Hier bin ich ansässig und bearbeite die Daten. Deutschland und die EU-Staaten gewährleisten
+          nach Anhang 1 der Datenschutzverordnung (DSV) einen angemessenen Schutz.
+        </li>
+        <li>
+          <strong>USA und weitere Drittstaaten:</strong> Cloudflare (Abschnitte 2, 3, 3a, 5 und 9), Cal.com und Google (Abschnitt 6)
+          haben ihren Sitz in den USA oder können Daten dort bearbeiten. Für den
+          KI-Chat auf agentfähig.de (Abschnitt 9) können zudem MiniMax und OpenRouter, Inc. (USA) bzw. von OpenRouter angebundene
+          Anbieter sowie — je nach Infrastruktur — weitere Staaten bei MiniMax ins Spiel kommen. Die Bekanntgabe stützt sich auf das
+          Swiss-U.S. Data Privacy Framework, soweit der Empfänger danach zertifiziert ist (Anhang 1 DSV), und im Übrigen auf
+          Standardvertragsklauseln, die der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB) anerkannt hat.
+        </li>
+        <li>
+          <strong>Weltweit:</strong> Cloudflare liefert die Websites über ein weltweites Netz aus; technische Verbindungsdaten können
+          dabei in dem Rechenzentrum bearbeitet werden, das Ihrem Standort am nächsten liegt.
+        </li>
+      </ul>
+      <p>
+        <strong>Bei Aufträgen:</strong> Bei Einrichtungs- und Review-Aufträgen arbeite ich per Bildschirmfreigabe auf Ihren
+        Systemen oder mit einem befristeten Lesezugriff, den Sie nach Abschluss entziehen. Dabei kopiere ich keine Personendaten
+        auf eigene Systeme, ausser Sie stellen mir Unterlagen ausdrücklich zur Verfügung. Soweit ich dabei Personendaten in Ihrem
+        Auftrag bearbeite, schliessen wir auf Wunsch einen Auftragsbearbeitungsvertrag nach Art. 9 DSG ab.
+      </p>
+      <p>
+        <strong>Ihre Rechte nach DSG:</strong> Sie haben insbesondere das Recht auf Auskunft (Art. 25 DSG), auf Herausgabe oder
+        Übertragung Ihrer Daten (Art. 28 DSG), auf Berichtigung unrichtiger Daten (Art. 32 Abs. 1 DSG) sowie das Recht, der
+        Bearbeitung zu widersprechen und die Löschung zu verlangen (Art. 30 und 32 Abs. 2 DSG). Eine Nachricht an
+        <a href="mailto:hallo@samuelfleig.com">hallo@samuelfleig.com</a> genügt. Automatisierte Einzelentscheidungen im Sinne von
+        Art. 21 DSG finden nicht statt.
+      </p>
+      <p>
+        <strong>Aufsichtsbehörde in der Schweiz:</strong> Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (EDÖB),
+        Feldeggweg 1, 3003 Bern, <a href="https://www.edoeb.admin.ch">edoeb.admin.ch</a>.
+      </p>
+
+      <h2>13. Stand</h2>
+      <p>Stand dieser Datenschutzerklärung: Dezember 2026.</p>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>agentfähig by Samuel Fleig</span>
+        <span class="footer-links">
+          <a href="https://www.human-agent-interface.com/impressum/">Impressum</a>
+          <a href="/datenschutz/">Datenschutz</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

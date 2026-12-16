@@ -21,6 +21,16 @@ check "agentfähig /agent/persona.json"         "$AF/agent/persona.json"     200
 check "HAI / = HAI-Startseite"                 "$HAI/"                      200 'Human Agent Interface (HAI)'
 check "HAI / ist NICHT die Living Surface"     "$HAI/"                      200 '-'
 if grep -q 'id="composer-input"' <<<"$(curl -s -m 20 "$HAI/")"; then echo "FAIL HAI zeigt Living Surface (falscher Worker!)"; fail=1; fi
+# Eigene Datenschutzseite von agentfähig.de (seit 16.12.2026, vorher 404 bzw. Verweis auf HAI).
+check "agentfähig /datenschutz/ eigene Seite"       "$AF/datenschutz/"          200 'id="ki-chat"'
+check "agentfähig /datenschutz/ Zählungs-Abschnitt"  "$AF/datenschutz/"          200 '3a. Serverseitige Zählung auf agentfähig.de'
+af_home="$(curl -s -m 20 "$AF/")"
+if grep -qF 'href="/datenschutz/#ki-chat"' <<<"$af_home" && ! grep -qF 'human-agent-interface.com/datenschutz' <<<"$af_home"; then
+  echo "ok   agentfähig KI-Hinweis zeigt auf /datenschutz/#ki-chat"
+else
+  echo "FAIL agentfähig KI-Hinweis zeigt nicht auf /datenschutz/#ki-chat"; fail=1
+fi
+if grep -qF 'href="/datenschutz/"' <<<"$af_home"; then echo "ok   agentfähig Footer-Datenschutz zeigt auf /datenschutz/"; else echo "FAIL agentfähig Footer-Datenschutz zeigt nicht auf /datenschutz/"; fail=1; fi
 check "HAI /datenschutz/"                      "$HAI/datenschutz/"          200 '-'
 check "HAI /impressum/"                        "$HAI/impressum/"            200 '-'
 # /api/agent muss JSON liefern (Antwort oder ehrlicher Fehler), nie HTML.

@@ -67,11 +67,11 @@ Empfehlung: erst messen (`agent_fallback` mit Grund, `agent_request` mit Anbiete
 
 ## Vor Push oder Deploy
 
-1. Datenschutz: PR #25 ergänzen, Text in `docs/DATENSCHUTZ-PR25-ERGAENZUNG.md`. **Ohne diese Ergänzung nicht deployen.**
+1. Datenschutz: Samuel hat am 16.12.2026 entschieden, dass jede Produktseite ein eigenes Datenschutz bekommt. agentfähig.de hat deshalb eine eigene Seite `/datenschutz/` (`src/datenschutz-agentfaehig.html`, im Build als `public/datenschutz/index.html`). Sie ist ein Fork der HAI-Datenschutzseite im PR-#25-Stand `2d30cec` (Sie-Form) mit dem KI-Chat-Abschnitt (`#ki-chat`) und Abschnitt 3a „Serverseitige Zählung auf agentfähig.de“. Abschnitte, die nur die HAI-Websites betreffen (4 Klick-Messung, 7 Client-Handoff-Upload, 8 Harness-Check-Chat, Erklär-Agent in 9, tokscale/haiLang in 10), sind entfernt, die Nummerierung bleibt. Die HAI-Datenschutzseite bleibt unverändert, PR #25 wird nicht gepusht. `build.sh` biegt `/datenschutz/` nicht mehr auf human-agent-interface.com um; der KI-Hinweis zeigt auf `/datenschutz/#ki-chat`. Das Impressum zeigt weiter auf HAI. **Ohne diese Seite nicht deployen.**
 2. Analytics-Engine-Binding: Commit „Messung aktivieren“ kann man weglassen. Dann bleibt es bei Logs, und der Link geht direkt zu Cal.com.
 3. Vor dem Deploy mit dem Live-Stand abgleichen (Regel), dann ein SHA-gebundenes OK von Samuel einholen, dann über ClaudeFlare deployen.
 4. Den Voice-Pfad (`/api/agent/voice`) betrifft das nicht: Er gibt bei Modellausfall weiter 503 zurück.
-5. Die Wissensbasis enthält freigegebene Chunks zu 4h-Audit und Setup (human-agent-interface.com). Der Prompt verbietet diese Angebote im Kontakt. Ein Chunk zum Fit-Call liegt nur als Entwurf vor (`docs/drafts/kj-contact-fit-call.draft.md`) und braucht Samuels approved_hash.
+5. Die Wissensbasis enthält freigegebene Chunks zu 4h-Audit und Setup (human-agent-interface.com). Der Prompt verbietet diese Angebote im Kontakt. Der Chunk zum Fit-Call (`src/agent/knowledge/kj-contact-fit-call.md`) ist von Samuel am 16.12.2026 freigegeben und mit approved_hash eingecheckt (Commit `eaaa159`). Der frühere Entwurf lag unter `docs/drafts/kj-contact-fit-call.draft.md`.
 
 ## Offen
 
